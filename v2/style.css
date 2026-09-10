@@ -229,7 +229,7 @@ nav a:hover, nav a[aria-current] { border-color: var(--teal); }
 .card-media::before {
   content: '';
   position: absolute; inset: 0;
-  background: url('assets/pattern-dots.svg') right -40px bottom -40px / 60% no-repeat;
+  background: url('assets/pattern-dots.svg') right 14px bottom 14px / 46% no-repeat;
   opacity: 0.5;
 }
 /* абсолютом: в grid процентный max-height считается от строки, которую сам же
@@ -384,17 +384,17 @@ footer a:hover { color: var(--teal); }
 }
 .cta .wrap { position: relative; z-index: 1; }
 
-/* Точечный акцент по краям секций — halftone из брендбука */
+/* Точечный акцент — halftone из брендбука. Кладём целиком, не срезая краем секции:
+   у россыпи своя треугольная форма, обрубок читается как баг вёрстки. */
 .about, .tricks { position: relative; overflow: hidden; }
-.about::after, .tricks::after {
+.about::after {
   content: '';
-  position: absolute; right: -60px; top: -40px;
-  width: min(420px, 38%); aspect-ratio: 1.18;
+  position: absolute; right: 32px; top: 40px;
+  width: min(340px, 30%); aspect-ratio: 1.186;
   background: url('assets/pattern-dots.svg') center / contain no-repeat;
-  opacity: 0.35;
+  opacity: 0.18;
   pointer-events: none;
 }
-.tricks::after { filter: brightness(0.55) saturate(1.6); opacity: 0.5; right: auto; left: -70px; top: auto; bottom: -50px; }
 
 @media (max-width: 1000px) {
   .feats { grid-template-columns: repeat(2, 1fr); }
@@ -417,8 +417,6 @@ footer a:hover { color: var(--teal); }
 .life, .trust { padding-bottom: calc(var(--section) + 40px); }
 .tricks { padding-bottom: calc(var(--section) + 40px); }
 .features { padding-bottom: calc(var(--section) + 40px); }
-/* на теле секции трюков точки не должны лезть на волну */
-.tricks::after { bottom: 40px; }
 
 /* иконки чуть крупнее — в брендбуке они акцент, а не сноска */
 .ico { width: 54px; height: 54px; }
