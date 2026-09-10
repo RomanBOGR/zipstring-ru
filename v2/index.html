@@ -8,12 +8,12 @@
 <meta name="robots" content="noindex">
 <link rel="preload" as="font" type="font/woff2" href="fonts/GolosText-Black.woff2?v=2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/Exo2-Regular.woff2?v=2" crossorigin>
-<link rel="stylesheet" href="style.css?v=16">
+<link rel="stylesheet" href="style.css?v=18">
   <link rel="stylesheet" href="/switch.css?v=1">
 </head>
 <body>
 
-<div class="topbar">Официальный дистрибьютор ZipString в России <i>•</i> ТР ТС 008/2011 <i>•</i> Гарантия 1 год</div>
+<div class="topbar">Официальный дистрибьютор ZipString в России<span class="topbar-more"> <i>•</i> ТР ТС 008/2011 <i>•</i> Гарантия 1 год</span></div>
 
 <header>
   <div class="wrap header-in">
@@ -55,8 +55,8 @@
       </div>
     </div>
     <div class="hero-media">
-      <video autoplay muted loop playsinline preload="auto" poster="/assets/img/poster/hero.jpg">
-        <source src="/assets/video/hero.mp4" type="video/mp4">
+      <video autoplay muted loop playsinline preload="auto" poster="/assets/img/poster/hero-v2.jpg">
+        <source src="/assets/video/hero-v2.mp4" type="video/mp4">
       </video>
     </div>
   </div>
@@ -139,16 +139,6 @@
         </div>
       </article>
 
-      <article class="card is-soon">
-        <div class="card-media is-empty"><img src="assets/monogram-white.svg" alt="" aria-hidden="true" width="120" height="120"></div>
-        <div class="card-body">
-          <span class="pill pill-light">Скоро</span>
-          <h3 class="card-name">Luma</h3>
-          <p class="card-hook">LED заряжает нить, и трюки светятся в темноте. В стартовую линейку РФ пока не входит.</p>
-          <div class="card-price">от 2 890 ₽</div>
-          <a href="/pages/luma/" class="btn btn-blue">Подробнее</a>
-        </div>
-      </article>
 
     </div>
   </div>
@@ -198,7 +188,7 @@
     <span class="eyebrow" style="color:var(--blue)">О бренде</span>
     <h2 class="h2">Игрушка, которую увидел весь мир</h2>
     <div class="trust-grid">
-      <div class="stat is-fill"><div class="stat-num">2 000 000+</div><div class="stat-txt">устройств продано по миру</div></div>
+      <div class="stat is-fill"><div class="stat-num">2 млн+</div><div class="stat-txt">устройств продано по миру</div></div>
       <div class="stat"><div class="stat-num">1 млрд</div><div class="stat-txt">просмотров роликов с ZipString</div></div>
       <div class="stat"><div class="stat-num">4+</div><div class="stat-txt">возраст, с которого играют</div></div>
       <div class="stat"><div class="stat-num">1 год</div><div class="stat-txt">гарантия официального дистрибьютора</div></div>
@@ -220,11 +210,10 @@
   <div class="wrap">
     <span class="eyebrow">Запускай. Удивляй.</span>
     <h2 class="h2">Дай волю восхищению</h2>
-    <p>Оригинальный ZipString с гарантией и сертификатом ТР ТС — на маркетплейсах официального дистрибьютора.</p>
+    <p>Оригинальный ZipString с гарантией и сертификатом ТР ТС. Выбери модель — и запускай.</p>
     <div class="cta-btns">
-      <a href="#wb" class="btn btn-teal">Wildberries</a>
-      <a href="#ozon" class="btn btn-white">Ozon</a>
-      <a href="/pages/quiz/" class="btn btn-ghost">Пройти тест на ZIP-стиль</a>
+      <a href="#products" class="btn btn-teal">Выбрать модель</a>
+      <a href="/pages/quiz/" class="btn btn-white">Пройти тест на ZIP-стиль</a>
     </div>
   </div>
 </section>
@@ -243,7 +232,6 @@
         <ul>
           <li><a href="/pages/original/">Original</a></li>
           <li><a href="/pages/aracna/">Aracna</a></li>
-          <li><a href="/pages/luma/">Luma</a></li>
         </ul>
       </div>
       <div>
@@ -279,9 +267,13 @@
       var v = it.target;
       if (!v.src) {
         v.src = v.dataset.src;
-        // у роликов в конце англоязычные титры — крутим только сам трюк
+        // у роликов есть англоязычные титры — играем только середину, сам трюк
+        v.addEventListener('loadedmetadata', function () {
+          if (v.duration) v.currentTime = v.duration * 0.35;
+        });
         v.addEventListener('timeupdate', function () {
-          if (v.duration && v.currentTime > v.duration * 0.8) v.currentTime = 0;
+          if (!v.duration) return;
+          if (v.currentTime > v.duration * 0.8 || v.currentTime < v.duration * 0.3) v.currentTime = v.duration * 0.35;
         });
         v.play().catch(function () {});
       }
