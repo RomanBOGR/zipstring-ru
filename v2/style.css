@@ -185,14 +185,13 @@ nav a:hover, nav a[aria-current] { border-color: var(--teal); }
 }
 .hero-media video { width: 100%; height: 100%; object-fit: cover; }
 
-/* жёлтая нить — вьётся в правой части, где медиа: через текст пускать нельзя,
-   иначе строки читаются перечёркнутыми */
-.thread {
-  position: absolute; top: 0; right: 0; bottom: 0; z-index: 1;
-  width: min(58%, 760px);
+/* Живая нить — canvas поверх героя (физика в thread.js).
+   Идёт над контентом, как петля пролетает перед человеком в роликах бренда;
+   ядро тонкое, поэтому текст под ней читается. */
+.thread-canvas {
+  position: absolute; inset: 0; z-index: 3;
   pointer-events: none;
 }
-.thread path { fill: none; stroke: var(--yellow); stroke-width: 5; stroke-linecap: round; opacity: 0.85; }
 
 /* ─── О ТОВАРЕ (три колонки, как слайд презентации) ─────────────────────────── */
 .about { background: var(--blue); color: var(--white); padding: var(--section) 0; }
@@ -448,4 +447,5 @@ a:focus-visible, button:focus-visible {
 /* На телефоне строка сертификатов уезжала в три строки */
 @media (max-width: 620px) {
   .topbar-more { display: none; }
+  .topbar { font-size: 0.66rem; letter-spacing: 0.02em; }
 }
