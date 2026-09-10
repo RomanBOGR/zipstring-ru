@@ -192,6 +192,23 @@ nav a:hover, nav a[aria-current] { border-color: var(--teal); }
   position: absolute; inset: 0; z-index: 3;
   pointer-events: none;
 }
+/* Корпус ZipString ведёт нить: он же курсор, когда мышь над героем */
+.thread-tool {
+  position: absolute; top: 0; left: 0; z-index: 4;
+  width: clamp(92px, 9.5vw, 148px);
+  transform-origin: 11.5% 20%;
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.35));
+  pointer-events: none;
+  will-change: transform;
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero.is-tracking, .hero.is-tracking a { cursor: none; }
+}
+/* На узком экране петле негде разойтись — уводим её за текст, чтобы не
+   перечёркивала кнопки */
+@media (max-width: 1000px) {
+  .thread-canvas, .thread-tool { z-index: 1; }
+}
 
 /* ─── О ТОВАРЕ (три колонки, как слайд презентации) ─────────────────────────── */
 .about { background: var(--blue); color: var(--white); padding: var(--section) 0; }
