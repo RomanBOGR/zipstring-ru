@@ -23,7 +23,7 @@
   host.appendChild(tool);
 
   var N = 90;                    // точек в петле
-  var LAG = 0.7;                 // кадров задержки на точку — длина шлейфа
+  var LAG = 14;                  // максимум кадров запаздывания — в середине петли
   var w = 0, h = 0, dpr = 1;
   var hist = [];                 // история корпуса: {x, y, a}
   var head = { x: 0, y: 0 }, target = { x: 0, y: 0 };
@@ -49,8 +49,8 @@
 
   function step() {
     var px = head.x, py = head.y;
-    head.x += (target.x - head.x) * 0.10;
-    head.y += (target.y - head.y) * 0.10;
+    head.x += (target.x - head.x) * 0.07;
+    head.y += (target.y - head.y) * 0.07;
 
     // нить уходит вбок от движения: рука ведёт, петля отстаёт и заворачивает
     var vx = head.x - px, vy = head.y - py;
@@ -60,7 +60,7 @@
     aim += d * 0.06;
 
     hist.unshift({ x: head.x, y: head.y, a: aim });
-    if (hist.length > N * LAG + 4) hist.pop();
+    if (hist.length > LAG + 4) hist.pop();
     phase += 0.09 + speed * 0.004;
   }
 
@@ -75,14 +75,34 @@
 
   var pts = [];
   function build() {
-    var L = Math.min(w, h) * 0.46, W = L * 0.44;
+    var L = Math.min(w, h) * 0.46, W = L * 0.44, drag = L * 0.4;
     pts.length = 0;
     for (var i = 0; i < N; i++) {
       var u = (i / (N - 1)) * Math.PI * 2;
-      var f = hist[Math.min(hist.length - 1, Math.round(i * LAG))] || hist[0];
+      // запаздывание максимально в середине петли и сходит в ноль к концам —
+      // иначе на быстром движении конец нити отстаёт от корпуса и петля рвётся
+      var sq = Math.sin(u / 2); sq *= sq;
+      var f = hist[Math.min(hist.length - 1, Math.round(LAG * sq))] || hist[0];
+      // шлейф ограничен: на рывке нить тянется за корпусом, но не отрывается
+      var lx = f.x - head.x, ly = f.y - head.y, ld = Math.hypot(lx, ly);
+      if (ld > drag) { var k = drag / ld; lx *= k; ly *= k; }
+      var bx = head.x + lx, by = head.y + ly;
       var p = shape(u, L, W);
       var c = Math.cos(f.a), sn = Math.sin(f.a);
-      pts.push({ x: f.x + p.x * c - p.y * sn, y: f.y + p.x * sn + p.y * c });
+      var X = bx + p.x * c - p.y * sn, Y = by + p.x * sn + p.y * c;
+      // на рывке растянутая петля не должна вылетать из героя
+      pts.push({ x: Math.max(6, Math.min(w - 6, X)), y: Math.max(6, Math.min(h - 6, Y)) });
+    }
+  }
+
+  // соседние точки берут разные кадры истории: на рывке появляется пила —
+  // снимаем её парой проходов усреднения, концы не трогаем
+  function smooth() {
+    for (var k = 0; k < 2; k++) {
+      for (var i = 1; i < N - 1; i++) {
+        pts[i].x = (pts[i - 1].x + pts[i].x * 2 + pts[i + 1].x) / 4;
+        pts[i].y = (pts[i - 1].y + pts[i].y * 2 + pts[i + 1].y) / 4;
+      }
     }
   }
 
@@ -122,7 +142,7 @@
   function frame(now) {
     if (!live) return;
     if (!manual) drift(now);
-    step(); build(); draw();
+    step(); build(); smooth(); draw();
     requestAnimationFrame(frame);
   }
 
@@ -146,6 +166,6 @@
 
   resize();
   for (var i = 0; i < 40; i++) step();       // история, чтобы петля собралась сразу
-  if (still.matches) { build(); draw(); }    // без движения — один кадр
+  if (still.matches) { build(); smooth(); draw(); }    // без движения — один кадр
   else requestAnimationFrame(frame);
 })();
