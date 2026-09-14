@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+# черновые версии витрины — не для индекса
+Disallow: /v2/
+Disallow: /v3/
+Disallow: /v4/
+Disallow: /v5/
+Disallow: /versions/
+
+Sitemap: https://zipstring.ru/sitemap.xml
