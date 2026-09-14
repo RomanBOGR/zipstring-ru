@@ -637,7 +637,8 @@ nav a.active {
 
 .products-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  /* две модели в линейке: Original и Aracna */
+  grid-template-columns: repeat(2, 1fr);
   gap: 20px;
 }
 
@@ -3315,3 +3316,20 @@ p {
   font-size: clamp(1.05rem, 0.9rem + 0.7vw, 1.5rem);
 }
 .quiz-teaser-go { color: var(--lime); font-family: var(--font-display); font-weight: 700; font-size: 13px; }
+
+/* ─── ТРЮКИ ARACNA: широкие карточки ───────────────────────────────────────────
+   Ролики Aracna сняты горизонтально — в вертикальную карточку 9/16 они влезают
+   только с полосами. Отдельная сетка: 2 колонки, кадр 16/9, на телефоне — одна. */
+.tricks-grid--wide {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.tricks-grid--wide .trick-card {
+  aspect-ratio: 16 / 9;
+}
+
+@media (max-width: 640px) {
+  .tricks-grid--wide {
+    grid-template-columns: 1fr;
+  }
+}

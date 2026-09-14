@@ -13,7 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800;900&family=Onest:wght@300;400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/main.css?v=20260909">
+  <link rel="stylesheet" href="/css/main.css?v=20260914">
   
 </head>
 <body>
@@ -80,7 +80,7 @@
           <span style="font-family:var(--font-display);font-size:10px;font-weight:700;color:var(--lime);text-transform:uppercase;letter-spacing:0.08em;">🏆 Toy of the Year 2026</span>
         </div>
         <h2 class="product-detail-name">Настоящий вебшутер существует</h2>
-        <div class="product-detail-price">от 3 690 ₽</div>
+        <div class="product-detail-price">от 2 495 ₽</div>
         <p class="product-detail-desc">Единственное устройство в мире с функцией возврата нити. Нажми один раз — нить вылетает. Нажми ещё раз — нить втягивается обратно. Запатентованный механизм двойной катушки делает это реальностью.</p>
 
         <div class="product-features-grid">
@@ -136,8 +136,8 @@
               <div class="kit-item">
                 <div class="kit-item-icon">🧵</div>
                 <div class="kit-item-text">
-                  <strong>3 нити Aracna</strong>
-                  <span>Специальные для вебшутера</span>
+                  <strong>5 нитей Aracna</strong>
+                  <span>Подходят и к Original</span>
                 </div>
               </div>
               <div class="kit-item">
@@ -175,11 +175,10 @@
     <span class="section-label reveal">Как это работает</span>
     <h2 class="section-title reveal">Технология Aracna</h2>
     <p class="section-sub reveal" style="margin-bottom:48px;">Запатентованный механизм двойной катушки — первое подобное устройство в истории.</p>
-    <div class="why-grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr));">
+    <div class="why-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr));">
       <div class="why-card reveal"><div class="why-num">01</div><div class="why-icon">🎯</div><div class="why-title">Нажми и запусти</div><div class="why-desc">Первое нажатие запускает нить вперёд — она летит и разворачивается в воздухе.</div></div>
-      <div class="why-card reveal reveal-delay-1"><div class="why-num">02</div><div class="why-icon">🔄</div><div class="why-title">Нажми и верни</div><div class="why-desc">Второе нажатие — нить магически возвращается обратно в устройство.</div></div>
-      <div class="why-card reveal reveal-delay-2"><div class="why-num">03</div><div class="why-icon">🤲</div><div class="why-title">Обе руки</div><div class="why-desc">Держи Aracna в обеих руках для сложных двойных трюков и комбинаций.</div></div>
-      <div class="why-card reveal reveal-delay-3"><div class="why-num">04</div><div class="why-icon">♾️</div><div class="why-title">Бесконечно</div><div class="why-desc">Запускай и возвращай снова и снова — механизм не изнашивается.</div></div>
+      <div class="why-card reveal reveal-delay-1"><div class="why-num">02</div><div class="why-icon">🤲</div><div class="why-title">Обе руки</div><div class="why-desc">Держи Aracna в обеих руках для сложных двойных трюков и комбинаций.</div></div>
+      <div class="why-card reveal reveal-delay-2"><div class="why-num">03</div><div class="why-icon">♾️</div><div class="why-title">Бесконечно</div><div class="why-desc">Запускай снова и снова — механизм не изнашивается.</div></div>
     </div>
   </div>
 </section>
@@ -194,59 +193,43 @@
       </div>
       <a href="/pages/tricks/" class="btn-secondary reveal">Вся библиотека →</a>
     </div>
-    <div class="tricks-grid">
-      <div class="trick-card reveal">
-        <div class="trick-card-bg" style="background:linear-gradient(180deg,#0a0d08,#0d1008);">
-          <svg viewBox="0 0 200 356" fill="none" style="width:100%;height:100%;position:absolute;">
-            <line x1="100" y1="178" x2="100" y2="60" stroke="#C6FF00" stroke-width="3" style="filter:drop-shadow(0 0 6px #C6FF00);stroke-dasharray:200;animation:drawPath 1.5s ease-in-out infinite alternate;"/>
-            <circle cx="100" cy="60" r="8" fill="#C6FF00" style="animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 8px #C6FF00);"/>
-            <ellipse cx="100" cy="60" rx="30" ry="8" stroke="rgba(198,255,0,0.4)" stroke-width="1" style="transform-origin:100px 60px;animation:spin 2s linear infinite;"/>
-          </svg>
-          <div class="trick-play"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div></div>
+    <div class="tricks-grid tricks-grid--wide">
+      <a href="/pages/tricks/" class="trick-card reveal">
+        <div class="trick-card-bg">
+          <video class="trick-video" muted loop playsinline preload="metadata" poster="/assets/img/poster/aracna-web-splat.jpg" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">
+            <source src="/assets/video/aracna-web-splat.mp4" type="video/mp4">
+          </video>
         </div>
         <span class="trick-level beginner">Начинающий</span>
-        <span class="trick-label">Прямой выстрел</span>
-      </div>
-      <div class="trick-card reveal reveal-delay-1">
-        <div class="trick-card-bg" style="background:linear-gradient(180deg,#080a08,#0a0c08);">
-          <svg viewBox="0 0 200 356" fill="none" style="width:100%;height:100%;position:absolute;">
-            <line x1="100" y1="178" x2="160" y2="100" stroke="#C6FF00" stroke-width="2" style="filter:drop-shadow(0 0 6px #C6FF00);stroke-dasharray:100;animation:drawPath 1.5s ease-in-out infinite alternate;"/>
-            <line x1="100" y1="178" x2="40" y2="100" stroke="#C6FF00" stroke-width="2" style="filter:drop-shadow(0 0 6px #C6FF00);stroke-dasharray:100;animation:drawPath 1.5s ease-in-out infinite alternate 0.3s;"/>
-            <circle cx="160" cy="100" r="6" fill="#C6FF00" style="filter:drop-shadow(0 0 6px #C6FF00);animation:pulse 1.5s ease-in-out infinite;"/>
-            <circle cx="40" cy="100" r="6" fill="#C6FF00" style="filter:drop-shadow(0 0 6px #C6FF00);animation:pulse 1.5s ease-in-out infinite 0.3s;"/>
-          </svg>
-          <div class="trick-play"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div></div>
+        <span class="trick-label">Паутина</span>
+      </a>
+      <a href="/pages/tricks/" class="trick-card reveal reveal-delay-1">
+        <div class="trick-card-bg">
+          <video class="trick-video" muted loop playsinline preload="metadata" poster="/assets/img/poster/aracna-blast.jpg" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">
+            <source src="/assets/video/aracna-blast.mp4" type="video/mp4">
+          </video>
+        </div>
+        <span class="trick-level beginner">Начинающий</span>
+        <span class="trick-label">Выстрел</span>
+      </a>
+      <a href="/pages/tricks/" class="trick-card reveal reveal-delay-2">
+        <div class="trick-card-bg">
+          <video class="trick-video" muted loop playsinline preload="metadata" poster="/assets/img/poster/aracna-lasso.jpg" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">
+            <source src="/assets/video/aracna-lasso.mp4" type="video/mp4">
+          </video>
         </div>
         <span class="trick-level intermediate">Средний</span>
-        <span class="trick-label">Двойной выстрел</span>
-      </div>
-      <div class="trick-card reveal reveal-delay-2">
-        <div class="trick-card-bg" style="background:linear-gradient(180deg,#0a0a08,#0c0c08);">
-          <svg viewBox="0 0 200 356" fill="none" style="width:100%;height:100%;position:absolute;">
-            <line x1="100" y1="178" x2="100" y2="80" stroke="#C6FF00" stroke-width="1.5" opacity="0.7" style="filter:drop-shadow(0 0 3px #C6FF00);"/>
-            <line x1="100" y1="178" x2="180" y2="130" stroke="#C6FF00" stroke-width="1.5" opacity="0.7" style="filter:drop-shadow(0 0 3px #C6FF00);"/>
-            <line x1="100" y1="178" x2="160" y2="260" stroke="#C6FF00" stroke-width="1.5" opacity="0.7" style="filter:drop-shadow(0 0 3px #C6FF00);"/>
-            <line x1="100" y1="178" x2="40" y2="260" stroke="#C6FF00" stroke-width="1.5" opacity="0.7" style="filter:drop-shadow(0 0 3px #C6FF00);"/>
-            <line x1="100" y1="178" x2="20" y2="130" stroke="#C6FF00" stroke-width="1.5" opacity="0.7" style="filter:drop-shadow(0 0 3px #C6FF00);"/>
-            <circle cx="100" cy="178" r="40" stroke="rgba(198,255,0,0.3)" stroke-width="1" fill="none" style="transform-origin:100px 178px;animation:spin 8s linear infinite;"/>
-            <circle cx="100" cy="178" r="20" stroke="rgba(198,255,0,0.5)" stroke-width="1.5" fill="none"/>
-          </svg>
-          <div class="trick-play"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div></div>
+        <span class="trick-label">Лассо</span>
+      </a>
+      <a href="/pages/tricks/" class="trick-card reveal reveal-delay-3">
+        <div class="trick-card-bg">
+          <video class="trick-video" muted loop playsinline preload="metadata" poster="/assets/img/poster/aracna-portal.jpg" style="width:100%;height:100%;object-fit:cover;position:absolute;inset:0;">
+            <source src="/assets/video/aracna-portal.mp4" type="video/mp4">
+          </video>
         </div>
         <span class="trick-level advanced">Продвинутый</span>
-        <span class="trick-label">Паутина</span>
-      </div>
-      <div class="trick-card reveal reveal-delay-3">
-        <div class="trick-card-bg" style="background:linear-gradient(180deg,#090a08,#0b0c08);">
-          <svg viewBox="0 0 200 356" fill="none" style="width:100%;height:100%;position:absolute;">
-            <path d="M60,178 L60,80 C60,60 100,50 140,80 L140,178 C140,220 100,240 60,220 Z" stroke="#C6FF00" stroke-width="2" fill="none" style="animation:morphLoop 3s ease-in-out infinite;transform-origin:100px 150px;filter:drop-shadow(0 0 4px #C6FF00);"/>
-            <circle cx="100" cy="150" r="6" fill="#C6FF00" style="animation:pulse 2s ease-in-out infinite;"/>
-          </svg>
-          <div class="trick-play"><div class="play-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></div></div>
-        </div>
-        <span class="trick-level intermediate">Средний</span>
-        <span class="trick-label">Кокон</span>
-      </div>
+        <span class="trick-label">Портал</span>
+      </a>
     </div>
   </div>
 </section>
@@ -272,9 +255,9 @@
     <div class="faq-inner">
       <div class="faq-item"><button class="faq-question">Как работает возврат нити? <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><line x1="6" y1="1" x2="6" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><div class="faq-answer-inner">Запатентованный механизм двойной катушки позволяет нити как запускаться вперёд, так и возвращаться обратно одним нажатием кнопки. Такой возврат нити есть только у Aracna.</div></div></div>
       <div class="faq-item"><button class="faq-question">Сколько работает батарея? <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><line x1="6" y1="1" x2="6" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><div class="faq-answer-inner">Около 1 часа от одного заряда. Зарядка занимает примерно 45 минут по USB-C. Механизм возврата требует больше энергии, поэтому время работы меньше, чем у Original.</div></div></div>
-      <div class="faq-item"><button class="faq-question">Подходят ли нити от Original? <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><line x1="6" y1="1" x2="6" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><div class="faq-answer-inner">Для функции возврата нужны специальные нити Aracna. Обычные нити можно использовать только для запуска (функция возврата не работает).</div></div></div>
+      <div class="faq-item"><button class="faq-question">Подходят ли нити от Original? <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><line x1="6" y1="1" x2="6" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><div class="faq-answer-inner">Да. Нити Original и Aracna взаимозаменяемы — подходят к обеим моделям.</div></div></div>
       <div class="faq-item"><button class="faq-question">Можно ли держать в обеих руках? <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><line x1="6" y1="1" x2="6" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><div class="faq-answer-inner">Да! Именно для этого и создан Aracna. Трюки с двумя устройствами открывают совершенно новые возможности для продвинутых пользователей.</div></div></div>
-      <div class="faq-item"><button class="faq-question">Для какого возраста? <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><line x1="6" y1="1" x2="6" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><div class="faq-answer-inner">Рекомендован с 8 лет. Механизм более сложный, чем в Original, поэтому рекомендуем для детей постарше и взрослых.</div></div></div>
+      <div class="faq-item"><button class="faq-question">Для какого возраста? <span class="faq-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true"><line x1="6" y1="1" x2="6" y2="11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="1" y1="6" x2="11" y2="6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span></button><div class="faq-answer"><div class="faq-answer-inner">С 4 лет — с помощью родителей, с 8 лет — самостоятельно.</div></div></div>
     </div>
   </div>
 </section>
@@ -284,7 +267,7 @@
   <div class="cta-inner">
     <span class="cta-label reveal">Купить Aracna</span>
     <h2 class="cta-title reveal">Стань настоящим<br>вебшутером</h2>
-    <p class="cta-sub reveal">ZipString Aracna — от 3 690 ₽. Доставка по всей России.</p>
+    <p class="cta-sub reveal">ZipString Aracna — от 2 495 ₽. Доставка по всей России.</p>
     <div class="cta-btns reveal">
       <a href="#wb" class="btn-wb" style="padding:14px 28px;font-size:13px;">🛍 Wildberries</a>
       <a href="#ozon" class="btn-ozon" style="padding:14px 28px;font-size:13px;">🛒 Ozon</a>
@@ -322,7 +305,6 @@
         <h5>Продукты</h5>
         <ul>
           <li><a href="/pages/original/">ZipString Original</a></li>
-          <li><a href="/pages/luma/">ZipString Luma</a></li>
           <li><a href="/pages/aracna/">ZipString Aracna</a></li>
           <li><a href="/pages/products/">Все продукты</a></li>
         </ul>
@@ -357,7 +339,7 @@
 </footer>
 
 
-  <script src="/js/main.js?v=20260909"></script>
+  <script src="/js/main.js?v=20260914"></script>
   
 </body>
 </html>
