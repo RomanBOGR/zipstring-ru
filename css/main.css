@@ -3333,3 +3333,36 @@ p {
     grid-template-columns: 1fr;
   }
 }
+
+/* ─── КАРТОЧКА ТРЮКА: читаемость поверх видео ─────────────────────────────────
+   Раньше поверх карточки лежала SVG-схема на тёмном фоне, и подписи читались
+   всегда. С живыми роликами кадр бывает светлым — бейдж уровня и название
+   пропадали. Затемняем только края (верх под бейдж, низ под подпись), сам кадр
+   не трогаем. */
+.trick-card-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 26%),
+    linear-gradient(0deg,   rgba(0,0,0,0.70) 0%, rgba(0,0,0,0) 34%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* подложка под цветной текст бейджа — иначе лайм на светлом кадре не читается */
+.trick-level {
+  backdrop-filter: blur(6px);
+}
+
+.trick-level.beginner {
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), rgba(198,255,0,0.15);
+}
+
+.trick-level.intermediate {
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), rgba(251,191,36,0.15);
+}
+
+.trick-level.advanced {
+  background: linear-gradient(rgba(0,0,0,0.5), rgba(0,0,0,0.5)), rgba(239,68,68,0.15);
+}
