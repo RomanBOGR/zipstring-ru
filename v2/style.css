@@ -160,18 +160,22 @@ nav a:hover, nav a[aria-current] { border-color: var(--teal); }
   color: var(--white);
   overflow: hidden;
 }
-/* крупная teal-форма справа — как на обложке презентации */
+/* Видео заполняет первый экран, текст лежит поверх */
+.hero { min-height: min(92svh, 860px); display: flex; align-items: center; }
+.hero-bg { position: absolute; inset: 0; z-index: 0; }
+.hero-bg video { width: 100%; height: 100%; object-fit: cover; object-position: 42% center; }
+/* читаемость текста: синий уходит в прозрачность слева направо + общий притин */
 .hero::after {
   content: '';
-  position: absolute; top: 6%; right: -14%;
-  width: 42%; height: 82%;
-  background: var(--teal);
-  border-radius: var(--r-xl);
-  transform: rotate(-4deg);
+  position: absolute; inset: 0; z-index: 1;
+  background:
+    linear-gradient(90deg, rgba(22,79,157,0.96) 0%, rgba(22,79,157,0.80) 34%, rgba(22,79,157,0.18) 66%, rgba(22,79,157,0.12) 100%),
+    linear-gradient(180deg, rgba(10,38,77,0.45) 0%, rgba(10,38,77,0) 40%, rgba(10,38,77,0.45) 100%);
+  pointer-events: none;
 }
 .hero-in {
   position: relative; z-index: 2;
-  display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  display: grid; grid-template-columns: minmax(0, 620px);
   gap: 40px; align-items: center;
   padding: clamp(3rem, 2rem + 4vw, 6rem) 24px clamp(3.5rem, 2rem + 5vw, 6.5rem);
 }
@@ -180,14 +184,6 @@ nav a:hover, nav a[aria-current] { border-color: var(--teal); }
 .hero-btns { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
 .hero-facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 34px; }
 
-.hero-media {
-  position: relative;
-  border-radius: var(--r-lg);
-  overflow: hidden;
-  aspect-ratio: 4 / 3;
-  box-shadow: var(--shadow);
-}
-.hero-media video { width: 100%; height: 100%; object-fit: cover; }
 
 /* Живая нить — canvas поверх героя (физика в thread.js).
    Идёт над контентом, как петля пролетает перед человеком в роликах бренда;
@@ -323,8 +319,12 @@ footer a:hover { color: var(--teal); }
   .cols, .cards, .trust-grid { grid-template-columns: repeat(2, 1fr); }
   .tricks-grid { grid-template-columns: repeat(2, 1fr); }
   .hero-in { grid-template-columns: 1fr; }
-  .hero::after { width: 62%; height: 40%; top: auto; bottom: -10%; }
-  .hero-media { max-width: 420px; }
+  /* на вертикальном экране лицо должно оставаться в кадре, а текст — читаться */
+  .hero-bg video { object-position: 46% center; }
+  .hero::after {
+    background:
+      linear-gradient(180deg, rgba(22,79,157,0.90) 0%, rgba(22,79,157,0.55) 48%, rgba(22,79,157,0.92) 100%);
+  }
   .thread { display: none; } /* на узком нить шла бы через текст */
   nav { display: none; }
   .foot-top { grid-template-columns: 1fr 1fr; }

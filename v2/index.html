@@ -7,9 +7,10 @@
 <title>ZipString — магия парящей нити | версия сайта по брендбуку</title>
 <meta name="description" content="ZipString — трюковая игрушка с летающей нитью. Официальный дистрибьютор в России. Версия сайта в фирменном стиле бренда.">
 <meta name="robots" content="noindex">
+<link rel="preload" as="image" href="/assets/img/poster/hero-wide.jpg" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="fonts/GolosText-Black.woff2?v=2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/Exo2-Regular.woff2?v=2" crossorigin>
-<link rel="stylesheet" href="style.css?v=33">
+<link rel="stylesheet" href="style.css?v=35">
   <link rel="stylesheet" href="/switch.css?v=1">
 </head>
 <body>
@@ -37,6 +38,11 @@
 
 <!-- ─── ГЕРОЙ ─────────────────────────────────────────────────────────────────── -->
 <section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <video autoplay muted loop playsinline preload="auto" poster="/assets/img/poster/hero-wide.jpg">
+      <source src="/assets/video/hero-wide.mp4" type="video/mp4">
+    </video>
+  </div>
   <div class="wrap hero-in">
     <div>
       <span class="eyebrow">Мировой бестселлер</span>
@@ -54,11 +60,6 @@
         <span class="hero-price">от 2 290 ₽ <i>в наличии, отгрузка с РФ-склада</i></span>
         <span class="pill">2 млн+ продано по миру</span>
       </div>
-    </div>
-    <div class="hero-media">
-      <video autoplay muted loop playsinline preload="auto" poster="/assets/img/poster/hero-v2.jpg">
-        <source src="/assets/video/hero-v2.mp4" type="video/mp4">
-      </video>
     </div>
   </div>
 </section>
@@ -399,7 +400,7 @@
   })();
 </script>
 
-  <script src="thread.js?v=9" defer></script>
+  <script src="thread.js?v=12" defer></script>
   <script src="motion.js?v=1" defer></script>
   <script src="/switch.js?v=2" defer></script>
 </body>
