@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preload" as="font" type="font/woff2" href="fonts/GolosText-Black.woff2?v=2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/Exo2-Regular.woff2?v=2" crossorigin>
-<link rel="stylesheet" href="style.css?v=26">
+<link rel="stylesheet" href="style.css?v=29">
   <link rel="stylesheet" href="/switch.css?v=1">
 </head>
 <body>
@@ -18,13 +18,17 @@
 <header>
   <div class="wrap header-in">
     <a href="/v2/" class="logo"><img src="assets/logo-blue.svg" alt="ZipString" width="528" height="188"></a>
-    <nav>
+    <nav id="nav">
       <a href="#product">О товаре</a>
       <a href="#products">Продукты</a>
       <a href="#tricks">Трюки</a>
+      <a href="#faq">Вопросы</a>
       <a href="#trust">О бренде</a>
     </nav>
-    <a href="#products" class="btn btn-teal">Купить</a>
+    <a href="#products" class="btn btn-teal hdr-buy">Купить</a>
+    <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </header>
 
@@ -46,9 +50,8 @@
         <a href="#tricks" class="btn btn-ghost">Смотреть трюки</a>
       </div>
       <div class="hero-facts">
-        <span class="pill">2 000 000+ продано</span>
-        <span class="pill">1 млрд просмотров</span>
-        <span class="pill">4+</span>
+        <span class="hero-price">от 2 290 ₽ <i>в наличии, отгрузка с РФ-склада</i></span>
+        <span class="pill">2 млн+ продано по миру</span>
       </div>
     </div>
     <div class="hero-media">
@@ -118,6 +121,11 @@
           <span class="pill pill-light">В продаже</span>
           <h3 class="card-name">Original</h3>
           <p class="card-hook">Классика, с которой началась революция. 3 сменные нити и USB-C в комплекте.</p>
+          <dl class="specs">
+            <div><dt>В комплекте</dt><dd>3 нити + USB-C</dd></div>
+            <div><dt>Заряда хватает</dt><dd>на 3–4 часа</dd></div>
+            <div><dt>Цвета</dt><dd>красный, синий</dd></div>
+          </dl>
           <div class="swatches"><span style="--c:#E71E25" title="Rockit Red"></span><span style="--c:#1E62AE" title="Bodacious Blue"></span></div>
           <div class="card-price">от 2 290 ₽</div>
           <a href="/pages/original/" class="btn btn-blue">Подробнее</a>
@@ -130,6 +138,11 @@
           <span class="pill pill-light">В продаже</span>
           <h3 class="card-name">Aracna</h3>
           <p class="card-hook">Больше нитей в комплекте — больше трюков. Запуск и возврат нити.</p>
+          <dl class="specs">
+            <div><dt>В комплекте</dt><dd>больше нитей</dd></div>
+            <div><dt>Заряда хватает</dt><dd>на 1 час, зарядка 45 мин</dd></div>
+            <div><dt>Особенность</dt><dd>запуск и возврат нити</dd></div>
+          </dl>
           <div class="swatches"><span style="--c:#4CC4F2" title="Aesthetic Aqua"></span></div>
           <div class="card-price">от 3 690 ₽</div>
           <a href="/pages/aracna/" class="btn btn-blue">Подробнее</a>
@@ -190,6 +203,7 @@
       <div class="stat"><div class="stat-num">4+</div><div class="stat-txt">возраст, с которого играют</div></div>
       <div class="stat"><div class="stat-num">1 год</div><div class="stat-txt">гарантия официального дистрибьютора</div></div>
     </div>
+    <p class="press-label">О ZipString рассказывали:</p>
     <div class="press">
       <span class="pill pill-light">Shark Tank</span>
       <span class="pill pill-light">Forbes</span>
@@ -197,6 +211,28 @@
       <span class="pill pill-light">Good Morning America</span>
       <span class="pill pill-light">Toy of the Year 2026</span>
     </div>
+  </div>
+  <div class="wave" style="color:var(--teal-soft)" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 46c180-52 340 34 520 34s280-72 470-72 300 62 450 40v42H0z"/></svg></div>
+</section>
+
+<!-- ─── ВОПРОСЫ ───────────────────────────────────────────────────────────────── -->
+<section class="faq" id="faq">
+  <div class="wrap">
+    <span class="eyebrow" style="color:var(--blue)">Вопросы</span>
+    <h2 class="h2">Что спрашивают перед покупкой</h2>
+    <div class="qa-list">
+      <details class="qa"><summary>Нить безопасна на ощупь?</summary>
+        <p>Да. Нить из материала с патентованной структурой: она не режет и не обжигает. При запутывании встроенная защита сама останавливает моторы.</p></details>
+      <details class="qa"><summary>С какого возраста можно играть?</summary>
+        <p>С 4 лет вместе со взрослым, с 8 лет — самостоятельно. Верхней границы нет: трюки собирают и подростки, и взрослые.</p></details>
+      <details class="qa"><summary>Что в коробке и надолго ли хватает заряда?</summary>
+        <p>Original: устройство, 3 сменные нити и кабель USB-C, заряда хватает на 3–4 часа игры. Aracna: больше нитей в комплекте, около часа работы и 45 минут на зарядку.</p></details>
+      <details class="qa"><summary>Как отличить оригинал от подделки?</summary>
+        <p>Оригинал продаётся только у официального дистрибьютора, идёт с сертификатом ТР ТС 008/2011 и гарантией 1 год. У копий нити рвутся и разбивают механизм.</p></details>
+      <details class="qa"><summary>Нить порвалась — что делать?</summary>
+        <p>Поставить новую из комплекта: замена занимает меньше минуты. Сменные нити продаются отдельно, подходят только фирменные — у них особый шов.</p></details>
+    </div>
+    <a href="/pages/faq/" class="btn btn-blue faq-more">Все вопросы</a>
   </div>
   <div class="wave" style="color:var(--blue)" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 46c180-52 340 34 520 34s280-72 470-72 300 62 450 40v42H0z"/></svg></div>
 </section>
@@ -216,6 +252,8 @@
 </section>
 
 </main>
+
+<a href="#products" class="buy-bar">Выбрать модель · от 2 290 ₽</a>
 
 <footer>
   <div class="wrap">
@@ -248,6 +286,10 @@
         </ul>
       </div>
     </div>
+    <div class="foot-legal">
+      <p>ООО «Бэйби Опт Груп», ИНН 7801623948, КПП 780101001. 199397, Санкт-Петербург, ул. Нахимова, д. 5, корп. 1, лит. А, пом. 128.</p>
+      <p>Поддержка: <a href="tel:88007072564">8 (800) 707-25-64</a> · <a href="mailto:service@babyoptgroup.ru">service@babyoptgroup.ru</a>. Изготовитель: ZipString LLC, Alpharetta GA, США.</p>
+    </div>
     <div class="foot-bottom">
       <span>© 2026 ZipString. Официальный дистрибьютор в России.</span>
       <span>Версия сайта в фирменном стиле бренда</span>
@@ -256,6 +298,28 @@
 </footer>
 
 <script>
+  // Меню на телефоне: раньше навигация просто пряталась и была недоступна
+  (function () {
+    var burger = document.querySelector('.burger'), nav = document.getElementById('nav');
+    if (!burger || !nav) return;
+    function setOpen(on) {
+      nav.classList.toggle('is-open', on);
+      burger.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+    burger.addEventListener('click', function () { setOpen(nav.className.indexOf('is-open') < 0); });
+    nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  })();
+
+  // Кнопка покупки догоняет на телефоне, когда первый экран уехал
+  (function () {
+    var bar = document.querySelector('.buy-bar'), hero = document.querySelector('.hero');
+    if (!bar || !hero) return;
+    new IntersectionObserver(function (e) {
+      bar.classList.toggle('is-on', !e[0].isIntersecting);
+    }, { threshold: 0.15 }).observe(hero);
+  })();
+
   // Ролики трюков подключаются, когда доезжают до экрана, — иначе четыре
   // видео качаются на первом экране без всякой пользы.
   var io = new IntersectionObserver(function (items) {
