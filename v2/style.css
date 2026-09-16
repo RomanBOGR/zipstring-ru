@@ -569,3 +569,45 @@ a:focus-visible, button:focus-visible {
   nav a { padding: 14px 0; border-bottom: 1px solid rgba(22,79,157,0.08); }
   .buy-bar { display: block; }
 }
+
+/* ─── МИКРОВЗАИМОДЕЙСТВИЯ ──────────────────────────────────────────────────── */
+
+/* Кружки цвета теперь честные кнопки: раньше они выглядели переключателем,
+   но ничего не делали */
+.swatches { align-items: center; flex-wrap: wrap; }
+.swatches button {
+  width: 24px; height: 24px; border: 0; border-radius: 50%;
+  background: var(--c);
+  box-shadow: 0 0 0 2px var(--white), 0 0 0 3px rgba(22,79,157,0.25);
+  transition: transform 120ms var(--ease), box-shadow 200ms var(--ease);
+}
+.swatches button:hover { transform: scale(1.12); }
+.swatches button:active { transform: scale(0.94); }
+.swatches button[aria-pressed="true"] { box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--blue); }
+.swatch-name { flex-basis: 100%; margin-top: 2px; font-size: 0.82rem; color: #5D7FA8; }
+
+/* Карточка трюка — ссылка в библиотеку, ролик стартует по наведению */
+.trick { display: block; color: inherit; }
+.trick video { transition: transform 320ms var(--ease); }
+.trick.is-live video { transform: scale(1.03); }
+
+.trick-go {
+  position: absolute; right: 12px; top: 12px;
+  padding: 7px 14px; border-radius: 100px;
+  background: var(--blue); color: var(--white);
+  font-family: var(--font-accent); font-size: 0.7rem; text-transform: uppercase; font-style: normal;
+  opacity: 0; transform: translateY(6px);
+  transition: opacity 200ms var(--ease), transform 200ms var(--ease);
+}
+.trick:hover .trick-go, .trick:focus-visible .trick-go { opacity: 1; transform: none; }
+
+/* Отклик на нажатие: раньше был только подъём на наведение */
+.btn:active { transform: translateY(1px) scale(0.985); }
+.card:active { transform: translateY(-2px); }
+.qa summary:focus-visible { outline: 3px solid var(--teal); outline-offset: 4px; border-radius: 6px; }
+
+/* Курсор-корпус уступает место обычному указателю над кнопками и ссылками */
+@media (hover: hover) and (pointer: fine) {
+  .hero.is-tracking a, .hero.is-tracking button { cursor: pointer; }
+}
+.hero.is-over-ui .thread-tool { opacity: 0.25; transition: opacity 200ms var(--ease); }

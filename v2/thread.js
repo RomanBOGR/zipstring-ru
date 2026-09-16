@@ -153,9 +153,14 @@
     manual = true;
     host.classList.add('is-tracking');
   });
+  // над кнопкой корпус уходит в тень, чтобы не спорить с обычным курсором
+  host.addEventListener('pointerover', function (e) {
+    host.classList.toggle('is-over-ui', !!e.target.closest('a, button'));
+  });
   host.addEventListener('pointerleave', function () {
     manual = false; t0 = performance.now();
     host.classList.remove('is-tracking');
+    host.classList.remove('is-over-ui');
   });
   window.addEventListener('resize', resize);
   new IntersectionObserver(function (e) {

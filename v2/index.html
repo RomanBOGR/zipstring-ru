@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <link rel="preload" as="font" type="font/woff2" href="fonts/GolosText-Black.woff2?v=2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/Exo2-Regular.woff2?v=2" crossorigin>
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=32">
   <link rel="stylesheet" href="/switch.css?v=1">
 </head>
 <body>
@@ -126,7 +126,13 @@
             <div><dt>Заряда хватает</dt><dd>на 3–4 часа</dd></div>
             <div><dt>Цвета</dt><dd>красный, синий</dd></div>
           </dl>
-          <div class="swatches"><span style="--c:#E71E25" title="Rockit Red"></span><span style="--c:#1E62AE" title="Bodacious Blue"></span></div>
+          <div class="swatches" data-swatches>
+            <button type="button" style="--c:#E71E25" aria-pressed="true" aria-label="Rockit Red"
+                    data-img="assets/product-original.webp?v=3" data-name="Rockit Red"></button>
+            <button type="button" style="--c:#1E62AE" aria-pressed="false" aria-label="Bodacious Blue"
+                    data-img="assets/product-original-blue.webp?v=3" data-name="Bodacious Blue"></button>
+            <span class="swatch-name">Rockit Red</span>
+          </div>
           <div class="card-price">от 2 290 ₽</div>
           <a href="/pages/original/" class="btn btn-blue">Подробнее</a>
         </div>
@@ -143,7 +149,7 @@
             <div><dt>Заряда хватает</dt><dd>на 1 час, зарядка 45 мин</dd></div>
             <div><dt>Особенность</dt><dd>запуск и возврат нити</dd></div>
           </dl>
-          <div class="swatches"><span style="--c:#4CC4F2" title="Aesthetic Aqua"></span></div>
+          <div class="swatches"><span style="--c:#4CC4F2" title="Aesthetic Aqua"></span><span class="swatch-name">Aesthetic Aqua</span></div>
           <div class="card-price">от 3 690 ₽</div>
           <a href="/pages/aracna/" class="btn btn-blue">Подробнее</a>
         </div>
@@ -183,10 +189,10 @@
       <a href="/pages/tricks/" class="btn btn-white">Вся библиотека</a>
     </div>
     <div class="tricks-grid">
-      <div class="trick"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-01.jpg" data-src="/assets/video/trick-01.mp4"></video><span>Лук и стрела</span></div>
-      <div class="trick"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-03.jpg" data-src="/assets/video/trick-03.mp4"></video><span>Вихрь</span></div>
-      <div class="trick"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-04.jpg" data-src="/assets/video/trick-04.mp4"></video><span>Брызги</span></div>
-      <div class="trick"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-08.jpg" data-src="/assets/video/trick-08.mp4"></video><span>Портал</span></div>
+      <a class="trick" href="/pages/tricks/"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-01.jpg" data-src="/assets/video/trick-01.mp4"></video><span>Лук и стрела</span><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/pages/tricks/"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-03.jpg" data-src="/assets/video/trick-03.mp4"></video><span>Вихрь</span><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/pages/tricks/"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-04.jpg" data-src="/assets/video/trick-04.mp4"></video><span>Брызги</span><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/pages/tricks/"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-08.jpg" data-src="/assets/video/trick-08.mp4"></video><span>Портал</span><i class="trick-go">Смотреть</i></a>
     </div>
   </div>
   <div class="wave" style="color:var(--white)" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 46c180-52 340 34 520 34s280-72 470-72 300 62 450 40v42H0z"/></svg></div>
@@ -320,31 +326,79 @@
     }, { threshold: 0.15 }).observe(hero);
   })();
 
-  // Ролики трюков подключаются, когда доезжают до экрана, — иначе четыре
-  // видео качаются на первом экране без всякой пользы.
-  var io = new IntersectionObserver(function (items) {
-    items.forEach(function (it) {
-      if (!it.isIntersecting) return;
-      var v = it.target;
-      if (!v.src) {
-        v.src = v.dataset.src;
-        // у роликов есть англоязычные титры — играем только середину, сам трюк
-        v.addEventListener('loadedmetadata', function () {
-          if (v.duration) v.currentTime = v.duration * 0.35;
-        });
-        v.addEventListener('timeupdate', function () {
-          if (!v.duration) return;
-          if (v.currentTime > v.duration * 0.8 || v.currentTime < v.duration * 0.3) v.currentTime = v.duration * 0.35;
-        });
-        v.play().catch(function () {});
-      }
-      io.unobserve(v);
+  // Ролики трюков: на мыши — запуск по наведению (иначе четыре видео крутятся
+  // сами и карточка не отвечает на действие), на тач-экране просто играют.
+  (function () {
+    var hoverable = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    function mount(v) {
+      if (v.src) return;
+      v.src = v.dataset.src;
+      // у роликов есть англоязычные титры — играем только середину, сам трюк
+      v.addEventListener('loadedmetadata', function () { if (v.duration) v.currentTime = v.duration * 0.35; });
+      v.addEventListener('timeupdate', function () {
+        if (!v.duration) return;
+        if (v.currentTime > v.duration * 0.8 || v.currentTime < v.duration * 0.3) v.currentTime = v.duration * 0.35;
+      });
+    }
+    var cards = document.querySelectorAll('.trick');
+    if (hoverable) {
+      cards.forEach(function (c) {
+        var v = c.querySelector('video');
+        function on() { mount(v); v.play().catch(function () {}); c.classList.add('is-live'); }
+        function off() { v.pause(); c.classList.remove('is-live'); }
+        c.addEventListener('pointerenter', on);
+        c.addEventListener('focusin', on);
+        c.addEventListener('pointerleave', off);
+        c.addEventListener('focusout', off);
+      });
+      return;
+    }
+    var io = new IntersectionObserver(function (items) {
+      items.forEach(function (it) {
+        if (!it.isIntersecting) return;
+        mount(it.target); it.target.play().catch(function () {});
+        io.unobserve(it.target);
+      });
+    }, { rootMargin: '200px' });
+    cards.forEach(function (c) { io.observe(c.querySelector('video')); });
+  })();
+
+  // Кружки цвета переключают карточку товара
+  (function () {
+    document.querySelectorAll('[data-swatches]').forEach(function (box) {
+      var card = box.closest('.card');
+      var img = card.querySelector('.card-media img');
+      var name = box.querySelector('.swatch-name');
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) return;
+        box.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        img.src = b.dataset.img;
+        name.textContent = b.dataset.name;
+      });
     });
-  }, { rootMargin: '200px' });
-  document.querySelectorAll('video[data-src]').forEach(function (v) { io.observe(v); });
+  })();
+
+  // Меню подсвечивает раздел, в котором вы сейчас
+  (function () {
+    var links = [].slice.call(document.querySelectorAll('#nav a'));
+    var map = {};
+    links.forEach(function (a) {
+      var el = document.querySelector(a.getAttribute('href'));
+      if (el) map[el.id] = a;
+    });
+    var obs = new IntersectionObserver(function (items) {
+      items.forEach(function (it) {
+        if (!it.isIntersecting) return;
+        links.forEach(function (a) { a.removeAttribute('aria-current'); });
+        map[it.target.id].setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(map).forEach(function (id) { obs.observe(document.getElementById(id)); });
+  })();
 </script>
 
-  <script src="thread.js?v=8" defer></script>
+  <script src="thread.js?v=9" defer></script>
   <script src="/switch.js?v=2" defer></script>
 </body>
 </html>
