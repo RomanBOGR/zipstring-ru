@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
+<script>document.documentElement.classList.add('js')</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ZipString — магия парящей нити | версия сайта по брендбуку</title>
@@ -8,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preload" as="font" type="font/woff2" href="fonts/GolosText-Black.woff2?v=2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="fonts/Exo2-Regular.woff2?v=2" crossorigin>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=33">
   <link rel="stylesheet" href="/switch.css?v=1">
 </head>
 <body>
@@ -71,7 +72,7 @@
       </svg>
     </h2>
     <p class="lead"><b>ZipString</b> — трюковая игрушка с летающей нитью. Двухроликовая система разгоняет петлю, и она держится в воздухе, повторяя движения руки.</p>
-    <div class="cols">
+    <div class="cols" data-reveal-group>
       <div>
         <h3 class="h3">Как это работает</h3>
         <p>Механизм разгоняет нить <b>до 65 км/ч</b>, создавая парящую петлю, которая повторяет движения руки.</p>
@@ -92,7 +93,7 @@
 <!-- ─── ФИЧИ (иконки из брендбука) ────────────────────────────────────────────── -->
 <section class="features">
   <div class="wrap">
-    <ul class="feats">
+    <ul class="feats" data-reveal-group>
       <li><i class="ico" style="--ico:url('assets/icons/tricks.svg')"></i><span>100+ трюков<br>в библиотеке</span></li>
       <li><i class="ico" style="--ico:url('assets/icons/screenfree.svg')"></i><span>Игра<br>без экрана</span></li>
       <li><i class="ico" style="--ico:url('assets/icons/age.svg')"></i><span>С 4 лет<br>и взрослым</span></li>
@@ -106,14 +107,14 @@
 <!-- ─── ПРОДУКТЫ ──────────────────────────────────────────────────────────────── -->
 <section class="products" id="products">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head" data-reveal>
       <div>
         <span class="eyebrow" style="color:var(--blue)">Линейка</span>
         <h2 class="h2">Выбери свой ZipString</h2>
       </div>
       <span class="pill pill-outline">Оригинал, не подделка</span>
     </div>
-    <div class="cards">
+    <div class="cards" data-reveal-group>
 
       <article class="card">
         <div class="card-media"><img src="assets/product-original.webp?v=3" alt="ZipString Original, красный" loading="lazy" width="1298" height="900"></div>
@@ -164,12 +165,12 @@
 <!-- ─── LIFESTYLE ─────────────────────────────────────────────────────────────── -->
 <section class="life">
   <div class="wrap">
-    <div class="life-head">
+    <div class="life-head" data-reveal>
       <span class="eyebrow" style="color:var(--blue)">Где угодно</span>
       <h2 class="h2">Двор, комната, берег<span class="squiggle-wrap"><svg class="squiggle" viewBox="0 0 260 60" aria-hidden="true"><path d="M8 44c26-40 52 12 78-16s52 30 78 2 60-18 88-10"/></svg></span></h2>
       <p class="life-sub">ZipString помещается в карман и работает без интернета. Достал — и вокруг сразу собирается компания.</p>
     </div>
-    <div class="life-grid">
+    <div class="life-grid" data-reveal-group>
       <figure class="life-a"><img src="assets/life-jump.webp" alt="Отец и сын запускают нить во дворе" loading="lazy" width="1400" height="787"><figcaption>Во дворе с родителями</figcaption></figure>
       <figure class="life-b"><img src="assets/life-curly.webp" alt="Девочка играет с ZipString дома" loading="lazy" width="1400" height="933"><figcaption>Дома вместо экрана</figcaption></figure>
       <figure class="life-c"><img src="assets/life-beach.webp" alt="Девочка с ZipString у реки" loading="lazy" width="1400" height="787"><figcaption>На прогулке</figcaption></figure>
@@ -181,18 +182,18 @@
 <!-- ─── ТРЮКИ ─────────────────────────────────────────────────────────────────── -->
 <section class="tricks" id="tricks">
   <div class="wrap">
-    <div class="sec-head">
+    <div class="sec-head" data-reveal>
       <div>
         <span class="eyebrow">Библиотека</span>
         <h2 class="h2">100+ трюков<span class="squiggle-wrap"><svg class="squiggle" viewBox="0 0 260 60" aria-hidden="true"><path d="M8 44c26-40 52 12 78-16s52 30 78 2 60-18 88-10"/></svg></span></h2>
       </div>
       <a href="/pages/tricks/" class="btn btn-white">Вся библиотека</a>
     </div>
-    <div class="tricks-grid">
-      <a class="trick" href="/pages/tricks/"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-01.jpg" data-src="/assets/video/trick-01.mp4"></video><span>Лук и стрела</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/pages/tricks/"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-03.jpg" data-src="/assets/video/trick-03.mp4"></video><span>Вихрь</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/pages/tricks/"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-04.jpg" data-src="/assets/video/trick-04.mp4"></video><span>Брызги</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/pages/tricks/"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-08.jpg" data-src="/assets/video/trick-08.mp4"></video><span>Портал</span><i class="trick-go">Смотреть</i></a>
+    <div class="tricks-grid" data-reveal-group>
+      <a class="trick" href="/pages/tricks/" style="background-image:url(/assets/img/poster/trick-01.jpg)"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-01.jpg" data-src="/assets/video/trick-01.mp4"></video><span>Лук и стрела</span><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/pages/tricks/" style="background-image:url(/assets/img/poster/trick-03.jpg)"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-03.jpg" data-src="/assets/video/trick-03.mp4"></video><span>Вихрь</span><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/pages/tricks/" style="background-image:url(/assets/img/poster/trick-04.jpg)"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-04.jpg" data-src="/assets/video/trick-04.mp4"></video><span>Брызги</span><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/pages/tricks/" style="background-image:url(/assets/img/poster/trick-08.jpg)"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-08.jpg" data-src="/assets/video/trick-08.mp4"></video><span>Портал</span><i class="trick-go">Смотреть</i></a>
     </div>
   </div>
   <div class="wave" style="color:var(--white)" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 46c180-52 340 34 520 34s280-72 470-72 300 62 450 40v42H0z"/></svg></div>
@@ -202,8 +203,8 @@
 <section class="trust" id="trust">
   <div class="wrap">
     <span class="eyebrow" style="color:var(--blue)">О бренде</span>
-    <h2 class="h2">Игрушка, которую увидел весь мир</h2>
-    <div class="trust-grid">
+    <h2 class="h2" data-reveal>Игрушка, которую увидел весь мир</h2>
+    <div class="trust-grid" data-reveal-group>
       <div class="stat is-fill"><div class="stat-num">2 млн+</div><div class="stat-txt">устройств продано по миру</div></div>
       <div class="stat"><div class="stat-num">1 млрд</div><div class="stat-txt">просмотров роликов с ZipString</div></div>
       <div class="stat"><div class="stat-num">4+</div><div class="stat-txt">возраст, с которого играют</div></div>
@@ -225,8 +226,8 @@
 <section class="faq" id="faq">
   <div class="wrap">
     <span class="eyebrow" style="color:var(--blue)">Вопросы</span>
-    <h2 class="h2">Что спрашивают перед покупкой</h2>
-    <div class="qa-list">
+    <h2 class="h2" data-reveal>Что спрашивают перед покупкой</h2>
+    <div class="qa-list" data-reveal-group>
       <details class="qa"><summary>Нить безопасна на ощупь?</summary>
         <p>Да. Нить из материала с патентованной структурой: она не режет и не обжигает. При запутывании встроенная защита сама останавливает моторы.</p></details>
       <details class="qa"><summary>С какого возраста можно играть?</summary>
@@ -399,6 +400,7 @@
 </script>
 
   <script src="thread.js?v=9" defer></script>
+  <script src="motion.js?v=1" defer></script>
   <script src="/switch.js?v=2" defer></script>
 </body>
 </html>
