@@ -9,9 +9,7 @@
    держит плоскость — на любом ролике бренда нить стоит столбом, как её ни
    веди. Поэтому ось петли здесь не крутится за рукой, а лишь отклоняется от
    вертикали на рывке и возвращается обратно. */
-(function () {
-  var host = document.querySelector('.hero');
-  if (!host) return;
+document.querySelectorAll('.hero').forEach(function (host) {
 
   var still = window.matchMedia('(prefers-reduced-motion: reduce)');
   var cv = document.createElement('canvas');
@@ -22,7 +20,7 @@
 
   var tool = document.createElement('img');
   tool.className = 'thread-tool';
-  tool.src = 'assets/product-original.webp?v=3';
+  tool.src = '/v2/assets/product-original.webp?v=3';
   tool.alt = '';
   tool.setAttribute('aria-hidden', 'true');
   host.appendChild(tool);
@@ -195,4 +193,4 @@
   for (var i = 0; i < 40; i++) step();       // история, чтобы петля собралась сразу
   if (still.matches) { build(); smooth(); draw(); }    // без движения — один кадр
   else requestAnimationFrame(frame);
-})();
+});
