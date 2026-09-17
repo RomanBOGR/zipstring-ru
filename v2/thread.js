@@ -33,7 +33,7 @@
   // геометрия зависит от ширины: на десктопе петля ходит по правой половине,
   // на узком экране текст занимает всю ширину — уводим её к центру и уменьшаем,
   // иначе корпус срезается краем экрана
-  var DX = 0.75, AX = 0.09, LK = 0.34;
+  var DX = 0.75, AX = 0.09, LK = 0.52;
   var hist = [];                 // история корпуса: {x, y, a}
   var head = { x: 0, y: 0 }, target = { x: 0, y: 0 };
   var UP = -Math.PI / 2;         // ось петли: строго вверх от корпуса
@@ -51,7 +51,7 @@
     var narrow = w < 1000;
     DX = narrow ? 0.60 : 0.75;
     AX = narrow ? 0.06 : 0.09;
-    LK = narrow ? 0.30 : 0.34;
+    LK = narrow ? 0.44 : 0.52;   // петля длиннее корпуса — она и есть главный герой
     if (!hist.length) { head.x = target.x = w * DX; head.y = target.y = h * 0.60; }
   }
 
@@ -95,7 +95,7 @@
 
   var pts = [];
   function build() {
-    var L = Math.min(w, h) * LK, W = L * 0.46, drag = L * 0.4;
+    var L = Math.min(w, h) * LK, W = L * 0.38, drag = L * 0.34;
     pts.length = 0;
     for (var i = 0; i < N; i++) {
       var u = (i / (N - 1)) * Math.PI * 2;
