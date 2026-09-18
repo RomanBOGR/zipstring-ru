@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<script>document.documentElement.classList.add('js')</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Оформление заказа ZipString</title>
+<meta name="description" content="Соберите комплект, выберите доставку и оставьте контакты — менеджер подтвердит заказ.">
+<meta name="robots" content="noindex">
+<link rel="preload" as="font" type="font/woff2" href="/v2/fonts/GolosText-Black.woff2?v=2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/v2/fonts/Exo2-Regular.woff2?v=2" crossorigin>
+<link rel="stylesheet" href="/v2/style.css?v=44">
+<link rel="stylesheet" href="/switch.css?v=1">
+</head>
+<body>
+
+<div class="topbar">Официальный дистрибьютор ZipString в России<span class="topbar-more"> <i>•</i> ТР ТС 008/2011 <i>•</i> Гарантия 1 год</span></div>
+
+<header>
+  <div class="wrap header-in">
+    <a href="/v2/" class="logo"><img src="/v2/assets/logo-blue.svg" alt="ZipString" width="528" height="188"></a>
+    <nav id="nav"><a href="/v2/products/" aria-current="true">Продукты</a>
+      <a href="/v2/tricks/">Трюки</a>
+      <a href="/v2/instructions/">Инструкции</a>
+      <a href="/v2/faq/">Вопросы</a>
+      <a href="/v2/about/">О бренде</a></nav>
+    <a href="/v2/products/" class="btn btn-teal hdr-buy">Купить</a>
+    <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+<section class="page-hero co-hero">
+  <div class="wrap">
+    <span class="eyebrow">Оформление</span>
+    <h1 class="h1">Заказ ZipString</h1>
+    <p class="lead">Три шага: комплект, доставка, получатель. Оплата — при получении или по счёту, который пришлёт менеджер.</p>
+  </div>
+</section>
+
+<section class="sec co" id="checkout">
+  <div class="wrap">
+    <div class="co-grid">
+      <div class="co-main">
+        <ol class="co-steps" id="coSteps">
+          <li class="is-on" data-step="1"><b>1</b> Комплект</li>
+          <li data-step="2"><b>2</b> Доставка</li>
+          <li data-step="3"><b>3</b> Получатель</li>
+        </ol>
+
+        <!-- 1. комплект -->
+        <div class="co-pane is-on" data-pane="1">
+          <h2 class="h3">Что берём</h2>
+          <div class="co-items" id="coItems"></div>
+          <p class="note">Нити Original и Aracna взаимозаменяемы — комплект можно смешивать.</p>
+        </div>
+
+        <!-- 2. доставка -->
+        <div class="co-pane" data-pane="2">
+          <h2 class="h3">Куда везём</h2>
+          <div class="co-ship" id="coShip"></div>
+          <label class="co-field"><span>Город</span>
+            <input type="text" id="coCity" autocomplete="address-level2" placeholder="Санкт-Петербург"></label>
+          <label class="co-field" id="coAddrWrap"><span>Адрес или пункт выдачи</span>
+            <input type="text" id="coAddr" autocomplete="street-address" placeholder="ул. Нахимова, 5, кв. 12"></label>
+        </div>
+
+        <!-- 3. получатель -->
+        <div class="co-pane" data-pane="3">
+          <h2 class="h3">Кому передать</h2>
+          <label class="co-field"><span>Имя и фамилия</span>
+            <input type="text" id="coName" autocomplete="name" placeholder="Роман Ковалёв"></label>
+          <label class="co-field"><span>Телефон</span>
+            <input type="tel" id="coPhone" autocomplete="tel" placeholder="+7 900 000-00-00"></label>
+          <label class="co-field"><span>Почта</span>
+            <input type="email" id="coMail" autocomplete="email" placeholder="you@mail.ru"></label>
+          <label class="co-field"><span>Комментарий</span>
+            <textarea id="coNote" rows="3" placeholder="Домофон, удобное время, подарочная упаковка"></textarea></label>
+          <label class="co-check"><input type="checkbox" id="coAgree">
+            <span>Согласен на обработку данных по <a href="/v2/privacy/">политике конфиденциальности</a></span></label>
+        </div>
+
+        <div class="co-nav">
+          <button class="btn btn-outline" type="button" id="coBack" hidden>Назад</button>
+          <button class="btn btn-blue" type="button" id="coNext">Дальше</button>
+        </div>
+        <p class="co-error" id="coError" hidden></p>
+      </div>
+
+      <aside class="co-sum">
+        <h2 class="h3">Заказ</h2>
+        <ul class="co-lines" id="coLines"></ul>
+        <div class="co-row"><span>Доставка</span><b id="coShipCost">—</b></div>
+        <div class="co-row co-total"><span>Итого</span><b id="coTotal">0 ₽</b></div>
+        <p class="note">Оплата при получении или по счёту. Гарантия год, возврат 7 дней.</p>
+      </aside>
+    </div>
+
+    <div class="co-done" id="coDone" hidden>
+      <h2 class="h2">Заказ собран</h2>
+      <p>Номер <b id="coNum"></b>. Дальше — отправьте его нам: менеджер подтвердит наличие, сроки и пришлёт счёт либо оформит оплату при получении.</p>
+      <pre class="co-recap" id="coRecap"></pre>
+      <div class="product-btns">
+        <a class="btn btn-blue" id="coSend" href="#">Отправить письмом</a>
+        <a class="btn btn-outline" href="tel:88007072564">Продиктовать по телефону</a>
+      </div>
+      <p class="note">Страница ничего никуда не отправляет сама: письмо открывается в вашей почте, и вы видите, что уходит.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-logo">
+        <img src="/v2/assets/logo-light.svg" alt="ZipString" width="528" height="188">
+        <p>Официальный дистрибьютор ZipString в России. Запусти нить — открой мир трюков.</p>
+      </div>
+      <div>
+        <h5>Продукты</h5>
+        <ul>
+          <li><a href="/v2/original/">Original</a></li>
+          <li><a href="/v2/aracna/">Aracna</a></li>
+          <li><a href="/v2/products/">Сравнить модели</a></li>
+          <li><a href="/v2/checkout/">Оформить заказ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Узнать</h5>
+        <ul>
+          <li><a href="/v2/tricks/">Библиотека трюков</a></li>
+          <li><a href="/v2/instructions/">Инструкция Original</a></li>
+          <li><a href="/v2/instructions-aracna/">Инструкция Aracna</a></li>
+          <li><a href="/v2/quiz/">Тест на ZIP-стиль</a></li>
+          <li><a href="/v2/about/">О бренде</a></li>
+        </ul>
+      </div>
+      <div>
+        <h5>Поддержка</h5>
+        <ul>
+          <li><a href="/v2/faq/">Вопросы и ответы</a></li>
+          <li><a href="/v2/contact/">Контакты</a></li>
+          <li><a href="/v2/terms/">Условия</a></li>
+          <li><a href="/v2/privacy/">Конфиденциальность</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-legal">
+      <p>ООО «Бэйби Опт Груп», ИНН 7801623948, КПП 780101001. 199397, Санкт-Петербург, ул. Нахимова, д. 5, корп. 1, лит. А, пом. 128.</p>
+      <p>Поддержка: <a href="tel:88007072564">8 (800) 707-25-64</a> · <a href="mailto:service@babyoptgroup.ru">service@babyoptgroup.ru</a>. Изготовитель: ZipString LLC, Alpharetta GA, США.</p>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 ZipString. Официальный дистрибьютор в России.</span>
+      <span>Версия сайта в фирменном стиле бренда</span>
+    </div>
+  </div>
+</footer>
+
+<script src="/v2/checkout.js?v=1" defer></script>
+<script src="/v2/page.js?v=4" defer></script>
+<script src="/v2/motion.js?v=6" defer></script>
+<script src="/switch.js?v=2" defer></script>
+</body>
+</html>

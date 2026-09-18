@@ -7,7 +7,7 @@
 """
 import os, re, html
 
-CSS_V, THREAD_V, MOTION_V, PAGE_V = 42, 18, 6, 4
+CSS_V, THREAD_V, MOTION_V, PAGE_V = 44, 18, 6, 4
 
 NAV = [('/v2/products/', 'Продукты'), ('/v2/tricks/', 'Трюки'),
        ('/v2/instructions/', 'Инструкции'), ('/v2/faq/', 'Вопросы'),
@@ -59,6 +59,7 @@ SHELL = '''<!DOCTYPE html>
           <li><a href="/v2/original/">Original</a></li>
           <li><a href="/v2/aracna/">Aracna</a></li>
           <li><a href="/v2/products/">Сравнить модели</a></li>
+          <li><a href="/v2/checkout/">Оформить заказ</a></li>
         </ul>
       </div>
       <div>
@@ -275,7 +276,7 @@ def product_page(slug, p):
       <div class="product-price">{p['price']}</div>
       <div class="swatches" data-swatches>{swatches}<span class="swatch-name">{p['colors'][0][1]}</span></div>
       <div class="product-btns">
-        <a href="/v2/contact/" class="btn btn-blue">Где купить</a>
+        <a href="/v2/checkout/?model={slug}" class="btn btn-blue">Оформить заказ</a>
         <a href="/v2/tricks/" class="btn btn-outline">Смотреть трюки</a>
       </div>
       <p class="product-note">Отгрузка с российского склада · гарантия 1 год · сертификат ТР ТС 008/2011</p>
@@ -307,7 +308,7 @@ def product_page(slug, p):
 {qa_block('Вопросы', 'О модели ' + p['name'], p['qa'])}
 
 {cta('Запусти свою нить', p['name'] + ' — ' + p['price'] + '. Отгрузка с российского склада, гарантия год.',
-     [('/v2/contact/', 'Где купить', 'btn-teal'), ('/v2/products/', 'Сравнить модели', 'btn-white')])}'''
+     [('/v2/checkout/?model=' + slug, 'Оформить заказ', 'btn-teal'), ('/v2/products/', 'Сравнить модели', 'btn-white')])}'''
     return render(f'{slug}/index.html', f'ZipString {p["name"]} — {p["tagline"]}',
                   p['lead'][:150], body, '/v2/products/')
 
@@ -455,7 +456,7 @@ def page_products():
 </section>
 {compare}
 {cta('Выбрал модель?', 'Обе продаются у официального дистрибьютора: сертификат ТР ТС, гарантия год, отгрузка с российского склада.',
-     [('/v2/contact/', 'Где купить', 'btn-teal'), ('/v2/tricks/', 'Смотреть трюки', 'btn-white')])}'''
+     [('/v2/checkout/', 'Оформить заказ', 'btn-teal'), ('/v2/tricks/', 'Смотреть трюки', 'btn-white')])}'''
     return render('products/index.html', 'Продукты ZipString — Original и Aracna',
                   'Две модели ZipString: чем отличаются, что в комплекте, сколько стоят.', body, '/v2/products/')
 
@@ -639,6 +640,93 @@ def legal(slug, title, lead, blocks):
     return render(f'{slug}/index.html', f'{title} — ZipString', lead, body, '')
 
 
+def page_checkout():
+    body = '''<section class="page-hero co-hero">
+  <div class="wrap">
+    <span class="eyebrow">Оформление</span>
+    <h1 class="h1">Заказ ZipString</h1>
+    <p class="lead">Три шага: комплект, доставка, получатель. Оплата — при получении или по счёту, который пришлёт менеджер.</p>
+  </div>
+</section>
+
+<section class="sec co" id="checkout">
+  <div class="wrap">
+    <div class="co-grid">
+      <div class="co-main">
+        <ol class="co-steps" id="coSteps">
+          <li class="is-on" data-step="1"><b>1</b> Комплект</li>
+          <li data-step="2"><b>2</b> Доставка</li>
+          <li data-step="3"><b>3</b> Получатель</li>
+        </ol>
+
+        <!-- 1. комплект -->
+        <div class="co-pane is-on" data-pane="1">
+          <h2 class="h3">Что берём</h2>
+          <div class="co-items" id="coItems"></div>
+          <p class="note">Нити Original и Aracna взаимозаменяемы — комплект можно смешивать.</p>
+        </div>
+
+        <!-- 2. доставка -->
+        <div class="co-pane" data-pane="2">
+          <h2 class="h3">Куда везём</h2>
+          <div class="co-ship" id="coShip"></div>
+          <label class="co-field"><span>Город</span>
+            <input type="text" id="coCity" autocomplete="address-level2" placeholder="Санкт-Петербург"></label>
+          <label class="co-field" id="coAddrWrap"><span>Адрес или пункт выдачи</span>
+            <input type="text" id="coAddr" autocomplete="street-address" placeholder="ул. Нахимова, 5, кв. 12"></label>
+        </div>
+
+        <!-- 3. получатель -->
+        <div class="co-pane" data-pane="3">
+          <h2 class="h3">Кому передать</h2>
+          <label class="co-field"><span>Имя и фамилия</span>
+            <input type="text" id="coName" autocomplete="name" placeholder="Роман Ковалёв"></label>
+          <label class="co-field"><span>Телефон</span>
+            <input type="tel" id="coPhone" autocomplete="tel" placeholder="+7 900 000-00-00"></label>
+          <label class="co-field"><span>Почта</span>
+            <input type="email" id="coMail" autocomplete="email" placeholder="you@mail.ru"></label>
+          <label class="co-field"><span>Комментарий</span>
+            <textarea id="coNote" rows="3" placeholder="Домофон, удобное время, подарочная упаковка"></textarea></label>
+          <label class="co-check"><input type="checkbox" id="coAgree">
+            <span>Согласен на обработку данных по <a href="/v2/privacy/">политике конфиденциальности</a></span></label>
+        </div>
+
+        <div class="co-nav">
+          <button class="btn btn-outline" type="button" id="coBack" hidden>Назад</button>
+          <button class="btn btn-blue" type="button" id="coNext">Дальше</button>
+        </div>
+        <p class="co-error" id="coError" hidden></p>
+      </div>
+
+      <aside class="co-sum">
+        <h2 class="h3">Заказ</h2>
+        <ul class="co-lines" id="coLines"></ul>
+        <div class="co-row"><span>Доставка</span><b id="coShipCost">—</b></div>
+        <div class="co-row co-total"><span>Итого</span><b id="coTotal">0 ₽</b></div>
+        <p class="note">Оплата при получении или по счёту. Гарантия год, возврат 7 дней.</p>
+      </aside>
+    </div>
+
+    <div class="co-done" id="coDone" hidden>
+      <h2 class="h2">Заказ собран</h2>
+      <p>Номер <b id="coNum"></b>. Дальше — отправьте его нам: менеджер подтвердит наличие, сроки и пришлёт счёт либо оформит оплату при получении.</p>
+      <pre class="co-recap" id="coRecap"></pre>
+      <div class="product-btns">
+        <a class="btn btn-blue" id="coSend" href="#">Отправить письмом</a>
+        <a class="btn btn-outline" href="tel:88007072564">Продиктовать по телефону</a>
+      </div>
+      <p class="note">Страница ничего никуда не отправляет сама: письмо открывается в вашей почте, и вы видите, что уходит.</p>
+    </div>
+  </div>
+</section>'''
+    out = render('checkout/index.html', 'Оформление заказа ZipString',
+                 'Соберите комплект, выберите доставку и оставьте контакты — менеджер подтвердит заказ.', body, '/v2/products/')
+    s = open('checkout/index.html').read().replace('<script src="/v2/page.js',
+        '<script src="/v2/checkout.js?v=1" defer></script>\n<script src="/v2/page.js')
+    open('checkout/index.html', 'w').write(s)
+    return out
+
+
 def page_quiz():
     body = f'''<section class="page-hero quiz-hero">
   <div class="wrap">
@@ -706,7 +794,7 @@ def main():
     made = []
     for slug, p in PRODUCTS.items():
         made.append(product_page(slug, p))
-    made += [page_products(), page_tricks(), page_faq(), page_about(), page_contact(), page_quiz()]
+    made += [page_products(), page_tricks(), page_faq(), page_about(), page_contact(), page_quiz(), page_checkout()]
     made.append(page_instructions(
         'instructions', 'Original',
         'Зарядить, поставить нить, правильно взять устройство — и первый трюк получится с первой попытки.',
