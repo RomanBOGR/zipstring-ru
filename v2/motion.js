@@ -91,5 +91,7 @@
   }
 
   reveal(); header(); tricks(); heroLoop();
-  if (!still.matches) splitH1(); else document.querySelector('.hero .h1').classList.add('is-in');
+  var h1 = document.querySelector('.hero .h1');
+  if (!h1) return;                       // на внутренних страницах героя-видео нет
+  if (!still.matches) splitH1(); else h1.classList.add('is-in');
 })();

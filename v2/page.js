@@ -1,0 +1,101 @@
+/* Общие скрипты страниц версии по брендбуку: меню, липкая кнопка покупки,
+   ролики трюков, выбор цвета, подсветка раздела. Один файл на все страницы —
+   раньше это жило инлайном в главной и на внутренние не попадало. */
+(function () {
+  'use strict';
+  // Меню на телефоне: раньше навигация просто пряталась и была недоступна
+  (function () {
+    var burger = document.querySelector('.burger'), nav = document.getElementById('nav');
+    if (!burger || !nav) return;
+    function setOpen(on) {
+      nav.classList.toggle('is-open', on);
+      burger.setAttribute('aria-expanded', on ? 'true' : 'false');
+    }
+    burger.addEventListener('click', function () { setOpen(nav.className.indexOf('is-open') < 0); });
+    nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') setOpen(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+  })();
+
+  // Кнопка покупки догоняет на телефоне, когда первый экран уехал
+  (function () {
+    var bar = document.querySelector('.buy-bar'), hero = document.querySelector('.hero');
+    if (!bar || !hero) return;
+    new IntersectionObserver(function (e) {
+      bar.classList.toggle('is-on', !e[0].isIntersecting);
+    }, { threshold: 0.15 }).observe(hero);
+  })();
+
+  // Ролики трюков: на мыши — запуск по наведению (иначе четыре видео крутятся
+  // сами и карточка не отвечает на действие), на тач-экране просто играют.
+  (function () {
+    var hoverable = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    function mount(v) {
+      if (v.src) return;
+      v.src = v.dataset.src;
+      // у роликов есть англоязычные титры — играем только середину, сам трюк
+      v.addEventListener('loadedmetadata', function () { if (v.duration) v.currentTime = v.duration * 0.35; });
+      v.addEventListener('timeupdate', function () {
+        if (!v.duration) return;
+        if (v.currentTime > v.duration * 0.8 || v.currentTime < v.duration * 0.3) v.currentTime = v.duration * 0.35;
+      });
+    }
+    var cards = document.querySelectorAll('.trick');
+    if (hoverable) {
+      cards.forEach(function (c) {
+        var v = c.querySelector('video');
+        function on() { mount(v); v.play().catch(function () {}); c.classList.add('is-live'); }
+        function off() { v.pause(); c.classList.remove('is-live'); }
+        c.addEventListener('pointerenter', on);
+        c.addEventListener('focusin', on);
+        c.addEventListener('pointerleave', off);
+        c.addEventListener('focusout', off);
+      });
+      return;
+    }
+    var io = new IntersectionObserver(function (items) {
+      items.forEach(function (it) {
+        if (!it.isIntersecting) return;
+        mount(it.target); it.target.play().catch(function () {});
+        io.unobserve(it.target);
+      });
+    }, { rootMargin: '200px' });
+    cards.forEach(function (c) { io.observe(c.querySelector('video')); });
+  })();
+
+  // Кружки цвета переключают карточку товара
+  (function () {
+    document.querySelectorAll('[data-swatches]').forEach(function (box) {
+      var scope = box.closest('.card') || box.closest('.product-in') || document;
+      var img = scope.querySelector('.card-media img, .product-media img');
+      if (!img) return;
+      var name = box.querySelector('.swatch-name');
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('button');
+        if (!b) return;
+        box.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+        img.src = b.dataset.img;
+        name.textContent = b.dataset.name;
+      });
+    });
+  })();
+
+  // Меню подсвечивает раздел, в котором вы сейчас
+  (function () {
+    var links = [].slice.call(document.querySelectorAll('#nav a'));
+    var map = {};
+    links.forEach(function (a) {
+      var href = a.getAttribute('href') || '';
+      if (href.charAt(0) !== '#') return;     // ссылки на другие страницы селекторами не являются
+      var el = document.querySelector(href);
+      if (el) map[el.id] = a;
+    });
+    var obs = new IntersectionObserver(function (items) {
+      items.forEach(function (it) {
+        if (!it.isIntersecting) return;
+        links.forEach(function (a) { a.removeAttribute('aria-current'); });
+        map[it.target.id].setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    Object.keys(map).forEach(function (id) { obs.observe(document.getElementById(id)); });
+  })();
+})();

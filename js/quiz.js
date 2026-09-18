@@ -124,6 +124,7 @@
   function mountLoop() {
     if (!wide.matches || still.matches) return;
     var box = id('quizLoop');
+    if (!box) return;                      // в версии по брендбуку этого блока нет
     box.classList.add('is-on');
     box.querySelectorAll('.quiz-loop-video').forEach(function (v) {
       if (v.src) return;
