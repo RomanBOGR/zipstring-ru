@@ -69,8 +69,9 @@
     if (vids.length < 2) return;
     if (still.matches) { vids.forEach(function (v) { v.pause(); }); return; }
     var i = 0;
-    vids[1].src = vids[1].dataset.src;     // второй грузим только когда он нужен
-    vids[1].load();
+    vids.slice(1).forEach(function (v) {   // остальные сцены грузим после первой
+      v.src = v.dataset.src; v.load();
+    });
     function swap() {
       var cur = vids[i], next = vids[i = (i + 1) % vids.length];
       next.currentTime = 0;
