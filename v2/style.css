@@ -163,7 +163,13 @@ nav a:hover, nav a[aria-current] { border-color: var(--teal); }
 /* Видео заполняет первый экран, текст лежит поверх */
 .hero { min-height: min(92svh, 860px); display: flex; align-items: center; }
 .hero-bg { position: absolute; inset: 0; z-index: 0; }
-.hero-bg video { width: 100%; height: 100%; object-fit: cover; object-position: 42% 0; }
+/* два кадра сменяют друг друга: сцена со скрипачом и сцена с ребёнком */
+.hero-bg video {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover; object-position: 42% 0;
+  opacity: 0; transition: opacity 900ms var(--ease);
+}
+.hero-bg video.is-on { opacity: 1; }
 /* читаемость текста: синий уходит в прозрачность слева направо + общий притин */
 .hero::after {
   content: '';

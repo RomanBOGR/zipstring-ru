@@ -61,6 +61,34 @@
     });
   }
 
-  reveal(); header(); tricks();
+  // 5. Фон героя: два ролика по очереди, со сквозным переходом
+  function heroLoop() {
+    var box = document.querySelector('.hero-bg');
+    if (!box) return;
+    var vids = [].slice.call(box.querySelectorAll('video'));
+    if (vids.length < 2) return;
+    if (still.matches) { vids.forEach(function (v) { v.pause(); }); return; }
+    var i = 0;
+    vids[1].src = vids[1].dataset.src;     // второй грузим только когда он нужен
+    vids[1].load();
+    function swap() {
+      var cur = vids[i], next = vids[i = (i + 1) % vids.length];
+      next.currentTime = 0;
+      next.play().catch(function () {});
+      next.classList.add('is-on');
+      cur.classList.remove('is-on');
+      setTimeout(function () { cur.pause(); }, 900);   // гасим после перехода
+    }
+    // сцена держится два прохода: 2,5-секундный кусок сам по себе мелькает
+    var runs = 0;
+    vids.forEach(function (v) {
+      v.addEventListener('ended', function () {
+        if (++runs % 2) { v.currentTime = 0; v.play().catch(function () {}); return; }
+        swap();
+      });
+    });
+  }
+
+  reveal(); header(); tricks(); heroLoop();
   if (!still.matches) splitH1(); else document.querySelector('.hero .h1').classList.add('is-in');
 })();
