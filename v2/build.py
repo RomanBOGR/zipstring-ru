@@ -7,7 +7,7 @@
 """
 import os, re, html
 
-CSS_V, THREAD_V, MOTION_V, PAGE_V = 44, 18, 6, 4
+CSS_V, THREAD_V, MOTION_V, PAGE_V = 52, 18, 6, 4
 
 NAV = [('/v2/products/', 'Продукты'), ('/v2/tricks/', 'Трюки'),
        ('/v2/instructions/', 'Инструкции'), ('/v2/faq/', 'Вопросы'),
@@ -722,7 +722,7 @@ def page_checkout():
     out = render('checkout/index.html', 'Оформление заказа ZipString',
                  'Соберите комплект, выберите доставку и оставьте контакты — менеджер подтвердит заказ.', body, '/v2/products/')
     s = open('checkout/index.html').read().replace('<script src="/v2/page.js',
-        '<script src="/v2/checkout.js?v=1" defer></script>\n<script src="/v2/page.js')
+        '<script src="/v2/checkout.js?v=3" defer></script>\n<script src="/v2/page.js')
     open('checkout/index.html', 'w').write(s)
     return out
 

@@ -39,7 +39,11 @@
     if (want === 'aracna') state.qty.aracna = 1;
   }
 
-  var money = function (n) { return n.toLocaleString('ru-RU') + ' ₽'; };
+  // toLocaleString ставит УЗКИЙ неразрывный пробел (U+202F), которого нет в
+  // сабсете Furore, — цифры наползали друг на друга. Разряды делим обычным.
+  var money = function (n) {
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ' ₽';
+  };
   var el = function (id) { return document.getElementById(id); };
 
   function renderItems() {
@@ -49,7 +53,7 @@
         '<img src="' + g.img + '" alt="" width="120" height="90">' +
         '<div class="co-item-txt"><b>' + g.name + '</b><i>' + g.color + '</i><span>' + money(g.price) + '</span></div>' +
         '<div class="co-qty">' +
-          '<button type="button" data-act="minus" aria-label="Убрать одну штуку">−</button>' +
+          '<button type="button" data-act="minus" aria-label="Убрать одну штуку">–</button>' +
           '<output>' + q + '</output>' +
           '<button type="button" data-act="plus" aria-label="Добавить штуку">+</button>' +
         '</div></div>';
@@ -80,7 +84,8 @@
     var ls = lines();
     el('coLines').innerHTML = ls.length
       ? ls.map(function (l) {
-          return '<li><span>' + l.g.name + ' · ' + l.g.color + ' × ' + l.q + '</span><b>' + money(l.sum) + '</b></li>';
+          return '<li><span>' + l.g.name + ' · ' + l.g.color +
+                 ' <i class="co-x">× ' + l.q + '</i></span><b>' + money(l.sum) + '</b></li>';
         }).join('')
       : '<li class="co-empty">Пока пусто — выберите модель</li>';
     el('coShipCost').textContent = ls.length ? (shipCost() ? money(shipCost()) : 'бесплатно') : '—';
