@@ -7,7 +7,7 @@
 """
 import os, re, html
 
-CSS_V, THREAD_V, MOTION_V, PAGE_V = 52, 18, 6, 4
+CSS_V, THREAD_V, MOTION_V, PAGE_V = 53, 18, 6, 5
 
 NAV = [('/v2/products/', 'Продукты'), ('/v2/tricks/', 'Трюки'),
        ('/v2/instructions/', 'Инструкции'), ('/v2/faq/', 'Вопросы'),
@@ -190,6 +190,102 @@ def cta(title, text, buttons):
 </section>'''
 
 
+
+def reasons(label, title, items, tone='is-soft'):
+    li = '\n      '.join(
+        f'<li><span class="reason-n">{i+1:02d}</span><h3>{t}</h3><p>{d}</p></li>'
+        for i, (t, d) in enumerate(items))
+    return f'''<section class="sec {tone}">
+  <div class="wrap">
+    <span class="eyebrow">{label}</span>
+    <h2 class="h2" data-reveal>{title}</h2>
+    <ul class="reasons" data-reveal-group>
+      {li}
+    </ul>
+  </div>
+</section>'''
+
+
+def rivals(label, title, lead, rows, note, tone=''):
+    tr = '\n          '.join(
+        f'<tr><td data-label="Что важно">{k}</td>'
+        f'<td class="cmp-bad" data-label="Копия за 300–900 ₽">{bad}</td>'
+        f'<td class="cmp-good" data-label="ZipString">{good}</td></tr>'
+        for k, bad, good in rows)
+    return f'''<section class="sec {tone}">
+  <div class="wrap">
+    <span class="eyebrow">{label}</span>
+    <h2 class="h2" data-reveal>{title}</h2>
+    <p class="lead" data-reveal>{lead}</p>
+    <div class="table-scroll" data-reveal>
+      <table class="cmp cmp-cards">
+        <thead><tr><th>Что важно</th><th>Копия за 300–900 ₽</th><th>ZipString</th></tr></thead>
+        <tbody>
+          {tr}
+        </tbody>
+      </table>
+    </div>
+    <p class="note">{note}</p>
+  </div>
+</section>'''
+
+
+def press_quotes(label, title, items, tone='is-soft'):
+    cards = '\n      '.join(
+        f'<figure class="quote"><blockquote>{q}</blockquote>'
+        f'<figcaption>{src}{(" · " + note) if note else ""}</figcaption></figure>'
+        for src, q, note in items)
+    return f'''<section class="sec {tone}">
+  <div class="wrap">
+    <span class="eyebrow">{label}</span>
+    <h2 class="h2" data-reveal>{title}</h2>
+    <div class="quotes" data-reveal-group>
+      {cards}
+    </div>
+  </div>
+</section>'''
+
+
+def community(label, title, lead, items, tone='is-teal'):
+    cards = '\n      '.join(
+        f'<li><h3>{t}</h3><p>{d}</p></li>' for t, d in items)
+    return f'''<section class="sec {tone}">
+  <div class="wrap">
+    <span class="eyebrow">{label}</span>
+    <h2 class="h2" data-reveal>{title}</h2>
+    <p class="lead" data-reveal>{lead}</p>
+    <ul class="club" data-reveal-group>
+      {cards}
+    </ul>
+  </div>
+</section>'''
+
+
+def contact_form():
+    return '''<section class="sec" id="form">
+  <div class="wrap narrow">
+    <span class="eyebrow">Написать нам</span>
+    <h2 class="h2" data-reveal>Форма обратной связи</h2>
+    <form class="form" id="contactForm" data-reveal novalidate>
+      <label>Имя<input type="text" name="name" required autocomplete="name"></label>
+      <label>Почта<input type="email" name="email" required autocomplete="email"></label>
+      <label>Тема
+        <select name="subject">
+          <option>Вопрос о товаре</option>
+          <option>Оптовые закупки</option>
+          <option>Возврат или гарантия</option>
+          <option>Другое</option>
+        </select>
+      </label>
+      <label>Сообщение<textarea name="message" rows="5" required></textarea></label>
+      <button type="submit" class="btn btn-blue">Отправить</button>
+      <p class="form-ok" hidden>Сообщение отправлено. Ответим в течение суток.</p>
+      <p class="form-err" hidden>Не удалось отправить. Напишите напрямую: <a href="mailto:info@zipstring.ru">info@zipstring.ru</a></p>
+    </form>
+  </div>
+</section>'''
+
+
 def render(path, title, desc, body, active=''):
     nav = '\n      '.join(
         f'<a href="{u}"{" aria-current=\"true\"" if u == active else ""}>{t}</a>' for u, t in NAV)
@@ -245,6 +341,11 @@ PRODUCTS = {
         kit=['Устройство ZipString Aracna', '5 сменных нитей', 'Кабель USB-C для зарядки',
              'Инструкция на русском', 'QR-код на библиотеку трюков'],
         tricks=[('trick-07', 'Гимнастика'), ('trick-09', 'Ускоритель частиц'), ('trick-05', 'Штопор'), ('trick-10', 'Балерина')],
+        how=('Как это работает', 'Технология двойной катушки', [
+            ('Нажми и запусти', 'Первое нажатие выбрасывает нить вперёд — в воздухе она разворачивается в петлю.'),
+            ('Верни обратно', 'Второе нажатие включает вторую катушку, и нить втягивается в корпус, не останавливая вращения.'),
+            ('Работай двумя руками', 'Устройство симметрично, поэтому второй Aracna берётся в другую руку — отсюда парные трюки.'),
+        ]),
         qa=[('Зачем нужен возврат нити?',
              'Он позволяет стрелять нитью вперёд и забирать её обратно, не выключая устройство — отсюда трюки, '
              'которых на Original не сделать, и игра двумя руками.'),
@@ -254,6 +355,73 @@ PRODUCTS = {
              'Да, нити двух моделей взаимозаменяемы.')],
     ),
 }
+
+
+REASONS = [
+    ('Развивает координацию',
+     'Больше сотни трюков тренируют мелкую моторику и глазомер — руки заняты, экран не нужен.'),
+    ('Для всей семьи',
+     'С 4 лет со взрослым, с 8 — самостоятельно. Верхней границы нет: взрослые втягиваются не меньше детей.'),
+    ('Без батареек',
+     'Аккумулятор и зарядка по USB-C. Не нужно докупать элементы питания и думать, куда их деть.'),
+    ('Сертифицировано',
+     'ТР ТС 008/2011 «О безопасности игрушек», ASTM F963 и EN 71. Нить не режет и не обжигает.'),
+    ('Два цвета и упаковка Try Me',
+     'Original — красный и синий, попробовать можно прямо в магазине, не вскрывая коробку.'),
+    ('Библиотека трюков',
+     'Больше сотни роликов с разбором по уровням, от первого запуска до «Ускорителя частиц».'),
+    ('Проверено Shark Tank',
+     'Основатели вышли к инвесторам в 14-м сезоне шоу и получили сделку. Дальше — миллионы проданных устройств.'),
+    ('Российский склад',
+     'Официальный дистрибьютор, отгрузка из Санкт-Петербурга, гарантия год и чек.'),
+]
+
+RIVALS = [
+    ('Нить', 'Путается и рвётся на второй день',
+     'Патентованный шов, не путается; 3–5 сменных нитей в комплекте'),
+    ('Трюки', 'Крутится по кругу, и это всё',
+     'Больше сотни трюков, библиотека роликов и QR-код в коробке'),
+    ('Питание', 'Батарейки, часто не в комплекте',
+     'Аккумулятор, зарядка по USB-C'),
+    ('Механика', 'Один мотор, шумит и быстро выходит из строя',
+     'Два синхронных мотора — тихо и стабильно'),
+    ('Инструкция', 'Чаще всего отсутствует',
+     'Инструкция на русском и обучающие видео'),
+    ('Гарантия', 'Продавец без документов',
+     'Официальный дистрибьютор, гарантия год, сертификат ТР ТС 008/2011'),
+]
+
+# Пресса. Каждая строка держится на источнике, который можно открыть, —
+# поэтому здесь факты, а не цитаты в кавычках: под Forbes и Good Morning America
+# подтверждения не нашлось, и выдумывать их нельзя.
+PRESS = [
+    ('Shark Tank, 14-й сезон',
+     'Остин Хиллам и Стивен Фацио вышли к инвесторам с ZipString и просили 100 000 долларов за 10 % компании.',
+     'ABC'),
+    ('Good Housekeeping',
+     'Институт Good Housekeeping тестировал ZipString в обзоре игрушек: «Мы бы не подумали, что кусок нити '
+     'так впечатлит детей».',
+     'обзор игрушек'),
+    ('Toy of the Year',
+     'Модель ZipString Luma вошла в число финалистов премии Toy of the Year — главной награды американской '
+     'индустрии игрушек.',
+     'The Toy Foundation'),
+    ('Georgia Tech',
+     'Основатели — выпускники Georgia Tech; университет писал о том, как их студенческий проект вышел '
+     'на крупнейшую в мире выставку игрушек.',
+     'gatech.edu'),
+]
+
+ZIPSTER = [
+    ('Один на один',
+     'Трюки и эксперименты где угодно: во дворе, в комнате, на берегу. Повод отложить телефон.'),
+    ('С друзьями и семьёй',
+     'Устройство передают из рук в руки — за пять минут вовлекается вся компания.'),
+    ('Получается сразу',
+     'Первый трюк выходит с первой попытки. Учиться неделями, чтобы увидеть эффект, не нужно.'),
+    ('Челлендж',
+     'Кто быстрее, кто придумает свой трюк — соревнуйтесь и снимайте.'),
+]
 
 
 def product_page(slug, p):
@@ -305,6 +473,7 @@ def product_page(slug, p):
 
 {tricks_grid('Трюки', 'Начни с этих', p['tricks'], more=('/v2/tricks/', 'Вся библиотека'))}
 
+{steps(*p['how'], tone='is-soft') if p.get('how') else ''}
 {qa_block('Вопросы', 'О модели ' + p['name'], p['qa'])}
 
 {cta('Запусти свою нить', p['name'] + ' — ' + p['price'] + '. Отгрузка с российского склада, гарантия год.',
@@ -352,12 +521,20 @@ FAQ = [
          'Год на устройство от производственного брака. Механические повреждения и попадание воды гарантией не покрываются.'),
         ('Можно ли вернуть товар?',
          'Товар надлежащего качества можно вернуть в течение 7 дней после получения — статья 26.1 закона о защите прав потребителей.'),
+        ('Как проходит доставка?',
+         'Отгрузка идёт с российского склада в Санкт-Петербурге. Сроки и стоимость зависят от выбранного способа: '
+         'пункт выдачи, курьер или почта — всё считается при оформлении заказа.'),
+        ('Сколько ждать заказ?',
+         'По Санкт-Петербургу и Москве обычно 1–3 дня, по остальной России 3–10 дней в зависимости от региона и способа доставки.'),
+        ('Есть ли сертификаты безопасности?',
+         'Да. Сертификат соответствия ТР ТС 008/2011 «О безопасности игрушек», а также американский ASTM F963 '
+         'и европейский EN 71. Копии предоставляем по запросу.'),
     ]),
 ]
 
 TIMELINE = [
     ('2020', 'Рождение идеи',
-     'Остин Уолтер и Стивен Перри, студенты инженерного факультета, собирают прототип как учебный проект: '
+     'Остин Хиллам и Стивен Фацио, студенты Georgia Tech, собирают прототип как учебный проект: '
      'два маленьких мотора гоняют нить по бесконечной петле.'),
     ('2021 · февраль', 'Вирусный взрыв',
      'Ролик с ZipString попадает в TikTok и набирает сто миллионов просмотров за неделю.'),
@@ -371,8 +548,9 @@ TIMELINE = [
      'Продан миллионный ZipString, запуск в сети Target — больше двух тысяч магазинов.'),
     ('2025', 'Aracna',
      'Выходит первый нитевой вебшутер с возвратом нити. Бренд продаётся в 30 странах.'),
-    ('2026', 'Toy of the Year и Россия',
-     'Награда Toy of the Year, три миллиона проданных устройств и официальный дистрибьютор в России.'),
+    ('2026', 'Признание индустрии и Россия',
+     'Модель Luma — в финалистах Toy of the Year, три миллиона проданных устройств, '
+     'официальный дистрибьютор в России.'),
 ]
 
 STEPS_ORIGINAL = [
@@ -455,6 +633,8 @@ def page_products():
   </div>
 </section>
 {compare}
+{reasons('Почему ZipString', 'Восемь причин выбрать оригинал', REASONS)}
+{rivals('Оригинал и копии', 'Чем ZipString отличается от дешёвых аналогов', 'На маркетплейсах много копий за 300–900 ₽. Разница видна на второй день игры.', RIVALS, 'Копия дешевле в момент покупки. Дороже она обходится потом — когда нить рвётся, а механизм заклинивает.', tone='is-teal')}
 {cta('Выбрал модель?', 'Обе продаются у официального дистрибьютора: сертификат ТР ТС, гарантия год, отгрузка с российского склада.',
      [('/v2/checkout/', 'Оформить заказ', 'btn-teal'), ('/v2/tricks/', 'Смотреть трюки', 'btn-white')])}'''
     return render('products/index.html', 'Продукты ZipString — Original и Aracna',
@@ -531,13 +711,13 @@ def page_about():
     <p class="press-label">О ZipString рассказывали:</p>
     <div class="press">
       <span class="pill pill-light">Shark Tank</span>
-      <span class="pill pill-light">Forbes</span>
-      <span class="pill pill-light">USA Today</span>
-      <span class="pill pill-light">Good Morning America</span>
-      <span class="pill pill-light">Toy of the Year 2026</span>
+      <span class="pill pill-light">Good Housekeeping</span>
+      <span class="pill pill-light">Toy of the Year · финалист</span>
+      <span class="pill pill-light">Georgia Tech</span>
     </div>
   </div>
 </section>
+{press_quotes('Пресса и премии', 'Что о ZipString известно из открытых источников', PRESS, tone='')}
 {cta('Попробуй сам', 'Официальный дистрибьютор в России: сертификат ТР ТС 008/2011, гарантия год.',
      [('/v2/products/', 'Выбрать модель', 'btn-teal'), ('/v2/tricks/', 'Смотреть трюки', 'btn-white')])}'''
     return render('about/index.html', 'О бренде ZipString — история',
@@ -552,7 +732,9 @@ def page_contact():
     <div class="contact-grid" data-reveal-group>
       <a class="contact-card" href="tel:88007072564"><span class="eyebrow">Телефон</span><b>8 (800) 707-25-64</b><i>Бесплатно по России, ежедневно 9:00–21:00 МСК</i></a>
       <a class="contact-card" href="mailto:service@babyoptgroup.ru"><span class="eyebrow">Почта</span><b>service@babyoptgroup.ru</b><i>Поддержка, гарантия, возвраты</i></a>
-      <a class="contact-card" href="mailto:service@babyoptgroup.ru?subject=Оптовые%20закупки%20ZipString"><span class="eyebrow">Опт и дилерам</span><b>Оптовые закупки</b><i>Письмо с темой «Оптовые закупки» — ответим с условиями</i></a>
+      <a class="contact-card" href="https://t.me/zipstring_ru"><span class="eyebrow">Telegram</span><b>@zipstring_ru</b><i>Быстрые ответы и новости бренда</i></a>
+      <a class="contact-card" href="mailto:info@zipstring.ru"><span class="eyebrow">Общие вопросы</span><b>info@zipstring.ru</b><i>Всё, что не про гарантию и возвраты</i></a>
+      <a class="contact-card" href="mailto:service@babyoptgroup.ru?subject=Оптовые%20закупки%20ZipString"><span class="eyebrow">Опт и дилерам</span><b>Оптовые закупки</b><i>Минимальный заказ от 20 единиц — напишем условия</i></a>
     </div>
   </div>
 </section>
@@ -577,7 +759,7 @@ def page_contact():
       </ul>
     </div>
   </div>
-</section>''' + cta('Остались вопросы по товару?', 'Сначала загляните в раздел вопросов — там собраны частые случаи.',
+</section>''' + contact_form() + cta('Остались вопросы по товару?', 'Сначала загляните в раздел вопросов — там собраны частые случаи.',
                     [('/v2/faq/', 'Вопросы и ответы', 'btn-teal'), ('/v2/products/', 'К моделям', 'btn-white')])
     return render('contact/index.html', 'Контакты — ZipString Россия',
                   'Телефон, почта и реквизиты официального дистрибьютора ZipString в России.', body, '')
@@ -807,7 +989,9 @@ def main():
     import json
     for slug, title, lead in [('privacy', 'Политика конфиденциальности', 'Как мы обрабатываем и защищаем персональные данные.'),
                               ('terms', 'Пользовательское соглашение', 'Условия использования сайта и продажи товаров ZipString.')]:
-        blocks = json.load(open(f'/tmp/{slug}.json'))
+        # тексты живут в репозитории: раньше лежали в /tmp и пропадали между запусками
+        blocks = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                             'content', f'{slug}.json'), encoding='utf-8'))
         blocks = [b for b in blocks if b[1] not in (title, lead)]
         made.append(legal(slug, title, lead, blocks))
 

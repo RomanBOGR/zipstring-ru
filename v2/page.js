@@ -98,4 +98,36 @@
     }, { rootMargin: '-45% 0px -50% 0px' });
     Object.keys(map).forEach(function (id) { obs.observe(document.getElementById(id)); });
   })();
+
+  /* Форма обратной связи. Бэкенда нет — письмо уходит через FormSubmit,
+     как это уже сделано на боевом сайте. Сменить получателя — строка ниже. */
+  (function () {
+    var form = document.getElementById('contactForm');
+    if (!form) return;
+    var ENDPOINT = 'https://formsubmit.co/ajax/info@zipstring.ru';
+    var ok = form.querySelector('.form-ok');
+    var err = form.querySelector('.form-err');
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+      var btn = form.querySelector('button[type=submit]');
+      var label = btn.textContent;
+      btn.disabled = true; btn.textContent = 'Отправляем…';
+      ok.hidden = true; err.hidden = true;
+      var data = {};
+      new FormData(form).forEach(function (v, k) { data[k] = v; });
+      fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(data)
+      }).then(function (r) {
+        if (!r.ok) throw new Error(r.status);
+        form.reset(); ok.hidden = false;
+      }).catch(function () {
+        err.hidden = false;
+      }).then(function () {
+        btn.disabled = false; btn.textContent = label;
+      });
+    });
+  })();
 })();

@@ -33,8 +33,11 @@ COLLECT = r'''
 import { chromium } from '%s';
 const base = process.argv[2], pages = JSON.parse(process.argv[3]);
 const b = await chromium.launch(); const out = [], problems = [];
+// Две ширины: на 1440 проверяем всё, на 390 — только то, что зависит от неё.
+// Переполнение на телефоне не видно на десктопе, и наоборот.
+for (const W of [1440, 390])
 for (const s of pages) {
-  const p = await b.newPage({viewport:{width:1440,height:900}});
+  const p = await b.newPage({viewport:{width:W,height:900}});
   p.on('pageerror', e => problems.push(`${s||'home'}: ошибка JS — ${e.message}`));
   p.on('response', r => { if (r.status() >= 400) problems.push(`${s||'home'}: ${r.status()} ${r.url()}`); });
   await p.goto(base + '/v2/' + s, {waitUntil:'networkidle'});
@@ -103,10 +106,12 @@ for (const s of pages) {
     }
     return res;
   });
-  rows.forEach(r => out.push([s || 'home', r[0], r[1]]));
-  shown.forEach(id => problems.push(`${s||'home'}: элемент с hidden виден — ${id}`));
-  if (over > 0) problems.push(`${s||'home'}: горизонтальное переполнение ${over}px`);
-  dim.forEach(d => problems.push(`${s||'home'}: контраст ${d[3]} при норме ${d[4]} — «${d[0]}» ${d[1]} на ${d[2]}`));
+  if (over > 0) problems.push(`${s||'home'} @${W}px: горизонтальное переполнение ${over}px`);
+  if (W === 1440) {
+    rows.forEach(r => out.push([s || 'home', r[0], r[1]]));
+    shown.forEach(id => problems.push(`${s||'home'}: элемент с hidden виден — ${id}`));
+    dim.forEach(d => problems.push(`${s||'home'}: контраст ${d[3]} при норме ${d[4]} — «${d[0]}» ${d[1]} на ${d[2]}`));
+  }
   await p.close();
 }
 console.log(JSON.stringify({rows: out, problems})); await b.close();
@@ -164,7 +169,7 @@ def main():
     for (fam, ch), pages in sorted(bad.items(), key=lambda x: (x[0][0], x[0][1])):
         problems.append(f'{fam}: нет глифа U+{ord(ch):04X} {ch!r} — страницы: {", ".join(sorted(pages))}')
     if not problems:
-        print(f'{len(PAGES)} страниц чисты: шрифты, hidden, ошибки, переполнение')
+        print(f'{len(PAGES)} страниц чисты: шрифты, hidden, контраст, ошибки, переполнение на 1440 и 390')
         return 0
     print('\n'.join(problems))
     return 1
