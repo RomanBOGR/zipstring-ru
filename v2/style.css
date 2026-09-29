@@ -1085,7 +1085,7 @@ header.is-stuck .header-in { height: 64px; }
      либо срезало устройству верх (cover), либо давало белые поля (contain) */
   width: 100%; height: auto; display: block;
   /* потолок на высоту: вертикальный кадр 720×1280 иначе вдвое выше соседей по ряду */
-  max-height: 440px; object-fit: cover;
+  max-height: 580px; object-fit: cover;
   border-radius: var(--r); background: var(--teal-soft);
 }
 .gallery figcaption { margin-top: 10px; color: #38618f; font-size: 0.92rem; line-height: 1.5; }
