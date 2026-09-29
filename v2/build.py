@@ -7,8 +7,8 @@
 """
 import os, re, html, json
 
-CSS_V, THREAD_V, MOTION_V, PAGE_V = 57, 18, 6, 6
-PHOTO_V = 2
+CSS_V, THREAD_V, MOTION_V, PAGE_V = 58, 18, 6, 6
+PHOTO_V = 3
 # размеры кадров — из файлов, чтобы в разметке не врали width/height
 _PH = json.load(
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', 'photo-sizes.json')))
@@ -328,6 +328,20 @@ def gallery(label, title, items, tone='is-soft'):
 </section>'''
 
 
+
+def product_video(label, title, video, poster, note=''):
+    return f'''<section class="sec">
+  <div class="wrap">
+    <span class="eyebrow">{label}</span>
+    <h2 class="h2" data-reveal>{title}</h2>
+    <div class="how-media" data-reveal>
+      <video src="{video}" poster="{poster}" autoplay muted loop playsinline preload="metadata"></video>
+    </div>
+    {f'<p class="note">{note}</p>' if note else ''}
+  </div>
+</section>'''
+
+
 def render(path, title, desc, body, active=''):
     nav = '\n      '.join(
         f'<a href="{u}"{" aria-current=\"true\"" if u == active else ""}>{t}</a>' for u, t in NAV)
@@ -363,9 +377,9 @@ PRODUCTS = {
              'Кабель USB-C для зарядки', 'Инструкция на русском', 'QR-код на библиотеку трюков'],
         tricks=[('trick-01', 'Лук и стрела'), ('trick-03', 'Вихрь'), ('trick-04', 'Брызги'), ('trick-08', 'Портал')],
         gallery=[('hand-red', 'ZipString Original красного цвета в руке', 'Rockit Red'),
-                 ('hand-blue', 'ZipString Original синего цвета в руке', 'Bodacious Blue'),
-                 ('pkg-original-red', 'Упаковка ZipString Original, красный', 'Упаковка с окном: устройство видно до вскрытия'),
-                 ('pkg-original-blue', 'Упаковка ZipString Original, синий', 'Три неоновые нити в комплекте')],
+                 ('hand-blue', 'ZipString Original синего цвета в руке', 'Bodacious Blue')],
+        video=('/assets/video/product-original.mp4', '/assets/img/poster/product-original.jpg',
+               'Устройство крупным планом и первые запуски во дворе.'),
         qa=[('Чем Original отличается от Aracna?',
              'Original — базовая механика: нить запускается и крутится, пока нажата кнопка. '
              'У Aracna есть возврат нити и в комплекте больше нитей, но заряда хватает примерно на час.'),
@@ -390,6 +404,8 @@ PRODUCTS = {
              'Нить 168 см уже заправлена в устройство', 'Кабель USB-C для зарядки',
              'Инструкция на русском', 'QR-код на библиотеку трюков'],
         tricks=[('trick-07', 'Гимнастика'), ('trick-09', 'Ускоритель частиц'), ('trick-05', 'Штопор'), ('trick-10', 'Балерина')],
+        video=('/assets/video/product-aracna.mp4', '/assets/img/poster/product-aracna.jpg',
+               'Запуск паутины, возврат нити одним нажатием и свечение в темноте.'),
         gallery=[('pkg-aracna', 'Упаковка ZipString Aracna', 'Упаковка Aracna: пять нитей и все характеристики на русском'),
                  ('night-loop', 'Светящаяся нить ZipString в темноте', 'Две нити из пяти светятся в темноте')],
         how=('Как это работает', 'Технология двойной катушки', [
@@ -527,6 +543,7 @@ def product_page(slug, p):
 
 {tricks_grid('Трюки', 'Начни с этих', p['tricks'], more=('/v2/tricks/', 'Вся библиотека'))}
 
+{product_video('В движении', 'Как это выглядит вживую', *p['video']) if p.get('video') else ''}
 {gallery('Как выглядит', 'Устройство в руке', p['gallery'], tone='is-soft') if p.get('gallery') else ''}
 {steps(*p['how'], tone='is-soft') if p.get('how') else ''}
 {qa_block('Вопросы', 'О модели ' + p['name'], p['qa'])}
@@ -835,7 +852,7 @@ def page_instructions(slug, model, lead, items, video, poster, tip):
 <section class="sec">
   <div class="wrap">
     <div class="how-media" data-reveal>
-      <video muted loop playsinline preload="none" poster="{poster}" data-src="{video}"></video>
+      <video src="{video}" poster="{poster}" autoplay muted loop playsinline preload="metadata"></video>
     </div>
   </div>
 </section>
@@ -1045,11 +1062,13 @@ def main():
     made.append(page_instructions(
         'instructions', 'Original',
         'Зарядить, поставить нить, правильно взять устройство — и первый трюк получится с первой попытки.',
-        STEPS_ORIGINAL, '/assets/video/instructions-original.mp4', '/assets/img/poster/trick-01.jpg', TIPS_ORIGINAL))
+        STEPS_ORIGINAL, '/assets/video/instructions-original.mp4',
+        '/assets/img/poster/instructions-original.jpg', TIPS_ORIGINAL))
     made.append(page_instructions(
         'instructions-aracna', 'Aracna',
         'У Aracna своя механика: нить не только вылетает, но и возвращается. Разбираем по шагам.',
-        STEPS_ARACNA, '/assets/video/instructions-aracna.mp4', '/assets/img/poster/trick-07.jpg', TIPS_ARACNA))
+        STEPS_ARACNA, '/assets/video/instructions-aracna.mp4',
+        '/assets/img/poster/instructions-aracna.jpg', TIPS_ARACNA))
 
     import json
     for slug, title, lead in [('privacy', 'Политика конфиденциальности', 'Как мы обрабатываем и защищаем персональные данные.'),
