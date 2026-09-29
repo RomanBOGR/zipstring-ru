@@ -1083,7 +1083,7 @@ nav a.active {
 
 .trick-level.advanced {
   background: rgba(239,68,68,0.15);
-  color: #ef4444;
+  color: #f87171;   /* #ef4444 давал контраст 3.97 на тёмной подложке */
   border: 1px solid rgba(239,68,68,0.3);
 }
 
@@ -1798,7 +1798,7 @@ footer {
 .trick-full-level.intermediate::before { content: "●●○"; }
 .trick-full-level.advanced {
   background: rgba(239,68,68,0.15);
-  color: #ef4444;
+  color: #f87171;   /* #ef4444 давал контраст 3.97 на тёмной подложке */
   border: 1px solid rgba(239,68,68,0.3);
 }
 .trick-full-level.advanced::before { content: "●●●"; }

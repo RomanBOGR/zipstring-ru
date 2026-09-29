@@ -1102,3 +1102,24 @@ header.is-stuck .header-in { height: 64px; }
   .split.is-flip .split-txt { order: 0; }
   .gallery { grid-template-columns: 1fr; }
 }
+
+/* ── Отзывы ──────────────────────────────────────────────────────────── */
+.reviews { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.review {
+  margin: 0; padding: 28px 26px; background: var(--white);
+  border: 1px solid var(--grey-1); border-radius: var(--r);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.review-stars { color: #9C5300;   /* --orange на белом даёт 2.12 при норме 4.5 */ font-size: 0.95rem; letter-spacing: 0.1em; }
+.review blockquote { margin: 0; flex: 1; }
+.review blockquote b {
+  display: block; font-family: var(--font-display); font-size: 1.05rem;
+  color: var(--blue); margin-bottom: 10px; line-height: 1.25;
+}
+.review blockquote p { margin: 0; color: #38618f; font-size: 0.97rem; line-height: 1.6; }
+.review figcaption {
+  font-family: var(--font-accent); font-size: 0.78rem; letter-spacing: 0.05em;
+  color: var(--blue-mid); text-transform: uppercase;
+}
+@media (max-width: 960px) { .reviews { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 620px) { .reviews { grid-template-columns: 1fr; } }

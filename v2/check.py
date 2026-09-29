@@ -20,8 +20,15 @@
 """
 import json, subprocess, sys, tempfile, os
 
-PAGES = ['', 'original/', 'aracna/', 'products/', 'tricks/', 'faq/', 'about/', 'contact/',
-         'instructions/', 'instructions-aracna/', 'privacy/', 'terms/', 'quiz/', 'checkout/']
+PAGES = ['v2/', 'v2/original/', 'v2/aracna/', 'v2/products/', 'v2/tricks/', 'v2/faq/', 'v2/about/',
+         'v2/contact/', 'v2/instructions/', 'v2/instructions-aracna/', 'v2/privacy/', 'v2/terms/',
+         'v2/quiz/', 'v2/checkout/']
+
+# Боевой сайт живёт в том же репозитории и расходится с v2 в фактах, поэтому
+# ходим и по нему: те же проверки шрифтов, контраста, ошибок и переполнения.
+PAGES_V1 = ['', 'pages/products/', 'pages/original/', 'pages/aracna/', 'pages/tricks/', 'pages/faq/',
+            'pages/about/', 'pages/contact/', 'pages/instructions/', 'pages/instructions-aracna/',
+            'pages/privacy/', 'pages/terms/', 'pages/quiz/']
 
 FONTS = {'Furore': 'fonts/Furore.woff2',
          'Golos Text': 'fonts/GolosText-Black.woff2',
@@ -38,11 +45,11 @@ const b = await chromium.launch(); const out = [], problems = [];
 for (const W of [1440, 390])
 for (const s of pages) {
   const p = await b.newPage({viewport:{width:W,height:900}});
-  p.on('pageerror', e => problems.push(`${s||'home'}: ошибка JS — ${e.message}`));
-  p.on('response', r => { if (r.status() >= 400) problems.push(`${s||'home'}: ${r.status()} ${r.url()}`); });
-  await p.goto(base + '/v2/' + s, {waitUntil:'networkidle'});
+  p.on('pageerror', e => problems.push(`${s||'v1 главная'}: ошибка JS — ${e.message}`));
+  p.on('response', r => { if (r.status() >= 400) problems.push(`${s||'v1 главная'}: ${r.status()} ${r.url()}`); });
+  await p.goto(base + '/' + s, {waitUntil:'networkidle'});
   await p.waitForTimeout(500);
-  if (s === 'checkout/') { await p.evaluate(() => {           // разложить все шаги
+  if (s === 'v2/checkout/') { await p.evaluate(() => {           // разложить все шаги
     document.querySelectorAll('.co-pane').forEach(x => x.classList.add('is-on'));
   }); }
   const dim = await p.evaluate(() => {
@@ -111,12 +118,12 @@ for (const s of pages) {
     }
     return res;
   });
-  if (over > 0) problems.push(`${s||'home'} @${W}px: горизонтальное переполнение ${over}px`);
-  huge.forEach(h => problems.push(`${s||'home'} @${W}px: картинка выше экрана — ${h}`));
+  if (over > 0) problems.push(`${s||'v1 главная'} @${W}px: горизонтальное переполнение ${over}px`);
+  huge.forEach(h => problems.push(`${s||'v1 главная'} @${W}px: картинка выше экрана — ${h}`));
   if (W === 1440) {
     rows.forEach(r => out.push([s || 'home', r[0], r[1]]));
-    shown.forEach(id => problems.push(`${s||'home'}: элемент с hidden виден — ${id}`));
-    dim.forEach(d => problems.push(`${s||'home'}: контраст ${d[3]} при норме ${d[4]} — «${d[0]}» ${d[1]} на ${d[2]}`));
+    shown.forEach(id => problems.push(`${s||'v1 главная'}: элемент с hidden виден — ${id}`));
+    dim.forEach(d => problems.push(`${s||'v1 главная'}: контраст ${d[3]} при норме ${d[4]} — «${d[0]}» ${d[1]} на ${d[2]}`));
   }
   await p.close();
 }
@@ -165,7 +172,7 @@ def main():
     with tempfile.NamedTemporaryFile('w', suffix='.mjs', delete=False) as f:
         f.write(COLLECT); tmp = f.name
     try:
-        raw = subprocess.run(['node', tmp, base, json.dumps(PAGES)],
+        raw = subprocess.run(['node', tmp, base, json.dumps(PAGES + PAGES_V1)],
                              capture_output=True, text=True, check=True).stdout
     finally:
         os.unlink(tmp)
@@ -175,7 +182,8 @@ def main():
     for (fam, ch), pages in sorted(bad.items(), key=lambda x: (x[0][0], x[0][1])):
         problems.append(f'{fam}: нет глифа U+{ord(ch):04X} {ch!r} — страницы: {", ".join(sorted(pages))}')
     if not problems:
-        print(f'{len(PAGES)} страниц чисты: шрифты, hidden, контраст, ошибки, переполнение на 1440 и 390')
+        print(f'{len(PAGES)} страниц v2 и {len(PAGES_V1)} v1 чисты: '
+              'шрифты, hidden, контраст, ошибки, переполнение на 1440 и 390')
         return 0
     print('\n'.join(problems))
     return 1
