@@ -4,3 +4,4 @@
 assets/zipstring-media/
 .playwright-mcp/
 *.jpeg
+v2/__pycache__/
