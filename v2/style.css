@@ -1046,3 +1046,41 @@ header.is-stuck .header-in { height: 64px; }
   }
   .cmp-cards td:first-child::before { display: none; }
 }
+
+/* ── Фото рядом с текстом ────────────────────────────────────────────── */
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+.split.is-flip .split-txt { order: 2; }
+.split-pic { margin: 0; }
+.split-pic img {
+  width: 100%; height: auto; display: block;
+  border-radius: var(--r-lg); background: var(--teal-soft);
+}
+
+/* ── Галерея кадров ──────────────────────────────────────────────────── */
+/* auto-fit: два кадра растягиваются на всю ширину, три встают в ряд */
+.gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; align-items: start; }
+.gallery figure { margin: 0; }
+/* height:auto обязателен: атрибут height у <img> — presentational hint,
+   без него он перебивает aspect-ratio и кадр растягивается на свою высоту */
+.gallery img {
+  /* пропорции берутся из самого файла (inline aspect-ratio) — общее соотношение
+     либо срезало устройству верх (cover), либо давало белые поля (contain) */
+  width: 100%; height: auto; display: block;
+  /* потолок на высоту: вертикальный кадр 720×1280 иначе вдвое выше соседей по ряду */
+  max-height: 440px; object-fit: cover;
+  border-radius: var(--r); background: var(--teal-soft);
+}
+.gallery figcaption { margin-top: 10px; color: #38618f; font-size: 0.92rem; line-height: 1.5; }
+.sec.is-soft .gallery img { background: var(--white); }
+
+/* Кадры прессы: снимок сверху, текст под ним */
+.quote img {
+  width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; display: block;
+  border-radius: 12px; margin-bottom: 4px; background: var(--teal-soft);
+}
+
+@media (max-width: 860px) {
+  .split { grid-template-columns: 1fr; gap: 28px; }
+  .split.is-flip .split-txt { order: 0; }
+  .gallery { grid-template-columns: 1fr; }
+}

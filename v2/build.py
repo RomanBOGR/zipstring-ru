@@ -5,9 +5,16 @@
 шапка, футер и служебные скрипты одни на всех, иначе они разъезжаются после
 первой же правки. Запуск: python3 build.py
 """
-import os, re, html
+import os, re, html, json
 
-CSS_V, THREAD_V, MOTION_V, PAGE_V = 53, 18, 6, 5
+CSS_V, THREAD_V, MOTION_V, PAGE_V = 55, 18, 6, 5
+PHOTO_V = 1
+# размеры кадров — из файлов, чтобы в разметке не врали width/height
+_PH = json.load(
+    open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', 'photo-sizes.json')))
+PHOTO_AR = {k: f'{v[0]}/{v[1]}' for k, v in _PH.items()}
+PHOTO_DIM = {k: f'width="{v[0]}" height="{v[1]}"' for k, v in json.load(
+    open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', 'photo-sizes.json'))).items()}
 
 NAV = [('/v2/products/', 'Продукты'), ('/v2/tricks/', 'Трюки'),
        ('/v2/instructions/', 'Инструкции'), ('/v2/faq/', 'Вопросы'),
@@ -232,9 +239,11 @@ def rivals(label, title, lead, rows, note, tone=''):
 
 def press_quotes(label, title, items, tone='is-soft'):
     cards = '\n      '.join(
-        f'<figure class="quote"><blockquote>{q}</blockquote>'
-        f'<figcaption>{src}{(" · " + note) if note else ""}</figcaption></figure>'
-        for src, q, note in items)
+        f'<figure class="quote">'
+        f'<img src="/v2/assets/photo/{pic}.webp?v={PHOTO_V}" alt="{alt}" loading="lazy" {PHOTO_DIM[pic]}>'
+        f'<blockquote>{q}</blockquote>'
+        f'<figcaption>{who}{(" · " + note) if note else ""}</figcaption></figure>'
+        for who, q, note, pic, alt in items)
     return f'''<section class="sec {tone}">
   <div class="wrap">
     <span class="eyebrow">{label}</span>
@@ -286,6 +295,39 @@ def contact_form():
 </section>'''
 
 
+
+def photo_split(label, title, text, pic, alt, tone='', flip=False):
+    return f'''<section class="sec {tone}">
+  <div class="wrap split{' is-flip' if flip else ''}">
+    <div class="split-txt" data-reveal>
+      <span class="eyebrow">{label}</span>
+      <h2 class="h2">{title}</h2>
+      <div class="prose">{text}</div>
+    </div>
+    <figure class="split-pic" data-reveal>
+      <img src="/v2/assets/photo/{pic}.webp?v={PHOTO_V}" alt="{alt}" loading="lazy" {PHOTO_DIM[pic]}>
+    </figure>
+  </div>
+</section>'''
+
+
+def gallery(label, title, items, tone='is-soft'):
+    cells = '\n      '.join(
+        f'<figure><img src="/v2/assets/photo/{pic}.webp?v={PHOTO_V}" alt="{alt}" loading="lazy" '
+        f'{PHOTO_DIM[pic]} style="aspect-ratio:{PHOTO_AR[pic]}">'
+        f'<figcaption>{cap}</figcaption></figure>'
+        for pic, alt, cap in items)
+    return f'''<section class="sec {tone}">
+  <div class="wrap">
+    <span class="eyebrow">{label}</span>
+    <h2 class="h2" data-reveal>{title}</h2>
+    <div class="gallery" data-reveal-group>
+      {cells}
+    </div>
+  </div>
+</section>'''
+
+
 def render(path, title, desc, body, active=''):
     nav = '\n      '.join(
         f'<a href="{u}"{" aria-current=\"true\"" if u == active else ""}>{t}</a>' for u, t in NAV)
@@ -320,6 +362,8 @@ PRODUCTS = {
         kit=['Устройство ZipString Original', '3 сменные нити (подходят и к Aracna)',
              'Кабель USB-C для зарядки', 'Инструкция на русском', 'QR-код на библиотеку трюков'],
         tricks=[('trick-01', 'Лук и стрела'), ('trick-03', 'Вихрь'), ('trick-04', 'Брызги'), ('trick-08', 'Портал')],
+        gallery=[('hand-red', 'ZipString Original красного цвета в руке', 'Rockit Red'),
+                 ('hand-blue', 'ZipString Original синего цвета в руке', 'Bodacious Blue')],
         qa=[('Чем Original отличается от Aracna?',
              'Original — базовая механика: нить запускается и крутится, пока нажата кнопка. '
              'У Aracna есть возврат нити и в комплекте больше нитей, но заряда хватает примерно на час.'),
@@ -397,19 +441,19 @@ RIVALS = [
 PRESS = [
     ('Shark Tank, 14-й сезон',
      'Остин Хиллам и Стивен Фацио вышли к инвесторам с ZipString и просили 100 000 долларов за 10 % компании.',
-     'ABC'),
-    ('Good Housekeeping',
-     'Институт Good Housekeeping тестировал ZipString в обзоре игрушек: «Мы бы не подумали, что кусок нити '
-     'так впечатлит детей».',
-     'обзор игрушек'),
+     'ABC', 'press-sharktank', 'Основатели ZipString на съёмочной площадке Shark Tank'),
     ('Toy of the Year',
      'Модель ZipString Luma вошла в число финалистов премии Toy of the Year — главной награды американской '
      'индустрии игрушек.',
-     'The Toy Foundation'),
+     'The Toy Foundation', 'press-toty', 'Знак «Toy of the Year — финалист»'),
+    ('Good Housekeeping',
+     'Институт Good Housekeeping тестировал ZipString в обзоре игрушек: «Мы бы не подумали, что кусок нити '
+     'так впечатлит детей».',
+     'обзор игрушек', 'press-toyfair', 'Команда ZipString на выставке Toy Fair'),
     ('Georgia Tech',
      'Основатели — выпускники Georgia Tech; университет писал о том, как их студенческий проект вышел '
      'на крупнейшую в мире выставку игрушек.',
-     'gatech.edu'),
+     'gatech.edu', 'press-nytf', 'Команда ZipString на выставке игрушек в Нью-Йорке'),
 ]
 
 ZIPSTER = [
@@ -473,6 +517,7 @@ def product_page(slug, p):
 
 {tricks_grid('Трюки', 'Начни с этих', p['tricks'], more=('/v2/tricks/', 'Вся библиотека'))}
 
+{gallery('Как выглядит', 'Устройство в руке', p['gallery'], tone='is-soft') if p.get('gallery') else ''}
 {steps(*p['how'], tone='is-soft') if p.get('how') else ''}
 {qa_block('Вопросы', 'О модели ' + p['name'], p['qa'])}
 
@@ -717,6 +762,16 @@ def page_about():
     </div>
   </div>
 </section>
+{photo_split('Кто придумал', 'Двое студентов и учебный проект',
+    '<p>Остин Хиллам и Стивен Фацио собрали первый ZipString в мастерской Georgia Tech. '
+    'Идея была простая: два маленьких мотора разгоняют закольцованную нить, и петля держится в воздухе сама. '
+    'Через год ролики с этой нитью собирали сотни миллионов просмотров.</p>',
+    'founders-wide', 'Остин Хиллам и Стивен Фацио с устройствами ZipString', tone='is-soft')}
+{gallery('Как это выглядело', 'Первые прототипы', [
+    ('prototype-first', 'Первый прототип ZipString — корпус из белого пластика', 'Тот самый прототип из ролика, который разошёлся по TikTok'),
+    ('prototype-early', 'Ранний прототип: моторы примотаны к корпусу', 'Моторы и катушки ещё примотаны стяжками'),
+    ('prototype-board', 'Плата и два мотора раннего прототипа', 'Плата, два мотора и провода — вся начинка'),
+], tone='')}
 {press_quotes('Пресса и премии', 'Что о ZipString известно из открытых источников', PRESS, tone='')}
 {cta('Попробуй сам', 'Официальный дистрибьютор в России: сертификат ТР ТС 008/2011, гарантия год.',
      [('/v2/products/', 'Выбрать модель', 'btn-teal'), ('/v2/tricks/', 'Смотреть трюки', 'btn-white')])}'''

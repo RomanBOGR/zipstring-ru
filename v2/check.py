@@ -95,6 +95,11 @@ for (const s of pages) {
     .filter(e => getComputedStyle(e).display !== 'none')
     .map(e => e.id || e.className || e.tagName));
   const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  // Раздутый кадр: атрибут height у <img> перебивает aspect-ratio, и картинка
+  // растягивается во весь экран. На глаз видно сразу, в коде — никак.
+  const huge = await p.evaluate(() => [...document.images]
+    .filter(i => i.getBoundingClientRect().height > 1000)
+    .map(i => `${i.getAttribute('src')} → ${Math.round(i.getBoundingClientRect().height)}px`));
   const rows = await p.evaluate(() => {
     const res = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let n; while ((n = w.nextNode())) {
@@ -107,6 +112,7 @@ for (const s of pages) {
     return res;
   });
   if (over > 0) problems.push(`${s||'home'} @${W}px: горизонтальное переполнение ${over}px`);
+  huge.forEach(h => problems.push(`${s||'home'} @${W}px: картинка выше экрана — ${h}`));
   if (W === 1440) {
     rows.forEach(r => out.push([s || 'home', r[0], r[1]]));
     shown.forEach(id => problems.push(`${s||'home'}: элемент с hidden виден — ${id}`));
