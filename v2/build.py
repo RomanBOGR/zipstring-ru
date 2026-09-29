@@ -7,7 +7,7 @@
 """
 import os, re, html, json
 
-CSS_V, THREAD_V, MOTION_V, PAGE_V = 55, 18, 6, 5
+CSS_V, THREAD_V, MOTION_V, PAGE_V = 56, 18, 6, 6
 PHOTO_V = 1
 # размеры кадров — из файлов, чтобы в разметке не врали width/height
 _PH = json.load(

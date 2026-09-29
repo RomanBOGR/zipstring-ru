@@ -130,4 +130,18 @@
       });
     });
   })();
+
+  /* Карточка товара кликается целиком. Кнопка «Подробнее» остаётся на месте —
+     она и задаёт адрес, так что клавиатура и скринридер работают как раньше. */
+  (function () {
+    document.querySelectorAll('.card').forEach(function (card) {
+      var link = card.querySelector('a.btn[href]');
+      if (!link) return;
+      card.addEventListener('click', function (e) {
+        if (e.target.closest('a, button, input, select, textarea, label')) return;
+        if (String(window.getSelection() || '')) return;   // человек выделял текст
+        link.click();
+      });
+    });
+  })();
 })();

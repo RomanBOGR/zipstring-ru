@@ -239,6 +239,7 @@ nav a:hover, nav a[aria-current] { border-color: var(--teal); }
 .sec-head .h2 { color: var(--blue); }
 .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; margin-top: 48px; }
 .card {
+  position: relative;            /* якорь для растянутой ссылки «Подробнее» */
   display: flex; flex-direction: column;
   border-radius: var(--r-lg);
   background: var(--teal-soft);
@@ -274,11 +275,27 @@ nav a:hover, nav a[aria-current] { border-color: var(--teal); }
 }
 .card-media.is-empty { background: var(--blue-mid); }
 .card-media.is-empty img { max-width: 92px; opacity: 0.85; }
-.card-body { padding: 24px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-.card-name { font-family: var(--font-display); font-weight: 900; text-transform: uppercase; font-size: 1.4rem; color: var(--blue); }
-.card-hook { color: #38618f; flex: 1; }
-.card-price { font-family: var(--font-accent); font-size: 1.25rem; color: var(--blue); }
-.card .btn { align-self: flex-start; }
+.card-body { padding: 40px 36px 36px; display: flex; flex-direction: column; gap: 0; flex: 1; }
+.card-body > .pill { align-self: flex-start; margin-bottom: 24px; }
+.card-name {
+  font-family: var(--font-display); font-weight: 900; text-transform: uppercase;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.9rem); line-height: 1.05;
+  letter-spacing: -0.01em; color: var(--blue); margin-bottom: 14px;
+}
+.card-hook {
+  color: #38618f; font-size: 1.05rem; line-height: 1.65;
+  max-width: 34ch; margin-bottom: 32px;
+}
+.card-price {
+  font-family: var(--font-accent); font-size: 1.7rem; line-height: 1;
+  color: var(--blue); margin: 28px 0 30px;
+}
+.card .btn { align-self: flex-start; margin-top: auto; }
+/* Клик по всей площади карточки ведёт на товар (обработчик в page.js).
+   Растянутый ::after у ссылки тут не годится: карточка обрезана overflow,
+   и клик по псевдоэлементу до ссылки не доходил — проверено в браузере. */
+.card { cursor: pointer; }
+.card a, .card button { cursor: pointer; position: relative; z-index: 2; }
 .card.is-soon { background: #F1F4F8; }
 .card.is-soon .card-name, .card.is-soon .card-price { color: #6E86A5; }
 .card.is-soon .pill-light { background: var(--grey-1); color: #4E6683; }
@@ -408,7 +425,7 @@ footer a:hover { color: var(--teal); }
 .life-b, .life-c { min-height: 220px; }
 
 /* Чипы цветов устройств — имена из брендбука (Rockit Red, Bodacious Blue, …) */
-.swatches { display: flex; gap: 8px; }
+.swatches { display: flex; gap: 10px; margin-top: 28px; }
 .swatches span:not(.swatch-name) {
   width: 22px; height: 22px; border-radius: 50%;
   background: var(--c);
@@ -524,8 +541,9 @@ a:focus-visible, button:focus-visible {
 }
 
 /* Чем модели отличаются — иначе разница в 1 400 ₽ ничем не объяснена */
-.specs { display: grid; gap: 6px; margin: 4px 0 2px; font-size: 0.88rem; }
-.specs > div { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; border-bottom: 1px solid rgba(22,79,157,0.10); }
+.specs { display: grid; gap: 0; margin: 0; font-size: 0.95rem; }
+.specs > div { display: flex; justify-content: space-between; gap: 20px; padding: 14px 0; border-bottom: 1px solid rgba(22,79,157,0.10); }
+.specs > div:first-child { padding-top: 0; }
 .specs dt { color: #4A6B92; }
 .specs dd { color: var(--blue); font-weight: 600; text-align: right; }
 
