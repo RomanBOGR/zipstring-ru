@@ -9,7 +9,7 @@
 <meta name="robots" content="noindex">
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/GolosText-Black.woff2?v=2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/Exo2-Regular.woff2?v=2" crossorigin>
-<link rel="stylesheet" href="/v2/style.css?v=60">
+<link rel="stylesheet" href="/v2/style.css?v=63">
 <link rel="stylesheet" href="/switch.css?v=1">
 </head>
 <body>
@@ -65,6 +65,10 @@
         <div><dt>Цвета</dt><dd>красный и синий</dd></div>
         <div><dt>Возраст</dt><dd>с 4 лет, младше 8 — под присмотром</dd></div>
         <div><dt>Сертификация</dt><dd>ТР ТС 008/2011, ASTM, EN71</dd></div>
+        <div><dt>Защита</dt><dd>датчик нагрузки останавливает моторы</dd></div>
+        <div><dt>Питание</dt><dd>встроенный аккумулятор, без батареек</dd></div>
+        <div><dt>Гарантия</dt><dd>1 год от производственного брака</dd></div>
+        <div><dt>Трюков в библиотеке</dt><dd>больше сотни</dd></div>
       </dl>
     </div>
     <div data-reveal>
@@ -88,16 +92,20 @@
       <a href="/v2/tricks/" class="btn btn-white">Вся библиотека</a>
     </div>
     <div class="tricks-grid" data-reveal-group>
-      <a class="trick" href="/v2/tricks/" style="background-image:url(/assets/img/poster/trick-01.jpg)">
+      <a class="trick" href="/assets/video/trick-01.mp4" data-lightbox="Лучник"
+        style="background-image:url(/assets/img/poster/trick-01.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/trick-01.jpg" data-src="/assets/video/trick-01.mp4"></video>
         <span>Лучник</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/v2/tricks/" style="background-image:url(/assets/img/poster/trick-03.jpg)">
+      <a class="trick" href="/assets/video/trick-03.mp4" data-lightbox="Вихрь"
+        style="background-image:url(/assets/img/poster/trick-03.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/trick-03.jpg" data-src="/assets/video/trick-03.mp4"></video>
         <span>Вихрь</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/v2/tricks/" style="background-image:url(/assets/img/poster/trick-04.jpg)">
+      <a class="trick" href="/assets/video/trick-04.mp4" data-lightbox="Брызги"
+        style="background-image:url(/assets/img/poster/trick-04.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/trick-04.jpg" data-src="/assets/video/trick-04.mp4"></video>
         <span>Брызги</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/v2/tricks/" style="background-image:url(/assets/img/poster/trick-08.jpg)">
+      <a class="trick" href="/assets/video/trick-08.mp4" data-lightbox="Портал"
+        style="background-image:url(/assets/img/poster/trick-08.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/trick-08.jpg" data-src="/assets/video/trick-08.mp4"></video>
         <span>Портал</span><i class="trick-go">Смотреть</i></a>
     </div>
@@ -124,7 +132,17 @@
     </div>
   </div>
 </section>
-
+<section class="sec is-soft">
+  <div class="wrap">
+    <span class="eyebrow">Как это работает</span>
+    <h2 class="h2" data-reveal>Почему нить держится в воздухе</h2>
+    <ol class="steps" data-reveal-group>
+      <li><span class="step-n">1</span><div><h3>Два мотора разгоняют петлю</h3><p>Внутри корпуса пара роликов с электроприводом. Они раскручивают замкнутую нить до скорости, на которой она перестаёт провисать.</p></div></li>
+      <li><span class="step-n">2</span><div><h3>Воздух держит нить</h3><p>Сопротивление воздуха создаёт подъёмную силу — та же физика, что поднимает самолёт. Поэтому петля всегда встаёт вертикально, а не заваливается.</p></div></li>
+      <li><span class="step-n">3</span><div><h3>Рука задаёт рисунок</h3><p>Нить повторяет движение кисти с задержкой. Отсюда трюки: ведёте руку — петля рисует фигуру в воздухе.</p></div></li>
+    </ol>
+  </div>
+</section>
 <section class="sec is-soft" id="faq">
   <div class="wrap">
     <span class="eyebrow">Вопросы</span>
@@ -133,6 +151,10 @@
       <details class="qa"><summary>Чем Original отличается от Aracna?</summary><p>Original — базовая механика: нить запускается и крутится, пока нажата кнопка. У Aracna есть возврат нити и в комплекте больше нитей, но заряда хватает примерно на час.</p></details>
       <details class="qa"><summary>Нить порвалась — что делать?</summary><p>Поставить новую из комплекта, это занимает меньше минуты. Нити Original и Aracna взаимозаменяемы.</p></details>
       <details class="qa"><summary>Сколько трюков реально освоить?</summary><p>Первый получается за пару минут. В библиотеке больше сотни роликов — от «Вихря» до «Ускорителя частиц».</p></details>
+      <details class="qa"><summary>Нить не поранит?</summary><p>Нет. Летящую нить можно трогать руками прямо во время работы. Если она за что-то зацепится, датчик нагрузки остановит моторы сам.</p></details>
+      <details class="qa"><summary>Долго ли держит заряд?</summary><p>3–4 часа активной игры, полная зарядка занимает 1,5–2 часа по USB-C. Батареек не нужно.</p></details>
+      <details class="qa"><summary>Можно ли играть на улице?</summary><p>Да, но избегайте ветра и влаги: ветер сбивает петлю с оси, а вода вредит механизму. Не давайте нити мести землю — так в ролики попадает грязь.</p></details>
+      <details class="qa"><summary>Чем Original лучше копий с маркетплейса?</summary><p>Фирменная нить с патентованным швом не путается, два синхронных мотора работают тихо, есть сертификат ТР ТС 008/2011 и гарантия. Подробное сравнение — на странице «Продукты».</p></details>
     </div>
   </div>
 </section>
@@ -198,7 +220,7 @@
   </div>
 </footer>
 
-<script src="/v2/page.js?v=6" defer></script>
+<script src="/v2/page.js?v=7" defer></script>
 <script src="/v2/motion.js?v=6" defer></script>
 <script src="/switch.js?v=2" defer></script>
 </body>

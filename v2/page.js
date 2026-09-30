@@ -144,4 +144,45 @@
       });
     });
   })();
+
+  /* Ролик трюка открывается во весь экран по клику: со звуком, с органами
+     управления, Esc и клик по фону закрывают. Без скрипта ссылка просто
+     ведёт на сам файл, поэтому трюк остаётся доступным в любом случае. */
+  (function () {
+    var box = null, vid = null, back = null;
+    function close() {
+      if (!box) return;
+      vid.pause();
+      box.classList.remove('is-on');
+      document.body.style.overflow = '';
+      setTimeout(function () { vid.removeAttribute('src'); vid.load(); }, 200);
+      if (back && back.focus) back.focus();
+    }
+    function build() {
+      box = document.createElement('div');
+      box.className = 'lb';
+      box.innerHTML = '<div class="lb-in"><video controls playsinline loop></video>' +
+                      '<p class="lb-name"></p></div>' +
+                      '<button class="lb-x" type="button" aria-label="Закрыть">\u00d7</button>';
+      document.body.appendChild(box);
+      vid = box.querySelector('video');
+      box.addEventListener('click', function (e) {
+        if (e.target === box || e.target.closest('.lb-x')) close();
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    }
+    document.querySelectorAll('.trick[data-lightbox]').forEach(function (a) {
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        if (!box) build();
+        back = a;
+        vid.src = a.getAttribute('href');
+        box.querySelector('.lb-name').textContent = a.getAttribute('data-lightbox');
+        box.classList.add('is-on');
+        document.body.style.overflow = 'hidden';
+        vid.play().catch(function () {});
+        box.querySelector('.lb-x').focus();
+      });
+    });
+  })();
 })();

@@ -957,24 +957,49 @@ header.is-stuck .header-in { height: 64px; }
   .co-item img { width: 72px; height: 56px; }
 }
 
-/* ── Восемь причин ───────────────────────────────────────────────────── */
+/* ── Причины и правила ───────────────────────────────────────────────
+   Направление из разбора Honk и Linktree (refero): плотный цветной холст
+   вместо бледных карточек, глубина цветом, а не тенями, акцент точечно. */
+.sec.is-blue { background: var(--blue); }
+.sec.is-blue .h2 { color: var(--white); }
+.sec.is-blue .eyebrow { color: var(--teal); }
+
 .reasons {
-  list-style: none; margin: 0; padding: 0; display: grid; gap: 20px;
-  grid-template-columns: repeat(4, 1fr);
+  list-style: none; margin: 0; padding: 0; display: grid; gap: 18px;
+  /* auto-fit, иначе три правила оставляют пустую четвёртую колонку */
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
 .reasons li {
-  background: var(--white); border: 1px solid var(--grey-1); border-radius: var(--r);
-  padding: 28px 24px 26px;
-  transition: transform var(--d-move) var(--ease), box-shadow var(--d-move) var(--ease);
+  position: relative;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--r-lg);
+  padding: 30px 26px 28px;
+  transition: background var(--d-state) var(--ease), transform var(--d-move) var(--ease);
 }
-.reasons li:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.reasons li:hover { background: rgba(255, 255, 255, 0.14); transform: translateY(-4px); }
+/* display обязателен: .ico — строчный <i>, без него ширина и высота игнорируются */
+.reasons .ico { display: block; width: 38px; height: 38px; background: var(--mint); margin-bottom: 18px; }
 .reason-n {
-  display: block; font-family: var(--font-accent); font-size: 0.95rem;
-  letter-spacing: 0.08em; color: var(--teal); margin-bottom: 14px;
+  position: absolute; top: 28px; right: 26px;
+  font-family: var(--font-accent); font-size: 0.95rem;
+  letter-spacing: 0.08em; color: rgba(255, 255, 255, 0.5);
 }
-.reasons h3 { font-family: var(--font-display); font-size: 1.1rem; color: var(--blue); margin: 0 0 8px; }
-.reasons p { margin: 0; color: #38618f; font-size: 0.95rem; line-height: 1.6; }
-.sec.is-teal .reasons li { border-color: rgba(22, 79, 157, 0.16); }
+.reasons h3 {
+  font-family: var(--font-display); font-size: 1.12rem; line-height: 1.2;
+  color: var(--white); margin: 0 0 10px; text-wrap: balance; padding-right: 34px;
+}
+.reasons p { margin: 0; color: #C7DAF2; font-size: 0.95rem; line-height: 1.6; }
+
+/* На светлой секции те же карточки, но в синем по белому */
+.sec:not(.is-blue) .reasons li {
+  background: var(--white); border-color: var(--grey-1);
+}
+.sec:not(.is-blue) .reasons li:hover { background: var(--white); box-shadow: var(--shadow); }
+.sec:not(.is-blue) .reasons .ico { background: var(--blue); }
+.sec:not(.is-blue) .reasons h3 { color: var(--blue); }
+.sec:not(.is-blue) .reasons p { color: #38618f; }
+.sec:not(.is-blue) .reason-n { color: var(--teal); }
 
 /* ── Оригинал против копий ───────────────────────────────────────────── */
 /* .cmp td задан ниже по файлу — без td правило проигрывает по специфичности */
@@ -1066,13 +1091,27 @@ header.is-stuck .header-in { height: 64px; }
 }
 
 /* ── Фото рядом с текстом ────────────────────────────────────────────── */
-.split { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+/* Композиция из разбора Honk (refero): текст занимает меньшую долю, кадр
+   крупнее и уходит за край колонки — иначе половина секции стоит пустой. */
+.split {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 56px; align-items: center;
+}
+.split-txt .prose { max-width: 46ch; }
+.split-txt .h2 { text-wrap: balance; }
 .split.is-flip .split-txt { order: 2; }
 .split-pic { margin: 0; }
 .split-pic img {
   width: 100%; height: auto; display: block;
   border-radius: var(--r-lg); background: var(--teal-soft);
 }
+/* На светлой секции кадр получает подложку фирменного цвета, чтобы тёмное
+   фото не висело в пустоте — глубина цветом, а не тенью */
+.split-pic {
+  position: relative; border-radius: var(--r-lg);
+  background: var(--teal); padding: 14px;
+}
+.split-pic img { border-radius: calc(var(--r-lg) - 8px); }
 
 /* ── Галерея кадров ──────────────────────────────────────────────────── */
 /* auto-fit: два кадра растягиваются на всю ширину, три встают в ряд */
@@ -1123,3 +1162,38 @@ header.is-stuck .header-in { height: 64px; }
 }
 @media (max-width: 960px) { .reviews { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 620px) { .reviews { grid-template-columns: 1fr; } }
+
+/* ── Ролик трюка во весь экран ───────────────────────────────────────── */
+.lb {
+  position: fixed; inset: 0; z-index: 90;
+  display: grid; place-items: center; padding: 24px;
+  background: rgba(14, 42, 79, 0.92);
+  opacity: 0; visibility: hidden;
+  transition: opacity var(--d-state) var(--ease), visibility var(--d-state);
+}
+.lb.is-on { opacity: 1; visibility: visible; }
+.lb-in {
+  width: min(560px, 100%); display: flex; flex-direction: column; gap: 14px;
+  transform: translateY(12px); transition: transform var(--d-move) var(--ease);
+}
+.lb.is-on .lb-in { transform: none; }
+.lb video {
+  width: 100%; max-height: 78vh; display: block;
+  border-radius: var(--r); background: #000;
+}
+.lb-name {
+  margin: 0; text-align: center; color: var(--white);
+  font-family: var(--font-accent); font-size: 1rem;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.lb-x {
+  position: absolute; top: 18px; right: 20px;
+  width: 44px; height: 44px; border-radius: 50%; border: 0; cursor: pointer;
+  background: rgba(255, 255, 255, 0.14); color: var(--white); font-size: 1.6rem; line-height: 1;
+  transition: background var(--d-state) var(--ease);
+}
+.lb-x:hover { background: rgba(255, 255, 255, 0.26); }
+.lb-x:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .lb, .lb-in { transition: none; }
+}
