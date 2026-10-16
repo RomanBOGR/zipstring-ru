@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Сборка внутренних страниц версии по брендбуку.
+"""Сборка главной и внутренних страниц ZipString в корне проекта.
 
-Главная (index.html) написана руками, остальные страницы собираются здесь:
-шапка, футер и служебные скрипты одни на всех, иначе они разъезжаются после
-первой же правки. Запуск: python3 build.py
+Исходник главной — v2/index.html; общие шапка, футер и скрипты
+внутренних страниц определены здесь. Запуск: python3 v2/build.py
 """
 import os, re, html, json
+from pathlib import Path
+from urllib.parse import quote
 
-CSS_V, THREAD_V, MOTION_V, PAGE_V = 63, 18, 6, 7
+CSS_V, THREAD_V, MOTION_V, PAGE_V = 66, 18, 7, 10
 PHOTO_V = 3
+ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+V2_DIR = os.path.dirname(os.path.abspath(__file__))
 # размеры кадров — из файлов, чтобы в разметке не врали width/height
 _PH = json.load(
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', 'photo-sizes.json')))
@@ -16,9 +19,11 @@ PHOTO_AR = {k: f'{v[0]}/{v[1]}' for k, v in _PH.items()}
 PHOTO_DIM = {k: f'width="{v[0]}" height="{v[1]}"' for k, v in json.load(
     open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'content', 'photo-sizes.json'))).items()}
 
-NAV = [('/v2/products/', 'Продукты'), ('/v2/tricks/', 'Трюки'),
-       ('/v2/instructions/', 'Инструкции'), ('/v2/faq/', 'Вопросы'),
-       ('/v2/about/', 'О бренде')]
+NAV = [('/products/', 'Продукты'), ('/tricks/', 'Трюки'),
+       ('/instructions/', 'Инструкции'), ('/faq/', 'Вопросы'),
+       ('/about/', 'О бренде')]
+OZON_STORE = 'https://www.ozon.ru/seller/abumba-s-zabotoy-o-malyshah/'
+WB_STORE = 'https://www.wildberries.ru/seller/abumba'
 
 SHELL = '''<!DOCTYPE html>
 <html lang="ru">
@@ -28,11 +33,15 @@ SHELL = '''<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<meta name="robots" content="noindex">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="https://zipstring.ru/assets/img/poster/hero-wide.jpg">
+<meta property="og:url" content="https://zipstring.ru/{canonical}/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://zipstring.ru/{canonical}/">
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/GolosText-Black.woff2?v=2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/Exo2-Regular.woff2?v=2" crossorigin>
 <link rel="stylesheet" href="/v2/style.css?v={css}">
-<link rel="stylesheet" href="/switch.css?v=1">
 </head>
 <body>
 
@@ -40,9 +49,9 @@ SHELL = '''<!DOCTYPE html>
 
 <header>
   <div class="wrap header-in">
-    <a href="/v2/" class="logo"><img src="/v2/assets/logo-blue.svg" alt="ZipString" width="528" height="188"></a>
+    <a href="/" class="logo"><img src="/v2/assets/logo-blue.svg" alt="ZipString" width="528" height="188"></a>
     <nav id="nav">{nav}</nav>
-    <a href="/v2/products/" class="btn btn-teal hdr-buy">Купить</a>
+    <a href="/products/" class="btn btn-teal hdr-buy">Купить</a>
     <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav">
       <span></span><span></span><span></span>
     </button>
@@ -63,29 +72,28 @@ SHELL = '''<!DOCTYPE html>
       <div>
         <h5>Продукты</h5>
         <ul>
-          <li><a href="/v2/original/">Original</a></li>
-          <li><a href="/v2/aracna/">Aracna</a></li>
-          <li><a href="/v2/products/">Сравнить модели</a></li>
-          <li><a href="/v2/checkout/">Оформить заказ</a></li>
+          <li><a href="/original/">Original</a></li>
+          <li><a href="/aracna/">Aracna</a></li>
+          <li><a href="/products/">Сравнить модели</a></li>
         </ul>
       </div>
       <div>
         <h5>Узнать</h5>
         <ul>
-          <li><a href="/v2/tricks/">Библиотека трюков</a></li>
-          <li><a href="/v2/instructions/">Инструкция Original</a></li>
-          <li><a href="/v2/instructions-aracna/">Инструкция Aracna</a></li>
-          <li><a href="/v2/quiz/">Тест на ZIP-стиль</a></li>
-          <li><a href="/v2/about/">О бренде</a></li>
+          <li><a href="/tricks/">Библиотека трюков</a></li>
+          <li><a href="/instructions/">Инструкция Original</a></li>
+          <li><a href="/instructions-aracna/">Инструкция Aracna</a></li>
+          <li><a href="/quiz/">Тест на ZIP-стиль</a></li>
+          <li><a href="/about/">О бренде</a></li>
         </ul>
       </div>
       <div>
         <h5>Поддержка</h5>
         <ul>
-          <li><a href="/v2/faq/">Вопросы и ответы</a></li>
-          <li><a href="/v2/contact/">Контакты</a></li>
-          <li><a href="/v2/terms/">Условия</a></li>
-          <li><a href="/v2/privacy/">Конфиденциальность</a></li>
+          <li><a href="/faq/">Вопросы и ответы</a></li>
+          <li><a href="/contact/">Контакты</a></li>
+          <li><a href="/terms/">Условия</a></li>
+          <li><a href="/privacy/">Конфиденциальность</a></li>
         </ul>
       </div>
     </div>
@@ -95,14 +103,13 @@ SHELL = '''<!DOCTYPE html>
     </div>
     <div class="foot-bottom">
       <span>© 2026 ZipString. Официальный дистрибьютор в России.</span>
-      <span>Версия сайта в фирменном стиле бренда</span>
+      <span>ZipString · Запускай. Удивляй.</span>
     </div>
   </div>
 </footer>
 
 <script src="/v2/page.js?v={page}" defer></script>
 <script src="/v2/motion.js?v={motion}" defer></script>
-<script src="/switch.js?v=2" defer></script>
 </body>
 </html>
 '''
@@ -163,12 +170,20 @@ def qa_block(label, title, items, tone='is-soft'):
 </section>'''
 
 
+def trick_cards(items):
+    cards = []
+    for slug, name in items:
+        video = '/assets/video/tricks/' + quote(slug) + '.mp4'
+        poster = '/assets/img/poster/tricks/' + quote(slug) + '.jpg'
+        cards.append(f'''<a class="trick" href="{video}" data-lightbox="{html.escape(name)}"
+        style="background-image:url({poster})">
+        <video muted loop playsinline preload="none" poster="{poster}" data-src="{video}"></video>
+        <span>{html.escape(name)}</span><i class="trick-go">Смотреть</i></a>''')
+    return '\n      '.join(cards)
+
+
 def tricks_grid(label, title, items, tone='is-teal', more=None):
-    cards = '\n      '.join(
-        f'''<a class="trick" href="/assets/video/{slug}.mp4" data-lightbox="{name}"
-        style="background-image:url(/assets/img/poster/{slug}.jpg)">
-        <video muted loop playsinline preload="none" poster="/assets/img/poster/{slug}.jpg" data-src="/assets/video/{slug}.mp4"></video>
-        <span>{name}</span><i class="trick-go">Смотреть</i></a>''' for slug, name in items)
+    cards = trick_cards(items)
     head = f'<a href="{more[0]}" class="btn btn-white">{more[1]}</a>' if more else ''
     return f'''<section class="sec {tone}">
   <div class="wrap">
@@ -272,31 +287,6 @@ def community(label, title, lead, items, tone='is-teal'):
 </section>'''
 
 
-def contact_form():
-    return '''<section class="sec" id="form">
-  <div class="wrap narrow">
-    <span class="eyebrow">Написать нам</span>
-    <h2 class="h2" data-reveal>Форма обратной связи</h2>
-    <form class="form" id="contactForm" data-reveal novalidate>
-      <label>Имя<input type="text" name="name" required autocomplete="name"></label>
-      <label>Почта<input type="email" name="email" required autocomplete="email"></label>
-      <label>Тема
-        <select name="subject">
-          <option>Вопрос о товаре</option>
-          <option>Оптовые закупки</option>
-          <option>Возврат или гарантия</option>
-          <option>Другое</option>
-        </select>
-      </label>
-      <label>Сообщение<textarea name="message" rows="5" required></textarea></label>
-      <button type="submit" class="btn btn-blue">Отправить</button>
-      <p class="form-ok" hidden>Сообщение отправлено. Ответим в течение суток.</p>
-      <p class="form-err" hidden>Не удалось отправить. Напишите напрямую: <a href="mailto:info@zipstring.ru">info@zipstring.ru</a></p>
-    </form>
-  </div>
-</section>'''
-
-
 
 def photo_split(label, title, text, pic, alt, tone='', flip=False):
     return f'''<section class="sec {tone}">
@@ -367,25 +357,41 @@ def render(path, title, desc, body, active=''):
     nav = '\n      '.join(
         f'<a href="{u}"{" aria-current=\"true\"" if u == active else ""}>{t}</a>' for u, t in NAV)
     out = SHELL.format(title=html.escape(title), desc=html.escape(desc), nav=nav, body=body,
+                       canonical=path.split('/')[0],
                        css=CSS_V, motion=MOTION_V, page=PAGE_V)
+    path = os.path.join(ROOT_DIR, path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    open(path, 'w').write(out)
+    with open(path, 'w', encoding='utf-8') as target:
+        target.write(re.sub(r'(?m)^ +$', '', out))
     return path
+
+
+def legacy_redirect(slug, destination=None):
+    destination = destination or slug
+    path = os.path.join(V2_DIR, slug, 'index.html')
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, 'w', encoding='utf-8') as target:
+        target.write(f'''<!doctype html><html lang="ru"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url=/{destination}/">
+<title>ZipString — страница перенесена</title></head><body>
+<a href="/{destination}/">Перейти на страницу ZipString</a></body></html>\n''')
 
 
 # ─── данные ─────────────────────────────────────────────────────────────────
 
-TRICKS = [
-    ('trick-01', 'Лучник'), ('trick-02', 'Скрипка'), ('trick-03', 'Вихрь'),
-    ('trick-04', 'Брызги'), ('trick-05', 'Штопор'), ('trick-06', 'Подъёмник'),
-    ('trick-07', 'Гимнастика'), ('trick-08', 'Портал'),
-    ('trick-09', 'Ускоритель частиц'), ('trick-10', 'Балерина'),
-]
+# Подготовленные русифицированные ролики: имя файла — название трюка.
+_TRICK_DIR = Path(ROOT_DIR) / 'assets/video/tricks'
+TRICKS = sorted(((p.stem, p.stem.capitalize()) for p in _TRICK_DIR.glob('*.mp4')),
+                key=lambda item: item[1].casefold())
+if len(TRICKS) != 51:
+    raise RuntimeError(f'Ожидалось 51 подготовленное видео, найдено {len(TRICKS)}')
+TRICK_NAMES = dict(TRICKS)
+FEATURED_TRICKS = ('лучник', 'портал', 'штопор', 'бесконечность')
 
 PRODUCTS = {
     'original': dict(
-        name='Original', price='от 1 795 ₽', status='В продаже',
-        tagline='Классика, с которой началась революция',
+        name='Original', price='Цена на маркетплейсе', status='В продаже',
+        tagline='Модель, с которой начался ZipString',
         lead='Два синхронных мотора разгоняют закольцованную нить, и петля парит в воздухе, '
              'повторяя движение руки. Та самая модель, с которой ZipString увидел весь мир.',
         img='/v2/assets/product-original.webp?v=3',
@@ -395,20 +401,20 @@ PRODUCTS = {
                ('В комплекте', '3 нити разной длины, кабель, инструкция'), ('Цвета', 'красный и синий'),
                ('Возраст', 'с 4 лет, младше 8 — под присмотром'), ('Сертификация', 'ТР ТС 008/2011, ASTM, EN71'),
                ('Защита', 'датчик нагрузки останавливает моторы'), ('Питание', 'встроенный аккумулятор, без батареек'),
-               ('Гарантия', '1 год от производственного брака'), ('Трюков в библиотеке', 'больше сотни')],
+               ('Гарантия', '1 год от производственного брака'), ('Трюки', 'видео в библиотеке')],
         how=('Как это работает', 'Почему нить держится в воздухе', [
             ('Два мотора разгоняют петлю',
              'Внутри корпуса пара роликов с электроприводом. Они раскручивают замкнутую нить до скорости, '
              'на которой она перестаёт провисать.'),
             ('Воздух держит нить',
              'Сопротивление воздуха создаёт подъёмную силу — та же физика, что поднимает самолёт. '
-             'Поэтому петля всегда встаёт вертикально, а не заваливается.'),
+             'Петля держит форму и следует за движением руки.'),
             ('Рука задаёт рисунок',
              'Нить повторяет движение кисти с задержкой. Отсюда трюки: ведёте руку — петля рисует фигуру в воздухе.'),
         ]),
         kit=['Устройство ZipString Original', '3 сменные нити разной длины (подходят и к Aracna)',
              'Кабель USB-C для зарядки', 'Инструкция на русском', 'QR-код на библиотеку трюков'],
-        tricks=[('trick-01', 'Лучник'), ('trick-03', 'Вихрь'), ('trick-04', 'Брызги'), ('trick-08', 'Портал')],
+        tricks=['лучник', 'портал', 'штопор', 'бесконечность'],
         gallery=[('hand-red', 'ZipString Original красного цвета в руке', 'Rockit Red'),
                  ('hand-blue', 'ZipString Original синего цвета в руке', 'Bodacious Blue')],
         video=('/assets/video/ru-about-original.mp4', '/assets/img/poster/ru-about-original.jpg',
@@ -419,48 +425,44 @@ PRODUCTS = {
             ('Нить порвалась — что делать?',
              'Поставить новую из комплекта, это занимает меньше минуты. Нити Original и Aracna взаимозаменяемы.'),
             ('Сколько трюков реально освоить?',
-             'Первый получается за пару минут. В библиотеке больше сотни роликов — от «Вихря» до «Ускорителя частиц».'),
-            ('Нить не поранит?',
-             'Нет. Летящую нить можно трогать руками прямо во время работы. Если она за что-то зацепится, '
-             'датчик нагрузки остановит моторы сам.'),
+             'Начните с инструкции и простых движений. Затем попробуйте ролики в библиотеке трюков.'),
+            ('Как играть безопасно?',
+             'Соблюдайте инструкцию: не наматывайте нить на пальцы и не направляйте устройство в лицо. '
+             'Детям младше 8 лет нужен присмотр взрослых.'),
             ('Долго ли держит заряд?',
              '3–4 часа активной игры, полная зарядка занимает 1,5–2 часа по USB-C. Батареек не нужно.'),
             ('Можно ли играть на улице?',
              'Да, но избегайте ветра и влаги: ветер сбивает петлю с оси, а вода вредит механизму. '
              'Не давайте нити мести землю — так в ролики попадает грязь.'),
-            ('Чем Original лучше копий с маркетплейса?',
-             'Фирменная нить с патентованным швом не путается, два синхронных мотора работают тихо, '
-             'есть сертификат ТР ТС 008/2011 и гарантия. Подробное сравнение — на странице «Продукты».')],
+            ('Как проверить оригинальность?',
+             'Сверьте продавца в карточке маркетплейса с официальным магазином. У дистрибьютора '
+             'можно запросить документы о соответствии ТР ТС 008/2011; гарантия на устройство — 1 год.')],
     ),
     'aracna': dict(
-        name='Aracna', price='от 2 495 ₽', status='В продаже',
-        tagline='Первый в мире нитевой вебшутер',
-        lead='Единственная модель с возвратом нити: нажал — нить вылетела вперёд, нажал ещё раз — '
-             'втянулась обратно. Механизм двойной катушки, которого нет больше ни у кого.',
+        name='Aracna', price='Цена на маркетплейсе', status='В продаже',
+        tagline='Запуск и возврат нити',
+        lead='Aracna запускает нить и возвращает её обратно нажатием кнопки. '
+             'Попробуйте движения с возвратом и трюки двумя руками.',
         img='/v2/assets/product-aracna.webp?v=3',
         colors=[('#4CC4F2', 'Aesthetic Aqua', '/v2/assets/product-aracna.webp?v=3')],
         specs=[('Особенность', 'запуск и автонамотка нити'), ('Заряда хватает', 'около часа игры'),
                ('Полная зарядка', '45 минут, USB-C'),
-               ('В комплекте', '5 нитей: 3 неоновые и 2 светящиеся'),
+               ('В комплекте', '5 сменных нитей'),
                ('Длины нитей', '76, 168 и 229 см'),
                ('Возраст', 'с 4 лет, младше 8 — под присмотром'), ('Сертификация', 'ТР ТС 008/2011, ASTM, EN71')],
-        kit=['Устройство ZipString Aracna с манжетой на запястье', '5 сменных нитей: 3 неоновые и 2 светящиеся в темноте',
+        kit=['Устройство ZipString Aracna с манжетой на запястье', '5 сменных нитей',
              'Нить 168 см уже заправлена в устройство', 'Кабель USB-C для зарядки',
              'Инструкция на русском', 'QR-код на библиотеку трюков'],
-        tricks=[('trick-07', 'Гимнастика'), ('trick-09', 'Ускоритель частиц'), ('trick-05', 'Штопор'), ('trick-10', 'Балерина')],
+        tricks=['телепорт', 'турбокольцо', 'шаг-поворот', 'крутой вираж'],
         video=('/assets/video/ru-about-aracna.mp4', '/assets/img/poster/ru-about-aracna.jpg',
-               'Запуск паутины, возврат нити одним нажатием и свечение в темноте.'),
-        gallery=[('pkg-aracna', 'Упаковка ZipString Aracna', 'Упаковка Aracna: пять нитей и все характеристики на русском'),
-                 ('night-loop', 'Светящаяся нить ZipString в темноте', 'Две нити из пяти светятся в темноте')],
+               'Запуск и возврат нити одним нажатием.'),
+        gallery=[('pkg-aracna', 'Упаковка ZipString Aracna', 'Упаковка Aracna с информацией на русском')],
         how=('Как это работает', 'Технология двойной катушки', [
             ('Нажми и запусти', 'Первое нажатие выбрасывает нить вперёд — в воздухе она разворачивается в петлю.'),
             ('Верни обратно', 'Второе нажатие включает вторую катушку, и нить втягивается в корпус, не останавливая вращения.'),
             ('Работай двумя руками', 'Устройство симметрично, поэтому второй Aracna берётся в другую руку — отсюда парные трюки.'),
         ]),
-        qa=[('Какие нити светятся в темноте?',
-             'Две из пяти: короткая 79 см и средняя 168 см. Их достаточно подержать на свету, и в темноте '
-             'петля светится сама — отдельной подсветки в устройстве нет.'),
-            ('Зачем нужен возврат нити?',
+        qa=[('Зачем нужен возврат нити?',
              'Он позволяет стрелять нитью вперёд и забирать её обратно, не выключая устройство — отсюда трюки, '
              'которых на Original не сделать, и игра двумя руками.'),
             ('Держит ли Aracna заряд так же долго?',
@@ -473,18 +475,18 @@ PRODUCTS = {
 
 REASONS = [
     ('Развивает координацию',
-     'Больше сотни трюков тренируют мелкую моторику и глазомер — руки заняты, экран не нужен.', 'hand'),
+     'Пробуй новые движения, комбинируй трюки и отвлекись от экрана.', 'hand'),
     ('Для всей семьи',
      'С 4 лет, но обычно с 5 ребёнку проще управлять нитью. Младше 8 — под присмотром взрослых. '
      'Верхней границы нет: взрослые втягиваются не меньше детей.', 'family'),
     ('Без батареек',
      'Аккумулятор и зарядка по USB-C. Не нужно докупать элементы питания и думать, куда их деть.', 'usb'),
     ('Сертифицировано',
-     'ТР ТС 008/2011 «О безопасности игрушек», ASTM F963 и EN 71. Нить не режет и не обжигает.', 'shield'),
+     'Сертификация по ТР ТС 008/2011 «О безопасности игрушек». Играйте по инструкции; до 8 лет — под присмотром взрослых.', 'shield'),
     ('Два цвета и упаковка Try Me',
      'Original — красный и синий, попробовать можно прямо в магазине, не вскрывая коробку.', 'box'),
     ('Библиотека трюков',
-     'Больше сотни роликов с разбором по уровням, от первого запуска до «Ускорителя частиц».', 'tricks'),
+     'Подборка роликов: смотри движения, повторяй и придумывай свои связки.', 'tricks'),
     ('Проверено Shark Tank',
      'Основатели вышли к инвесторам в 14-м сезоне шоу и получили сделку. Дальше — миллионы проданных устройств.', 'star'),
     ('Российский склад',
@@ -532,8 +534,8 @@ ZIPSTER = [
      'Трюки и эксперименты где угодно: во дворе, в комнате, на берегу. Повод отложить телефон.'),
     ('С друзьями и семьёй',
      'Устройство передают из рук в руки — за пять минут вовлекается вся компания.'),
-    ('Получается сразу',
-     'Первый трюк выходит с первой попытки. Учиться неделями, чтобы увидеть эффект, не нужно.'),
+    ('Начни с простого',
+     'Смотри короткую инструкцию, попробуй запустить петлю и постепенно осваивай новые движения.'),
     ('Челлендж',
      'Кто быстрее, кто придумает свой трюк — соревнуйтесь и снимайте.'),
 ]
@@ -580,10 +582,10 @@ def product_page(slug, p):
       <div class="product-price">{p['price']}</div>
       <div class="swatches" data-swatches>{swatches}<span class="swatch-name">{p['colors'][0][1]}</span></div>
       <div class="product-btns">
-        <a href="/v2/checkout/?model={slug}" class="btn btn-blue">Оформить заказ</a>
-        <a href="/v2/tricks/" class="btn btn-outline">Смотреть трюки</a>
+        <a href="{WB_STORE}" class="btn btn-blue">Магазин на Wildberries</a>
+        <a href="{OZON_STORE}" class="btn btn-outline">Магазин на Ozon</a>
       </div>
-      <p class="product-note">Отгрузка с российского склада · гарантия 1 год · сертификат ТР ТС 008/2011</p>
+      <p class="product-note">На странице продавца выберите модель. Цена, наличие и доставка — по условиям маркетплейса · гарантия 1 год.</p>
     </div>
   </div>
 </section>
@@ -607,17 +609,17 @@ def product_page(slug, p):
   </div>
 </section>
 
-{tricks_grid('Трюки', 'Начни с этих', p['tricks'], more=('/v2/tricks/', 'Вся библиотека'))}
+{tricks_grid('Трюки', 'Начни с этих', [(slug, TRICK_NAMES[slug]) for slug in p['tricks']], more=('/tricks/', 'Вся библиотека'))}
 
 {product_video('В движении', 'Как это выглядит вживую', *p['video']) if p.get('video') else ''}
 {gallery('Как выглядит', 'Устройство в руке', p['gallery'], tone='is-soft') if p.get('gallery') else ''}
 {steps(*p['how'], tone='is-soft') if p.get('how') else ''}
 {qa_block('Вопросы', 'О модели ' + p['name'], p['qa'])}
 
-{cta('Запусти свою нить', p['name'] + ' — ' + p['price'] + '. Отгрузка с российского склада, гарантия год.',
-     [('/v2/checkout/?model=' + slug, 'Оформить заказ', 'btn-teal'), ('/v2/products/', 'Сравнить модели', 'btn-white')])}'''
+{cta('Запусти свою нить', 'Выберите модель в магазине продавца. Цена и наличие указаны на маркетплейсе.',
+     [(WB_STORE, 'Магазин на Wildberries', 'btn-teal'), (OZON_STORE, 'Магазин на Ozon', 'btn-white')])}'''
     return render(f'{slug}/index.html', f'ZipString {p["name"]} — {p["tagline"]}',
-                  p['lead'][:150], body, '/v2/products/')
+                  p['lead'][:150], body, '/products/')
 
 
 # Формулировки — из официального документа «FAQ ZipString в ред. от 03.09.2026»
@@ -629,8 +631,9 @@ FAQ = [
         ('Как это работает?',
          'Внутри два ролика с электроприводом, которые с высокой скоростью вращают замкнутую петлю из '
          'специальной нити. Сопротивление воздуха создаёт подъёмную силу и удерживает нить в полёте.'),
-        ('Нить безопасна на ощупь?',
-         'Да. Летящую нить можно спокойно трогать руками во время работы устройства — она не режет и не обжигает.'),
+        ('Как играть безопасно?',
+         'Играйте по инструкции: не наматывайте нить на пальцы, не направляйте устройство в лицо. '
+         'Детям младше 8 лет нужен присмотр взрослых.'),
         ('Что происходит при запутывании нити?',
          'Встроенный датчик всё время следит за нагрузкой на нить. Если она превышает допустимую, моторы '
          'мгновенно отключаются, а кнопка сбрасывается. Чтобы продолжить, отпустите кнопку и нажмите снова.'),
@@ -649,62 +652,47 @@ FAQ = [
         ('Как ухаживать за устройством?',
          'Периодически убирайте пыль, мелкий мусор и шерсть животных, особенно рядом с роликами. '
          'Не давайте нити мести пол — так она прослужит дольше.'),
-        ('Безопасен ли ZipString?',
-         'Да, при соблюдении инструкции. Нить можно трогать, при запутывании устройство отключается само. '
-         'Не направляйте игрушку в лицо и глаза и не переворачивайте её во время работы.'),
+        ('Какие правила безопасности соблюдать?',
+         'Следуйте инструкции, не наматывайте нить на пальцы и не направляйте игрушку в лицо или глаза. '
+         'Детям младше 8 лет нужен присмотр взрослых.'),
     ]),
     ('Нити и комплект', [
         ('Что входит в комплект?',
          'У Original: устройство, 3 сменные нити разной длины, кабель USB-C и инструкция. У Aracna: устройство, '
-         '5 нитей — 3 неоновые и 2 светящиеся в темноте, кабель USB-C и инструкция. На упаковке есть QR-код '
+         '5 сменных нитей, кабель USB-C и инструкция. На упаковке есть QR-код '
          'со ссылкой на видеоуроки.'),
         ('Нить порвалась — что делать?',
          'Поставить новую из комплекта: замена занимает меньше минуты.'),
         ('Можно ли использовать нити от другой модели?',
          'Да, нити Original и Aracna взаимозаменяемы.'),
-        ('Какие нити светятся в темноте?',
-         'Две из пяти в комплекте Aracna. Их достаточно подержать на свету, и в темноте петля светится сама — '
-         'отдельной подсветки в устройстве нет.'),
         ('Можно ли сделать нить самостоятельно?',
          'Технически да, но непросто: нужно подобрать лёгкую нить подходящего диаметра, слегка распушить '
          'поверхность и почти незаметно соединить концы в замкнутую петлю. Фирменная нить сделана именно так.'),
         ('Как получить доступ к библиотеке трюков?',
          'QR-код есть в каждой упаковке, а вся библиотека открыта на сайте — раздел «Трюки».'),
         ('Сколько трюков можно выполнять?',
-         'В библиотеке больше сотни роликов, и это не предел: трюки комбинируются, из них собираются связки '
-         'и придумываются свои.'),
+         'Смотрите ролики в библиотеке, комбинируйте движения и придумывайте собственные связки.'),
     ]),
     ('Покупка, доставка, гарантия', [
         ('Где купить оригинал?',
-         'У официального дистрибьютора: отгрузка идёт с российского склада, в комплекте сертификат '
-         'ТР ТС 008/2011 и гарантия. Контакты — на странице «Контакты».'),
-        ('Существуют ли подделки?',
-         'Да, на рынке встречаются копии, хотя разработки бренда защищены патентами. Подделки не проходят '
-         'фирменный контроль качества, не отвечают стандартам производства и не покрываются гарантией. '
-         'У оригинала голографическая наклейка, QR-код на упаковке и фирменная нить с патентованным швом.'),
+         f'В магазине Abumba на <a href="{WB_STORE}">Wildberries</a> или '
+         f'<a href="{OZON_STORE}">Ozon</a>. На странице продавца выберите модель Original; '
+         'цену и наличие проверьте перед покупкой.'),
+        ('Как проверить продавца?',
+         'Перейдите по ссылке на магазин Abumba с нашего сайта и проверьте продавца '
+         'в карточке выбранного товара. Документы о соответствии можно запросить у поддержки.'),
         ('Какая гарантия?',
          'Год на устройство от производственного брака. Механические повреждения и попадание воды гарантией '
          'не покрываются.'),
         ('Можно ли вернуть товар?',
-         'Товар надлежащего качества можно вернуть в течение 7 дней после получения — статья 26.1 закона '
-         'о защите прав потребителей.'),
+         'Правила возврата зависят от способа покупки и категории товара. Условия оформления возврата '
+         'смотрите на маркетплейсе, а по вопросам качества напишите в поддержку.'),
         ('Как проходит доставка?',
-         'Отгрузка с российского склада в Санкт-Петербурге. Способ и стоимость выбираются при оформлении '
-         'заказа: пункт выдачи, курьер или почта.'),
-        ('Сколько ждать заказ?',
-         'По Санкт-Петербургу и Москве обычно 1–3 дня, по остальной России 3–10 дней в зависимости от региона.'),
+         'Способ, стоимость и срок доставки указаны на маркетплейсе при оформлении покупки. '
+         'Они зависят от города и выбранного пункта выдачи.'),
         ('Есть ли сертификаты безопасности?',
          'Да: сертификат соответствия ТР ТС 008/2011 «О безопасности игрушек», а также американский ASTM F963 '
          'и европейский EN 71. Копии предоставляем по запросу.'),
-    ]),
-    ('Вопросы на подумать', [
-        ('Что будет, если запустить ZipString в вакууме?',
-         'Ничего не полетит. Без сопротивления воздуха нить просто упадёт: именно воздух создаёт подъёмную силу.'),
-        ('А в невесомости?',
-         'Петля будет ориентироваться по положению устройства и сможет вращаться не только вертикально.'),
-        ('А если нет ни воздуха, ни гравитации?',
-         'Если нить уже набрала рабочую скорость, петля сохранит идеально круглую форму — внешние силы '
-         'на неё действовать не будут.'),
     ]),
 ]
 
@@ -723,9 +711,9 @@ TIMELINE = [
     ('2024', 'Миллион устройств',
      'Продан миллионный ZipString, запуск в сети Target — больше двух тысяч магазинов.'),
     ('2025', 'Aracna',
-     'Выходит первый нитевой вебшутер с возвратом нити. Бренд продаётся в 30 странах.'),
+     'Выходит первый нитевой вебшутер с возвратом нити. Бренд развивается на международных рынках.'),
     ('2026', 'Признание индустрии и Россия',
-     'Модель Luma — в финалистах Toy of the Year, три миллиона проданных устройств, '
+     'Модель Luma — в финалистах Toy of the Year, более двух миллионов проданных устройств, '
      'официальный дистрибьютор в России.'),
 ]
 
@@ -775,7 +763,7 @@ def page_products():
           </dl>
           <div class="swatches">{sw}</div>
           <div class="card-price">{p['price']}</div>
-          <a href="/v2/{slug}/" class="btn btn-blue">Подробнее</a>
+          <a href="/{slug}/" class="btn btn-blue">Подробнее</a>
         </div>
       </article>''')
     compare = '''<section class="sec is-soft">
@@ -786,7 +774,7 @@ def page_products():
       <table class="cmp">
         <thead><tr><th>Что сравниваем</th><th>Original</th><th>Aracna</th></tr></thead>
         <tbody>
-          <tr><td>Цена</td><td>от 1 795 ₽</td><td>от 2 495 ₽</td></tr>
+          <tr><td>Цена</td><td>Указана на площадке</td><td>Указана на площадке</td></tr>
           <tr><td>Возврат нити</td><td>нет</td><td>есть, отдельной кнопкой</td></tr>
           <tr><td>Нитей в комплекте</td><td>3</td><td>5</td></tr>
           <tr><td>Заряда хватает</td><td>3–4 часа</td><td>около часа</td></tr>
@@ -810,18 +798,16 @@ def page_products():
 </section>
 {compare}
 {reasons('Почему ZipString', 'Восемь причин выбрать оригинал', REASONS)}
-{rivals('Оригинал и копии', 'Чем ZipString отличается от дешёвых аналогов', 'На маркетплейсах много копий за 300–900 ₽. Разница видна на второй день игры.', RIVALS, 'Копия дешевле в момент покупки. Дороже она обходится потом — когда нить рвётся, а механизм заклинивает.', tone='is-teal')}
-{reviews('Отзывы', 'Что пишут покупатели', REVIEWS, 'Отзывы с сайта производителя zipstring.com, перевод наш. Русских отзывов пока нет — появятся, когда наберутся на маркетплейсах.')}
-{cta('Выбрал модель?', 'Обе продаются у официального дистрибьютора: сертификат ТР ТС, гарантия год, отгрузка с российского склада.',
-     [('/v2/checkout/', 'Оформить заказ', 'btn-teal'), ('/v2/tricks/', 'Смотреть трюки', 'btn-white')])}'''
+{cta('Выбрал модель?', 'Выберите ZipString в магазине продавца. Цена и наличие указаны на маркетплейсе.',
+     [(WB_STORE, 'Магазин на Wildberries', 'btn-teal'), (OZON_STORE, 'Магазин на Ozon', 'btn-white')])}'''
     return render('products/index.html', 'Продукты ZipString — Original и Aracna',
-                  'Две модели ZipString: чем отличаются, что в комплекте, сколько стоят.', body, '/v2/products/')
+                  'Две модели ZipString: чем отличаются, что в комплекте, сколько стоят.', body, '/products/')
 
 
 def page_tricks():
-    body = page_hero('Библиотека', 'Больше сотни трюков',
-                     'Первый получается за пару минут: достаточно поднять руку. Дальше — «Вихрь», «Портал», '
-                     '«Ускоритель частиц» и остальные.') + f'''
+    body = page_hero('Библиотека', 'Трюки ZipString',
+                     'Смотрите движения в роликах и повторяйте в своём темпе: начните с простого, '
+                     'затем попробуйте новые связки.') + f'''
 {tricks_grid('Ролики', 'Смотри и повторяй', TRICKS, tone='is-teal')}
 {reasons('Как учиться', 'Три правила, которые ускоряют', [
     ('Начинай с медленного',
@@ -832,9 +818,9 @@ def page_tricks():
      'Свежая нить даёт ровный след. Затёртая рвётся и портит рисунок трюка.', 'box'),
 ], tone='is-soft')}
 {cta('Повтори это сам', 'Устройство, три нити и кабель — всё, что нужно для первого трюка.',
-     [('/v2/products/', 'Выбрать модель', 'btn-teal'), ('/v2/instructions/', 'Как начать', 'btn-white')])}'''
+     [('/products/', 'Выбрать модель', 'btn-teal'), ('/instructions/', 'Как начать', 'btn-white')])}'''
     return render('tricks/index.html', 'Библиотека трюков ZipString',
-                  'Ролики трюков ZipString: от «Лука и стрелы» до «Ускорителя частиц».', body, '/v2/tricks/')
+                  'Ролики трюков ZipString: от «Лука и стрелы» до «Ускорителя частиц».', body, '/tricks/')
 
 
 def page_faq():
@@ -851,10 +837,10 @@ def page_faq():
 </section>''')
     body = page_hero('Вопросы', 'Что спрашивают чаще всего',
                      'Коротко о безопасности, зарядке, нитях, доставке и гарантии.') + '\n'.join(secs) + cta(
-        'Не нашли ответ?', 'Напишите нам — отвечаем в течение суток.',
-        [('/v2/contact/', 'Связаться', 'btn-teal'), ('/v2/products/', 'К моделям', 'btn-white')])
+        'Не нашли ответ?', 'Напишите в поддержку: поможем разобраться.',
+        [('/contact/', 'Связаться', 'btn-teal'), ('/products/', 'К моделям', 'btn-white')])
     return render('faq/index.html', 'Вопросы и ответы — ZipString',
-                  'Ответы на вопросы о ZipString: безопасность, заряд, нити, доставка, гарантия.', body, '/v2/faq/')
+                  'Ответы на вопросы о ZipString: безопасность, заряд, нити, доставка, гарантия.', body, '/faq/')
 
 
 def page_about():
@@ -862,7 +848,7 @@ def page_about():
         f'<li><span class="tl-year">{y}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for y, t, d in TIMELINE)
     body = page_hero('О бренде', 'Учебный проект, который увидел весь мир',
                      'ZipString придумали два студента-инженера. Через год ролики с нитью собирали сотни миллионов '
-                     'просмотров, а сегодня устройство продаётся в тридцати странах.') + f'''
+                     'просмотров, а сегодня бренд представлен в разных странах.') + f'''
 <section class="sec">
   <div class="wrap">
     <span class="eyebrow">Хронология</span>
@@ -877,9 +863,9 @@ def page_about():
     <span class="eyebrow">Цифры</span>
     <h2 class="h2" data-reveal>Коротко о бренде</h2>
     <div class="trust-grid" data-reveal-group>
-      <div class="stat is-fill"><div class="stat-num">3 млн+</div><div class="stat-txt">устройств продано по миру</div></div>
+      <div class="stat is-fill"><div class="stat-num">2 млн+</div><div class="stat-txt">устройств продано по миру</div></div>
       <div class="stat"><div class="stat-num">1 млрд</div><div class="stat-txt">просмотров роликов с ZipString</div></div>
-      <div class="stat"><div class="stat-num">40+</div><div class="stat-txt">стран, где продаётся бренд</div></div>
+      <div class="stat"><div class="stat-num">2</div><div class="stat-txt">модели представлены в России</div></div>
       <div class="stat"><div class="stat-num">1 год</div><div class="stat-txt">гарантия официального дистрибьютора</div></div>
     </div>
     <p class="press-label">О ZipString рассказывали:</p>
@@ -904,22 +890,21 @@ def page_about():
 ], tone='')}
 {press_quotes('Пресса и премии', 'Что о ZipString известно из открытых источников', PRESS, tone='')}
 {cta('Попробуй сам', 'Официальный дистрибьютор в России: сертификат ТР ТС 008/2011, гарантия год.',
-     [('/v2/products/', 'Выбрать модель', 'btn-teal'), ('/v2/tricks/', 'Смотреть трюки', 'btn-white')])}'''
+     [('/products/', 'Выбрать модель', 'btn-teal'), ('/tricks/', 'Смотреть трюки', 'btn-white')])}'''
     return render('about/index.html', 'О бренде ZipString — история',
-                  'История ZipString: от студенческого прототипа до трёх миллионов проданных устройств.', body, '/v2/about/')
+                  'История ZipString: от студенческого прототипа до миллионов проданных устройств.', body, '/about/')
 
 
 def page_contact():
     body = page_hero('Контакты', 'Связаться с нами',
-                     'Отвечаем в течение суток. Пишите по покупке, гарантии, ремонту и оптовым поставкам.') + '''
+                     'Поможем найти действующую карточку товара, ответим на вопросы о гарантии и оптовых поставках.') + '''
 <section class="sec">
   <div class="wrap">
     <div class="contact-grid" data-reveal-group>
-      <a class="contact-card" href="tel:88007072564"><span class="eyebrow">Телефон</span><b>8 (800) 707-25-64</b><i>Бесплатно по России, ежедневно 9:00–21:00 МСК</i></a>
+      <a class="contact-card" href="tel:88007072564"><span class="eyebrow">Телефон</span><b>8 (800) 707-25-64</b><i>Служба поддержки</i></a>
       <a class="contact-card" href="mailto:service@babyoptgroup.ru"><span class="eyebrow">Почта</span><b>service@babyoptgroup.ru</b><i>Поддержка, гарантия, возвраты</i></a>
-      <a class="contact-card" href="https://t.me/zipstring_ru"><span class="eyebrow">Telegram</span><b>@zipstring_ru</b><i>Быстрые ответы и новости бренда</i></a>
-      <a class="contact-card" href="mailto:info@zipstring.ru"><span class="eyebrow">Общие вопросы</span><b>info@zipstring.ru</b><i>Всё, что не про гарантию и возвраты</i></a>
-      <a class="contact-card" href="mailto:service@babyoptgroup.ru?subject=Оптовые%20закупки%20ZipString"><span class="eyebrow">Опт и дилерам</span><b>Оптовые закупки</b><i>Минимальный заказ от 20 единиц — напишем условия</i></a>
+      <a class="contact-card" href="https://vk.com/zipstring" target="_blank" rel="noopener noreferrer"><span class="eyebrow">ВКонтакте</span><b>ZipString</b><i>Новости бренда и трюки</i></a>
+      <a class="contact-card" href="https://babyoptgroup.ru/newclient" target="_blank" rel="noopener noreferrer"><span class="eyebrow">Оптовым партнёрам</span><b>BabyOptGroup</b><i>Регистрация нового оптового клиента</i></a>
     </div>
   </div>
 </section>
@@ -940,12 +925,11 @@ def page_contact():
       <ul class="kit">
         <li>Сертификат соответствия ТР ТС 008/2011 «О безопасности игрушек»</li>
         <li>Гарантия производителя 1 год на устройство</li>
-        <li>Возврат товара надлежащего качества в течение 7 дней (ст. 26.1 ЗоЗПП)</li>
       </ul>
     </div>
   </div>
-</section>''' + contact_form() + cta('Остались вопросы по товару?', 'Сначала загляните в раздел вопросов — там собраны частые случаи.',
-                    [('/v2/faq/', 'Вопросы и ответы', 'btn-teal'), ('/v2/products/', 'К моделям', 'btn-white')])
+</section>''' + cta('Остались вопросы по товару?', 'Сначала загляните в раздел вопросов — там собраны частые случаи.',
+                    [('/faq/', 'Вопросы и ответы', 'btn-teal'), ('/products/', 'К моделям', 'btn-white')])
     return render('contact/index.html', 'Контакты — ZipString Россия',
                   'Телефон, почта и реквизиты официального дистрибьютора ZipString в России.', body, '')
 
@@ -970,9 +954,9 @@ def page_instructions(slug, model, lead, items, video, poster, tip):
   </div>
 </section>
 {cta('Дальше — трюки', 'Когда первый запуск получается уверенно, открывайте библиотеку и собирайте связки.',
-     [('/v2/tricks/', 'Библиотека трюков', 'btn-teal'), ('/v2/faq/', 'Вопросы и ответы', 'btn-white')])}'''
+     [('/tricks/', 'Библиотека трюков', 'btn-teal'), ('/faq/', 'Вопросы и ответы', 'btn-white')])}'''
     return render(f'{slug}/index.html', f'Инструкция ZipString {model}',
-                  lead[:150], body, '/v2/instructions/')
+                  lead[:150], body, '/instructions/')
 
 
 TIPS_ORIGINAL = '''<details class="qa"><summary>Нить не взлетает</summary><p>Проверьте заряд и то, как вставлена петля: она должна сидеть в слоте до упора и свободно свисать. Поднимайте руку плавно — резкий рывок сбивает петлю.</p></details>
@@ -1007,93 +991,6 @@ def legal(slug, title, lead, blocks):
     return render(f'{slug}/index.html', f'{title} — ZipString', lead, body, '')
 
 
-def page_checkout():
-    body = '''<section class="page-hero co-hero">
-  <div class="wrap">
-    <span class="eyebrow">Оформление</span>
-    <h1 class="h1">Заказ ZipString</h1>
-    <p class="lead">Три шага: комплект, доставка, получатель. Оплата — при получении или по счёту, который пришлёт менеджер.</p>
-  </div>
-</section>
-
-<section class="sec co" id="checkout">
-  <div class="wrap">
-    <div class="co-grid">
-      <div class="co-main">
-        <ol class="co-steps" id="coSteps">
-          <li class="is-on" data-step="1"><b>1</b> Комплект</li>
-          <li data-step="2"><b>2</b> Доставка</li>
-          <li data-step="3"><b>3</b> Получатель</li>
-        </ol>
-
-        <!-- 1. комплект -->
-        <div class="co-pane is-on" data-pane="1">
-          <h2 class="h3">Что берём</h2>
-          <div class="co-items" id="coItems"></div>
-          <p class="note">Нити Original и Aracna взаимозаменяемы — комплект можно смешивать.</p>
-        </div>
-
-        <!-- 2. доставка -->
-        <div class="co-pane" data-pane="2">
-          <h2 class="h3">Куда везём</h2>
-          <div class="co-ship" id="coShip"></div>
-          <label class="co-field"><span>Город</span>
-            <input type="text" id="coCity" autocomplete="address-level2" placeholder="Санкт-Петербург"></label>
-          <label class="co-field" id="coAddrWrap"><span>Адрес или пункт выдачи</span>
-            <input type="text" id="coAddr" autocomplete="street-address" placeholder="ул. Нахимова, 5, кв. 12"></label>
-        </div>
-
-        <!-- 3. получатель -->
-        <div class="co-pane" data-pane="3">
-          <h2 class="h3">Кому передать</h2>
-          <label class="co-field"><span>Имя и фамилия</span>
-            <input type="text" id="coName" autocomplete="name" placeholder="Роман Ковалёв"></label>
-          <label class="co-field"><span>Телефон</span>
-            <input type="tel" id="coPhone" autocomplete="tel" placeholder="+7 900 000-00-00"></label>
-          <label class="co-field"><span>Почта</span>
-            <input type="email" id="coMail" autocomplete="email" placeholder="you@mail.ru"></label>
-          <label class="co-field"><span>Комментарий</span>
-            <textarea id="coNote" rows="3" placeholder="Домофон, удобное время, подарочная упаковка"></textarea></label>
-          <label class="co-check"><input type="checkbox" id="coAgree">
-            <span>Согласен на обработку данных по <a href="/v2/privacy/">политике конфиденциальности</a></span></label>
-        </div>
-
-        <div class="co-nav">
-          <button class="btn btn-outline" type="button" id="coBack" hidden>Назад</button>
-          <button class="btn btn-blue" type="button" id="coNext">Дальше</button>
-        </div>
-        <p class="co-error" id="coError" hidden></p>
-      </div>
-
-      <aside class="co-sum">
-        <h2 class="h3">Заказ</h2>
-        <ul class="co-lines" id="coLines"></ul>
-        <div class="co-row"><span>Доставка</span><b id="coShipCost">—</b></div>
-        <div class="co-row co-total"><span>Итого</span><b id="coTotal">0 ₽</b></div>
-        <p class="note">Оплата при получении или по счёту. Гарантия год, возврат 7 дней.</p>
-      </aside>
-    </div>
-
-    <div class="co-done" id="coDone" hidden>
-      <h2 class="h2">Заказ собран</h2>
-      <p>Номер <b id="coNum"></b>. Дальше — отправьте его нам: менеджер подтвердит наличие, сроки и пришлёт счёт либо оформит оплату при получении.</p>
-      <pre class="co-recap" id="coRecap"></pre>
-      <div class="product-btns">
-        <a class="btn btn-blue" id="coSend" href="#">Отправить письмом</a>
-        <a class="btn btn-outline" href="tel:88007072564">Продиктовать по телефону</a>
-      </div>
-      <p class="note">Страница ничего никуда не отправляет сама: письмо открывается в вашей почте, и вы видите, что уходит.</p>
-    </div>
-  </div>
-</section>'''
-    out = render('checkout/index.html', 'Оформление заказа ZipString',
-                 'Соберите комплект, выберите доставку и оставьте контакты — менеджер подтвердит заказ.', body, '/v2/products/')
-    s = open('checkout/index.html').read().replace('<script src="/v2/page.js',
-        '<script src="/v2/checkout.js?v=3" defer></script>\n<script src="/v2/page.js')
-    open('checkout/index.html', 'w').write(s)
-    return out
-
-
 def page_quiz():
     body = f'''<section class="page-hero quiz-hero">
   <div class="wrap">
@@ -1110,7 +1007,7 @@ def page_quiz():
         <h2 class="h2">Готов?</h2>
         <p>Результат зависит от того, как ты берёшься за новое устройство. Отвечай честно — так интереснее.</p>
         <button class="btn btn-blue" type="button" id="quizStart">Начать тест</button>
-        <noscript><p class="note">Для теста нужен JavaScript. А пока — <a href="/v2/tricks/">библиотека трюков</a>.</p></noscript>
+        <noscript><p class="note">Для теста нужен JavaScript. А пока — <a href="/tricks/">библиотека трюков</a>.</p></noscript>
       </div>
     </div>
 
@@ -1135,7 +1032,7 @@ def page_quiz():
           <p class="quiz-note" id="quizNote"></p>
           <div class="product-btns">
             <button class="btn btn-outline" type="button" id="quizAgain">Пройти заново</button>
-            <a class="btn btn-blue" href="/v2/tricks/">Все трюки</a>
+            <a class="btn btn-blue" href="/tricks/">Все трюки</a>
           </div>
         </div>
         <div class="quiz-media">
@@ -1146,22 +1043,40 @@ def page_quiz():
   </div>
 </section>
 
-{cta('Запусти свою нить', 'Трюк из теста получится с первой попытки — устройство делает половину работы за тебя.',
-     [('/v2/products/', 'Выбрать модель', 'btn-teal'), ('/v2/instructions/', 'Как начать', 'btn-white')])}'''
+{cta('Запусти свою нить', 'Выбери модель, посмотри инструкцию и попробуй трюк из теста.',
+     [('/products/', 'Выбрать модель', 'btn-teal'), ('/instructions/', 'Как начать', 'btn-white')])}'''
     out = render('quiz/index.html', 'Тест: твой ZIP-стиль и фирменный трюк',
                  'Пять вопросов — и мы покажем стиль запуска и трюк, с которого стоит начать.', body, '')
     # тест живёт на общем скрипте сайта
-    s = open('quiz/index.html').read().replace('<script src="/v2/page.js',
-        '<script src="/js/quiz.js?v=20260918" defer></script>\n<script src="/v2/page.js')
-    open('quiz/index.html', 'w').write(s)
+    with open(out, encoding='utf-8') as source:
+        s = source.read().replace('<script src="/v2/page.js',
+            '<script src="/js/quiz.js?v=20261014" defer></script>\n<script src="/v2/page.js')
+    with open(out, 'w', encoding='utf-8') as target:
+        target.write(s)
     return out
 
 
 def main():
-    made = []
+    with open(os.path.join(V2_DIR, 'index.html'), encoding='utf-8') as source:
+        home = source.read()
+    marker = '<!-- Трюки подставляются при сборке из assets/video/tricks/ -->'
+    assert home.count(marker) == 1
+    home = home.replace(marker, trick_cards([(slug, TRICK_NAMES[slug]) for slug in FEATURED_TRICKS]))
+    preview_meta = '<meta name="robots" content="noindex">\n<meta http-equiv="refresh" content="0; url=/">'
+    assert home.count(preview_meta) == 1
+    home = home.replace(preview_meta,
+                        '<link rel="canonical" href="https://zipstring.ru/">', 1)
+    home = re.sub(r'style\.css\?v=\d+', f'style.css?v={CSS_V}', home)
+    home = re.sub(r'page\.js\?v=\d+', f'page.js?v={PAGE_V}', home)
+    home = home.replace('  <link rel="stylesheet" href="/switch.css?v=1">\n', '')
+    home = home.replace('  <script src="/switch.js?v=2" defer></script>\n', '')
+    with open(os.path.join(ROOT_DIR, 'index.html'), 'w', encoding='utf-8') as target:
+        target.write(home)
+
+    made = [os.path.join(ROOT_DIR, 'index.html')]
     for slug, p in PRODUCTS.items():
         made.append(product_page(slug, p))
-    made += [page_products(), page_tricks(), page_faq(), page_about(), page_contact(), page_quiz(), page_checkout()]
+    made += [page_products(), page_tricks(), page_faq(), page_about(), page_contact(), page_quiz()]
     made.append(page_instructions(
         'instructions', 'Original',
         'Зарядить, поставить нить, правильно взять устройство — и первый трюк получится с первой попытки.',
@@ -1175,13 +1090,25 @@ def main():
 
     import json
     for slug, title, lead in [('privacy', 'Политика конфиденциальности', 'Как мы обрабатываем и защищаем персональные данные.'),
-                              ('terms', 'Пользовательское соглашение', 'Условия использования сайта и продажи товаров ZipString.')]:
+                              ('terms', 'Пользовательское соглашение', 'Условия использования сайта ZipString.')]:
         # тексты живут в репозитории: раньше лежали в /tmp и пропадали между запусками
         blocks = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                              'content', f'{slug}.json'), encoding='utf-8'))
         blocks = [b for b in blocks if b[1] not in (title, lead)]
         made.append(legal(slug, title, lead, blocks))
 
+    for page in made[1:]:
+        legacy_redirect(os.path.basename(os.path.dirname(page)))
+    legacy_redirect('checkout', 'products')
+
+    urls = ['https://zipstring.ru' + ('/' if m == os.path.join(ROOT_DIR, 'index.html')
+                                      else '/' + os.path.relpath(os.path.dirname(m), ROOT_DIR) + '/')
+            for m in made]
+    sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+               ''.join(f'  <url><loc>{url}</loc></url>\n' for url in urls) + '</urlset>\n')
+    with open(os.path.join(ROOT_DIR, 'sitemap.xml'), 'w', encoding='utf-8') as target:
+        target.write(sitemap)
     for m in made:
         print('собрано', m)
 

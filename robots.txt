@@ -1,6 +1,12 @@
 User-agent: *
 Allow: /
-# черновые версии витрины — не для индекса
+# CSS, шрифты и изображения действующего сайта находятся в /v2/
+Allow: /v2/assets/
+Allow: /v2/fonts/
+Allow: /v2/style.css
+Allow: /v2/page.js
+Allow: /v2/thread.js
+Allow: /v2/motion.js
 Disallow: /v2/
 Disallow: /v3/
 Disallow: /v4/

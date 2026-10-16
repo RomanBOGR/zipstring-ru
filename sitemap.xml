@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://zipstring.ru/</loc><lastmod>2026-09-14</lastmod><priority>1.0</priority></url>
-  <url><loc>https://zipstring.ru/pages/products/</loc><lastmod>2026-09-14</lastmod><priority>0.9</priority></url>
-  <url><loc>https://zipstring.ru/pages/original/</loc><lastmod>2026-09-14</lastmod><priority>0.9</priority></url>
-  <url><loc>https://zipstring.ru/pages/aracna/</loc><lastmod>2026-09-14</lastmod><priority>0.9</priority></url>
-  <url><loc>https://zipstring.ru/pages/tricks/</loc><lastmod>2026-09-14</lastmod><priority>0.8</priority></url>
-  <url><loc>https://zipstring.ru/pages/instructions/</loc><lastmod>2026-09-14</lastmod><priority>0.6</priority></url>
-  <url><loc>https://zipstring.ru/pages/instructions-aracna/</loc><lastmod>2026-09-14</lastmod><priority>0.6</priority></url>
-  <url><loc>https://zipstring.ru/pages/faq/</loc><lastmod>2026-09-14</lastmod><priority>0.6</priority></url>
-  <url><loc>https://zipstring.ru/pages/about/</loc><lastmod>2026-09-14</lastmod><priority>0.6</priority></url>
-  <url><loc>https://zipstring.ru/pages/contact/</loc><lastmod>2026-09-14</lastmod><priority>0.6</priority></url>
-  <url><loc>https://zipstring.ru/pages/quiz/</loc><lastmod>2026-09-14</lastmod><priority>0.6</priority></url>
-  <url><loc>https://zipstring.ru/pages/terms/</loc><lastmod>2026-09-14</lastmod><priority>0.6</priority></url>
-  <url><loc>https://zipstring.ru/pages/privacy/</loc><lastmod>2026-09-14</lastmod><priority>0.6</priority></url>
+  <url><loc>https://zipstring.ru/</loc></url>
+  <url><loc>https://zipstring.ru/original/</loc></url>
+  <url><loc>https://zipstring.ru/aracna/</loc></url>
+  <url><loc>https://zipstring.ru/products/</loc></url>
+  <url><loc>https://zipstring.ru/tricks/</loc></url>
+  <url><loc>https://zipstring.ru/faq/</loc></url>
+  <url><loc>https://zipstring.ru/about/</loc></url>
+  <url><loc>https://zipstring.ru/contact/</loc></url>
+  <url><loc>https://zipstring.ru/quiz/</loc></url>
+  <url><loc>https://zipstring.ru/instructions/</loc></url>
+  <url><loc>https://zipstring.ru/instructions-aracna/</loc></url>
+  <url><loc>https://zipstring.ru/privacy/</loc></url>
+  <url><loc>https://zipstring.ru/terms/</loc></url>
 </urlset>

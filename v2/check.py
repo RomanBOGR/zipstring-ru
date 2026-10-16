@@ -1,11 +1,10 @@
 #!/usr/bin/env python3
-"""Проверка страниц версии по брендбуку.
+"""Проверка основных и архивных страниц ZipString.
 
 Три вещи, каждая из которых уже ломалась молча:
   • символ отрисован шрифтом, где его нет (узкий неразрывный пробел из
     toLocaleString отсутствовал в сабсете Furore — цифры цены наползали);
-  • элемент с атрибутом hidden виден, потому что display в CSS сильнее
-    (кнопка «Назад» висела на первом шаге оформления);
+  • элемент с атрибутом hidden виден, потому что display в CSS сильнее;
   • ошибки JS, ответы 4xx/5xx и горизонтальное переполнение.
 
 Старое описание:
@@ -15,24 +14,23 @@
 `toLocaleString('ru-RU')` ставил именно его: цифры цены наползали друг на друга,
 а в коде всё выглядело правильно. Такое ловится только сверкой текста с cmap.
 
-Запуск: python3 check_fonts.py [база]        (по умолчанию http://localhost:8811)
-        python3 check_fonts.py --selftest
+Запуск: python3 v2/check.py [база]        (по умолчанию http://localhost:8811)
+        python3 v2/check.py --selftest
 """
 import json, subprocess, sys, tempfile, os
 
-PAGES = ['v2/', 'v2/original/', 'v2/aracna/', 'v2/products/', 'v2/tricks/', 'v2/faq/', 'v2/about/',
-         'v2/contact/', 'v2/instructions/', 'v2/instructions-aracna/', 'v2/privacy/', 'v2/terms/',
-         'v2/quiz/', 'v2/checkout/']
+PAGES = ['', 'original/', 'aracna/', 'products/', 'tricks/', 'faq/', 'about/',
+         'contact/', 'instructions/', 'instructions-aracna/', 'privacy/', 'terms/', 'quiz/']
 
-# Боевой сайт живёт в том же репозитории и расходится с v2 в фактах, поэтому
-# ходим и по нему: те же проверки шрифтов, контраста, ошибок и переполнения.
-PAGES_V1 = ['', 'pages/products/', 'pages/original/', 'pages/aracna/', 'pages/tricks/', 'pages/faq/',
+# Прежняя главная и страницы сохранены для совместимости старых ссылок.
+PAGES_V1 = ['old/', 'pages/products/', 'pages/original/', 'pages/aracna/', 'pages/tricks/', 'pages/faq/',
             'pages/about/', 'pages/contact/', 'pages/instructions/', 'pages/instructions-aracna/',
-            'pages/privacy/', 'pages/terms/', 'pages/quiz/']
+            'pages/privacy/', 'pages/terms/', 'pages/quiz/', 'v2/', 'v2/checkout/']
 
-FONTS = {'Furore': 'fonts/Furore.woff2',
-         'Golos Text': 'fonts/GolosText-Black.woff2',
-         'Exo 2': 'fonts/Exo2-Regular.woff2'}
+FONTS = {name: os.path.join(os.path.dirname(__file__), 'fonts', file)
+         for name, file in [('Furore', 'Furore.woff2'),
+                            ('Golos Text', 'GolosText-Black.woff2'),
+                            ('Exo 2', 'Exo2-Regular.woff2')]}
 
 PW = '/Users/macbook/.npm/_npx/705bc6b22212b352/node_modules/playwright/index.mjs'
 
@@ -45,13 +43,15 @@ const b = await chromium.launch(); const out = [], problems = [];
 for (const W of [1440, 390])
 for (const s of pages) {
   const p = await b.newPage({viewport:{width:W,height:900}});
-  p.on('pageerror', e => problems.push(`${s||'v1 главная'}: ошибка JS — ${e.message}`));
-  p.on('response', r => { if (r.status() >= 400) problems.push(`${s||'v1 главная'}: ${r.status()} ${r.url()}`); });
+  p.on('pageerror', e => {
+    // Chromium сообщает об отмене ViewTransition при meta-refresh архивного URL.
+    if (s.startsWith('pages/') && e.message === 'Transition was aborted because of invalid state. ViewTransition opt-in disabled') return;
+    problems.push(`${s||'главная'}: ошибка JS — ${e.message}`);
+  });
+  p.on('response', r => { if (r.status() >= 400) problems.push(`${s||'главная'}: ${r.status()} ${r.url()}`); });
   await p.goto(base + '/' + s, {waitUntil:'networkidle'});
+  if (s.startsWith('pages/')) await p.waitForURL(base + '/' + s.slice(6));
   await p.waitForTimeout(500);
-  if (s === 'v2/checkout/') { await p.evaluate(() => {           // разложить все шаги
-    document.querySelectorAll('.co-pane').forEach(x => x.classList.add('is-on'));
-  }); }
   const dim = await p.evaluate(() => {
     // Контраст текста к фактическому фону: класс, написанный под синюю секцию,
     // на белой странице давал голубой текст на белом — глазами это видно,
@@ -118,12 +118,12 @@ for (const s of pages) {
     }
     return res;
   });
-  if (over > 0) problems.push(`${s||'v1 главная'} @${W}px: горизонтальное переполнение ${over}px`);
-  huge.forEach(h => problems.push(`${s||'v1 главная'} @${W}px: картинка выше экрана — ${h}`));
+  if (over > 0) problems.push(`${s||'главная'} @${W}px: горизонтальное переполнение ${over}px`);
+  huge.forEach(h => problems.push(`${s||'главная'} @${W}px: картинка выше экрана — ${h}`));
   if (W === 1440) {
     rows.forEach(r => out.push([s || 'home', r[0], r[1]]));
-    shown.forEach(id => problems.push(`${s||'v1 главная'}: элемент с hidden виден — ${id}`));
-    dim.forEach(d => problems.push(`${s||'v1 главная'}: контраст ${d[3]} при норме ${d[4]} — «${d[0]}» ${d[1]} на ${d[2]}`));
+    shown.forEach(id => problems.push(`${s||'главная'}: элемент с hidden виден — ${id}`));
+    dim.forEach(d => problems.push(`${s||'главная'}: контраст ${d[3]} при норме ${d[4]} — «${d[0]}» ${d[1]} на ${d[2]}`));
   }
   await p.close();
 }
@@ -182,7 +182,7 @@ def main():
     for (fam, ch), pages in sorted(bad.items(), key=lambda x: (x[0][0], x[0][1])):
         problems.append(f'{fam}: нет глифа U+{ord(ch):04X} {ch!r} — страницы: {", ".join(sorted(pages))}')
     if not problems:
-        print(f'{len(PAGES)} страниц v2 и {len(PAGES_V1)} v1 чисты: '
+        print(f'{len(PAGES)} основных и {len(PAGES_V1)} архивных страниц чисты: '
               'шрифты, hidden, контраст, ошибки, переполнение на 1440 и 390')
         return 0
     print('\n'.join(problems))

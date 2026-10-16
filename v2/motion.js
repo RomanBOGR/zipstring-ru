@@ -68,6 +68,7 @@
     var vids = [].slice.call(box.querySelectorAll('video'));
     if (vids.length < 2) return;
     if (still.matches) { vids.forEach(function (v) { v.pause(); }); return; }
+    vids[0].play().catch(function () {});
     var i = 0;
     vids.slice(1).forEach(function (v) {   // остальные сцены грузим после первой
       v.src = v.dataset.src; v.load();

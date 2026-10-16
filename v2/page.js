@@ -32,7 +32,7 @@
     function mount(v) {
       if (v.src) return;
       v.src = v.dataset.src;
-      // у роликов есть англоязычные титры — играем только середину, сам трюк
+      // при наведении показываем середину движения; по клику — весь ролик
       v.addEventListener('loadedmetadata', function () { if (v.duration) v.currentTime = v.duration * 0.35; });
       v.addEventListener('timeupdate', function () {
         if (!v.duration) return;
@@ -54,11 +54,10 @@
     }
     var io = new IntersectionObserver(function (items) {
       items.forEach(function (it) {
-        if (!it.isIntersecting) return;
+        if (!it.isIntersecting) { it.target.pause(); return; }
         mount(it.target); it.target.play().catch(function () {});
-        io.unobserve(it.target);
       });
-    }, { rootMargin: '200px' });
+    }, { threshold: 0.15 });
     cards.forEach(function (c) { io.observe(c.querySelector('video')); });
   })();
 
@@ -99,38 +98,6 @@
     Object.keys(map).forEach(function (id) { obs.observe(document.getElementById(id)); });
   })();
 
-  /* Форма обратной связи. Бэкенда нет — письмо уходит через FormSubmit,
-     как это уже сделано на боевом сайте. Сменить получателя — строка ниже. */
-  (function () {
-    var form = document.getElementById('contactForm');
-    if (!form) return;
-    var ENDPOINT = 'https://formsubmit.co/ajax/info@zipstring.ru';
-    var ok = form.querySelector('.form-ok');
-    var err = form.querySelector('.form-err');
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!form.checkValidity()) { form.reportValidity(); return; }
-      var btn = form.querySelector('button[type=submit]');
-      var label = btn.textContent;
-      btn.disabled = true; btn.textContent = 'Отправляем…';
-      ok.hidden = true; err.hidden = true;
-      var data = {};
-      new FormData(form).forEach(function (v, k) { data[k] = v; });
-      fetch(ENDPOINT, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify(data)
-      }).then(function (r) {
-        if (!r.ok) throw new Error(r.status);
-        form.reset(); ok.hidden = false;
-      }).catch(function () {
-        err.hidden = false;
-      }).then(function () {
-        btn.disabled = false; btn.textContent = label;
-      });
-    });
-  })();
-
   /* Карточка товара кликается целиком. Кнопка «Подробнее» остаётся на месте —
      она и задаёт адрес, так что клавиатура и скринридер работают как раньше. */
   (function () {
@@ -151,25 +118,33 @@
   (function () {
     var box = null, vid = null, back = null;
     function close() {
-      if (!box) return;
+      if (!box || !box.open) return;
       vid.pause();
       box.classList.remove('is-on');
+      box.close();
       document.body.style.overflow = '';
-      setTimeout(function () { vid.removeAttribute('src'); vid.load(); }, 200);
+      vid.removeAttribute('src'); vid.load();
       if (back && back.focus) back.focus();
     }
     function build() {
-      box = document.createElement('div');
+      box = document.createElement('dialog');
       box.className = 'lb';
+      box.setAttribute('aria-labelledby', 'trick-dialog-name');
       box.innerHTML = '<div class="lb-in"><video controls playsinline loop></video>' +
-                      '<p class="lb-name"></p></div>' +
+                      '<p class="lb-name" id="trick-dialog-name"></p></div>' +
                       '<button class="lb-x" type="button" aria-label="Закрыть">\u00d7</button>';
       document.body.appendChild(box);
       vid = box.querySelector('video');
       box.addEventListener('click', function (e) {
         if (e.target === box || e.target.closest('.lb-x')) close();
       });
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+      box.addEventListener('cancel', function (e) { e.preventDefault(); close(); });
+      document.addEventListener('keydown', function (e) {
+        if (!box.open || e.key !== 'Tab') return;
+        e.preventDefault();
+        var x = box.querySelector('.lb-x');
+        (document.activeElement === x ? vid : x).focus();
+      });
     }
     document.querySelectorAll('.trick[data-lightbox]').forEach(function (a) {
       a.addEventListener('click', function (e) {
@@ -178,6 +153,7 @@
         back = a;
         vid.src = a.getAttribute('href');
         box.querySelector('.lb-name').textContent = a.getAttribute('data-lightbox');
+        box.showModal();
         box.classList.add('is-on');
         document.body.style.overflow = 'hidden';
         vid.play().catch(function () {});

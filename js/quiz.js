@@ -41,15 +41,15 @@
   ];
 
   var RESULTS = [
-    { type: 'Прыгун',          trick: 'Зип-флип',      slug: 'flip',
+    { type: 'Прыгун',          trick: 'Зип-флип',      slug: 'зип-флип',
       note: 'Ты не сидишь на месте и берёшься за самое эффектное сразу. Зип-флип — твой.' },
-    { type: 'Исследователь',   trick: 'Шаг-поворот',   slug: 'step',
+    { type: 'Исследователь',   trick: 'Шаг-поворот',   slug: 'шаг-поворот',
       note: 'Ты смотришь, разбираешь и повторяешь лучше оригинала. Шаг-поворот — твой.' },
-    { type: 'Спокойный',       trick: 'Бесконечность', slug: 'infinity',
+    { type: 'Спокойный',       trick: 'Бесконечность', slug: 'бесконечность',
       note: 'Тебе важен сам процесс, а не гонка. Бесконечность — твой.' },
-    { type: 'Командный игрок', trick: 'Турбокольцо',   slug: 'turbo',
+    { type: 'Командный игрок', trick: 'Турбокольцо',   slug: 'турбокольцо',
       note: 'Всё интереснее вдвоём и втроём. Турбокольцо — твой.' },
-    { type: 'Изобретатель',    trick: 'Крутой вираж',  slug: 'curve',
+    { type: 'Изобретатель',    trick: 'Крутой вираж',  slug: 'крутой вираж',
       note: 'Ты сначала понимаешь, как это работает, потом делаешь. Крутой вираж — твой.' }
   ];
 
@@ -109,8 +109,8 @@
     id('quizTrick').textContent = r.trick;
     id('quizNote').textContent = r.note;
     // src ставится только выбранному ролику — остальные четыре не грузятся никогда
-    elVideo.poster = '/assets/img/poster/style-' + r.slug + '.jpg';
-    elVideo.src = '/assets/video/style-' + r.slug + '.mp4';
+    elVideo.poster = '/assets/img/poster/tricks/' + encodeURIComponent(r.slug) + '.jpg';
+    elVideo.src = '/assets/video/tricks/' + encodeURIComponent(r.slug) + '.mp4';
     elVideo.play().catch(function () {});
     show('result');
     quiz.scrollIntoView({ behavior: 'smooth', block: 'start' });

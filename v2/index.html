@@ -4,13 +4,19 @@
 <script>document.documentElement.classList.add('js')</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ZipString — магия парящей нити | версия сайта по брендбуку</title>
-<meta name="description" content="ZipString — трюковая игрушка с летающей нитью. Официальный дистрибьютор в России. Версия сайта в фирменном стиле бренда.">
+<title>ZipString — трюковая игрушка с летающей нитью</title>
+<meta name="description" content="ZipString Original и Aracna — трюковая игрушка с летающей нитью. Узнайте, как она работает, и выберите модель у официального дистрибьютора.">
+<meta property="og:title" content="ZipString — трюковая игрушка с летающей нитью">
+<meta property="og:description" content="ZipString Original и Aracna — трюковая игрушка с летающей нитью. Узнайте, как она работает, и выберите модель у официального дистрибьютора.">
+<meta property="og:image" content="https://zipstring.ru/assets/img/poster/hero-wide.jpg">
+<meta property="og:url" content="https://zipstring.ru/">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0; url=/">
 <link rel="preload" as="image" href="/assets/img/poster/hero-wide.jpg" fetchpriority="high">
-<link rel="preload" as="font" type="font/woff2" href="fonts/GolosText-Black.woff2?v=2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="fonts/Exo2-Regular.woff2?v=2" crossorigin>
-<link rel="stylesheet" href="style.css?v=63">
+<link rel="preload" as="font" type="font/woff2" href="/v2/fonts/GolosText-Black.woff2?v=2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/v2/fonts/Exo2-Regular.woff2?v=2" crossorigin>
+<link rel="stylesheet" href="/v2/style.css?v=66">
   <link rel="stylesheet" href="/switch.css?v=1">
 </head>
 <body>
@@ -19,13 +25,13 @@
 
 <header>
   <div class="wrap header-in">
-    <a href="/v2/" class="logo"><img src="assets/logo-blue.svg" alt="ZipString" width="528" height="188"></a>
+    <a href="/" class="logo"><img src="/v2/assets/logo-blue.svg" alt="ZipString" width="528" height="188"></a>
     <nav id="nav">
       <a href="#products">Продукты</a>
-      <a href="/v2/tricks/">Трюки</a>
-      <a href="/v2/instructions/">Инструкции</a>
+      <a href="/tricks/">Трюки</a>
+      <a href="/instructions/">Инструкции</a>
       <a href="#faq">Вопросы</a>
-      <a href="/v2/about/">О бренде</a>
+      <a href="/about/">О бренде</a>
     </nav>
     <a href="#products" class="btn btn-teal hdr-buy">Купить</a>
     <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav">
@@ -39,7 +45,7 @@
 <!-- ─── ГЕРОЙ ─────────────────────────────────────────────────────────────────── -->
 <section class="hero">
   <div class="hero-bg" aria-hidden="true">
-    <video class="is-on" autoplay muted playsinline preload="auto" poster="/assets/img/poster/hero-wide.jpg"
+    <video class="is-on" muted playsinline preload="auto" poster="/assets/img/poster/hero-wide.jpg"
            src="/assets/video/hero-wide.mp4"></video>
     <video muted playsinline preload="none" poster="/assets/img/poster/hero-girl.jpg"
            data-src="/assets/video/hero-girl.mp4"></video>
@@ -52,14 +58,14 @@
           <path d="M8 44c26-40 52 12 78-16s52 30 78 2 60-18 88-10"/>
         </svg>
       </h1>
-      <p class="lead">Нажми кнопку — закольцованная нить взлетает и словно зависает в воздухе. Первые трюки получаются с первых минут.</p>
+      <p class="lead">Нажми кнопку — закольцованная нить взлетает и словно зависает в воздухе. Начни с простых движений и найди свой любимый трюк.</p>
       <div class="hero-btns">
         <a href="#products" class="btn btn-teal">Выбрать модель</a>
         <a href="#tricks" class="btn btn-ghost">Смотреть трюки</a>
       </div>
       <div class="hero-facts">
-        <span class="hero-price">от 1 795 ₽ <i>в наличии, отгрузка с РФ-склада</i></span>
-        <span class="pill">3 млн+ продано по миру</span>
+        <span class="hero-price">Original и Aracna <i>две модели для разных трюков</i></span>
+        <span class="pill">2 млн+ устройств продано по миру</span>
       </div>
     </div>
   </div>
@@ -77,7 +83,7 @@
     <div class="cols" data-reveal-group>
       <div>
         <h3 class="h3">Как это работает</h3>
-        <p>Механизм разгоняет нить <b>до 65 км/ч</b>, создавая парящую петлю, которая повторяет движения руки.</p>
+        <p>Два ролика приводят нить в движение: петля словно парит в воздухе и следует за рукой.</p>
       </div>
       <div>
         <h3 class="h3">Вау-эффект</h3>
@@ -96,11 +102,11 @@
 <section class="features">
   <div class="wrap">
     <ul class="feats" data-reveal-group>
-      <li><i class="ico" style="--ico:url('assets/icons/tricks.svg')"></i><span>Больше сотни<br>трюков</span></li>
-      <li><i class="ico" style="--ico:url('assets/icons/screenfree.svg')"></i><span>Игра<br>без экрана</span></li>
-      <li><i class="ico" style="--ico:url('assets/icons/age.svg')"></i><span>С 4 лет<br>и взрослым</span></li>
-      <li><i class="ico" style="--ico:url('assets/icons/pocket.svg')"></i><span>Помещается<br>в карман</span></li>
-      <li><i class="ico" style="--ico:url('assets/icons/glow.svg')"></i><span>Светящиеся<br>нити в комплекте</span></li>
+      <li><i class="ico" style="--ico:url('/v2/assets/icons/tricks.svg')"></i><span>Трюки для<br>каждого дня</span></li>
+      <li><i class="ico" style="--ico:url('/v2/assets/icons/screenfree.svg')"></i><span>Игра<br>без экрана</span></li>
+      <li><i class="ico" style="--ico:url('/v2/assets/icons/age.svg')"></i><span>С 4 лет<br>и старше</span></li>
+      <li><i class="ico" style="--ico:url('/v2/assets/icons/pocket.svg')"></i><span>Помещается<br>в карман</span></li>
+      <li><i class="ico" style="--ico:url('/v2/assets/icons/glow.svg')"></i><span>Сменные<br>нити в комплекте</span></li>
     </ul>
   </div>
   <div class="wave" style="color:var(--white)" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 46c180-52 340 34 520 34s280-72 470-72 300 62 450 40v42H0z"/></svg></div>
@@ -119,11 +125,11 @@
     <div class="cards" data-reveal-group>
 
       <article class="card">
-        <div class="card-media"><img src="assets/product-original.webp?v=3" alt="ZipString Original, красный" loading="lazy" width="1298" height="900"></div>
+        <div class="card-media"><img src="/v2/assets/product-original.webp?v=3" alt="ZipString Original, красный" loading="lazy" width="1298" height="900"></div>
         <div class="card-body">
           <span class="pill pill-light">В продаже</span>
           <h3 class="card-name">Original</h3>
-          <p class="card-hook">Классика, с которой началась революция. 3 сменные нити и USB-C в комплекте.</p>
+          <p class="card-hook">Модель, с которой начался ZipString. 3 сменные нити и USB-C в комплекте.</p>
           <dl class="specs">
             <div><dt>В комплекте</dt><dd>3 нити + USB-C</dd></div>
             <div><dt>Заряда хватает</dt><dd>на 3–4 часа</dd></div>
@@ -131,18 +137,18 @@
           </dl>
           <div class="swatches" data-swatches>
             <button type="button" style="--c:#E71E25" aria-pressed="true" aria-label="Rockit Red"
-                    data-img="assets/product-original.webp?v=3" data-name="Rockit Red"></button>
+                    data-img="/v2/assets/product-original.webp?v=3" data-name="Rockit Red"></button>
             <button type="button" style="--c:#1E62AE" aria-pressed="false" aria-label="Bodacious Blue"
-                    data-img="assets/product-original-blue.webp?v=3" data-name="Bodacious Blue"></button>
+                    data-img="/v2/assets/product-original-blue.webp?v=3" data-name="Bodacious Blue"></button>
             <span class="swatch-name">Rockit Red</span>
           </div>
-          <div class="card-price">от 1 795 ₽</div>
-          <a href="/v2/original/" class="btn btn-blue">Подробнее</a>
+          <div class="card-price">Цена на маркетплейсе</div>
+          <a href="/original/" class="btn btn-blue">Подробнее</a>
         </div>
       </article>
 
       <article class="card">
-        <div class="card-media"><img src="assets/product-aracna.webp?v=3" alt="ZipString Aracna, голубой" loading="lazy" width="272" height="900"></div>
+        <div class="card-media"><img src="/v2/assets/product-aracna.webp?v=3" alt="ZipString Aracna, голубой" loading="lazy" width="272" height="900"></div>
         <div class="card-body">
           <span class="pill pill-light">В продаже</span>
           <h3 class="card-name">Aracna</h3>
@@ -153,8 +159,8 @@
             <div><dt>Особенность</dt><dd>запуск и возврат нити</dd></div>
           </dl>
           <div class="swatches"><span style="--c:#4CC4F2" title="Aesthetic Aqua"></span><span class="swatch-name">Aesthetic Aqua</span></div>
-          <div class="card-price">от 2 495 ₽</div>
-          <a href="/v2/aracna/" class="btn btn-blue">Подробнее</a>
+          <div class="card-price">Цена на маркетплейсе</div>
+          <a href="/aracna/" class="btn btn-blue">Подробнее</a>
         </div>
       </article>
 
@@ -170,12 +176,12 @@
     <span class="eyebrow">Почему ZipString</span>
     <h2 class="h2" data-reveal>Восемь причин выбрать оригинал</h2>
     <ul class="reasons" data-reveal-group>
-      <li><span class="reason-n">01</span><h3>Развивает координацию</h3><p>Больше сотни трюков тренируют мелкую моторику и глазомер — руки заняты, экран не нужен.</p></li>
+      <li><span class="reason-n">01</span><h3>Развивает координацию</h3><p>Пробуй новые движения, комбинируй трюки и отвлекись от экрана.</p></li>
       <li><span class="reason-n">02</span><h3>Для всей семьи</h3><p>С 4 лет со взрослым, с 8 — самостоятельно. Верхней границы нет: взрослые втягиваются не меньше детей.</p></li>
       <li><span class="reason-n">03</span><h3>Без батареек</h3><p>Аккумулятор и зарядка по USB-C. Не нужно докупать элементы питания и думать, куда их деть.</p></li>
-      <li><span class="reason-n">04</span><h3>Сертифицировано</h3><p>ТР ТС 008/2011 «О безопасности игрушек», ASTM F963 и EN 71. Нить не режет и не обжигает.</p></li>
+      <li><span class="reason-n">04</span><h3>Сертифицировано</h3><p>Сертификация по ТР ТС 008/2011 «О безопасности игрушек». Играйте по инструкции; до 8 лет — под присмотром взрослых.</p></li>
       <li><span class="reason-n">05</span><h3>Два цвета и упаковка Try Me</h3><p>Original — красный и синий, попробовать можно прямо в магазине, не вскрывая коробку.</p></li>
-      <li><span class="reason-n">06</span><h3>Библиотека трюков</h3><p>Больше сотни роликов с разбором по уровням, от первого запуска до «Ускорителя частиц».</p></li>
+      <li><span class="reason-n">06</span><h3>Библиотека трюков</h3><p>Подборка роликов: смотри движения, повторяй и придумывай свои связки.</p></li>
       <li><span class="reason-n">07</span><h3>Проверено Shark Tank</h3><p>Основатели вышли к инвесторам в 14-м сезоне шоу и получили сделку. Дальше — миллионы проданных устройств.</p></li>
       <li><span class="reason-n">08</span><h3>Российский склад</h3><p>Официальный дистрибьютор, отгрузка из Санкт-Петербурга, гарантия год и чек.</p></li>
     </ul>
@@ -190,9 +196,9 @@
       <p class="life-sub">ZipString помещается в карман и работает без интернета. Достал — и вокруг сразу собирается компания.</p>
     </div>
     <div class="life-grid" data-reveal-group>
-      <figure class="life-a"><img src="assets/life-jump.webp" alt="Отец и сын запускают нить во дворе" loading="lazy" width="1400" height="787"><figcaption>Во дворе с родителями</figcaption></figure>
-      <figure class="life-b"><img src="assets/life-curly.webp" alt="Девочка играет с ZipString дома" loading="lazy" width="1400" height="933"><figcaption>Дома вместо экрана</figcaption></figure>
-      <figure class="life-c"><img src="assets/life-beach.webp" alt="Девочка с ZipString у реки" loading="lazy" width="1400" height="787"><figcaption>На прогулке</figcaption></figure>
+      <figure class="life-a"><img src="/v2/assets/life-jump.webp" alt="Отец и сын запускают нить во дворе" loading="lazy" width="1400" height="787"><figcaption>Во дворе с родителями</figcaption></figure>
+      <figure class="life-b"><img src="/v2/assets/life-curly.webp" alt="Девочка играет с ZipString дома" loading="lazy" width="1400" height="933"><figcaption>Дома вместо экрана</figcaption></figure>
+      <figure class="life-c"><img src="/v2/assets/life-beach.webp" alt="Девочка с ZipString у реки" loading="lazy" width="1400" height="787"><figcaption>На прогулке</figcaption></figure>
     </div>
   </div>
   <div class="wave" style="color:var(--teal)" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 46c180-52 340 34 520 34s280-72 470-72 300 62 450 40v42H0z"/></svg></div>
@@ -204,18 +210,15 @@
     <div class="sec-head" data-reveal>
       <div>
         <span class="eyebrow">Библиотека</span>
-        <h2 class="h2">Сотня трюков<span class="squiggle-wrap"><svg class="squiggle" viewBox="0 0 260 60" aria-hidden="true"><path d="M8 44c26-40 52 12 78-16s52 30 78 2 60-18 88-10"/></svg></span></h2>
+        <h2 class="h2">Библиотека трюков<span class="squiggle-wrap"><svg class="squiggle" viewBox="0 0 260 60" aria-hidden="true"><path d="M8 44c26-40 52 12 78-16s52 30 78 2 60-18 88-10"/></svg></span></h2>
       </div>
-      <a href="/v2/tricks/" class="btn btn-white">Вся библиотека</a>
+      <a href="/tricks/" class="btn btn-white">Вся библиотека</a>
     </div>
     <div class="tricks-grid" data-reveal-group>
-      <a class="trick" href="/v2/tricks/" style="background-image:url(/assets/img/poster/trick-01.jpg)"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-01.jpg" data-src="/assets/video/trick-01.mp4"></video><span>Лук и стрела</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/v2/tricks/" style="background-image:url(/assets/img/poster/trick-03.jpg)"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-03.jpg" data-src="/assets/video/trick-03.mp4"></video><span>Вихрь</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/v2/tricks/" style="background-image:url(/assets/img/poster/trick-04.jpg)"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-04.jpg" data-src="/assets/video/trick-04.mp4"></video><span>Брызги</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/v2/tricks/" style="background-image:url(/assets/img/poster/trick-08.jpg)"><video muted loop playsinline preload="none" poster="/assets/img/poster/trick-08.jpg" data-src="/assets/video/trick-08.mp4"></video><span>Портал</span><i class="trick-go">Смотреть</i></a>
+      <!-- Трюки подставляются при сборке из assets/video/tricks/ -->
     </div>
   </div>
-  <div class="wave" style="color:var(--white)" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 46c180-52 340 34 520 34s280-72 470-72 300 62 450 40v42H0z"/></svg></div>
+  <div class="wave" style="color:var(--teal)" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 46c180-52 340 34 520 34s280-72 470-72 300 62 450 40v42H0z"/></svg></div>
 </section>
 
 <!-- ─── ДОВЕРИЕ ───────────────────────────────────────────────────────────────── -->
@@ -223,11 +226,11 @@
   <div class="wrap">
     <span class="eyebrow">Клуб Zipster</span>
     <h2 class="h2" data-reveal>Игрушка на один трюк? Не про ZipString.</h2>
-    <p class="lead" data-reveal>Zipster — те, кто снимает трюки, придумывает челленджи и собирает вокруг нити компанию. Всегда есть следующий трюк и повод позвать друзей.</p>
+    <p class="lead" data-reveal>Zipster — те, кто снимает трюки, придумывает челленджи и собирает вокруг нити компанию. А следующий трюк — повод позвать друзей.</p>
     <ul class="club" data-reveal-group>
       <li><h3>Один на один</h3><p>Трюки и эксперименты где угодно: во дворе, в комнате, на берегу. Повод отложить телефон.</p></li>
       <li><h3>С друзьями и семьёй</h3><p>Устройство передают из рук в руки — за пять минут вовлекается вся компания.</p></li>
-      <li><h3>Получается сразу</h3><p>Первый трюк выходит с первой попытки. Учиться неделями, чтобы увидеть эффект, не нужно.</p></li>
+      <li><h3>Начни с простого</h3><p>Смотри короткую инструкцию, попробуй запустить петлю и постепенно осваивай новые движения.</p></li>
       <li><h3>Челлендж</h3><p>Кто быстрее, кто придумает свой трюк — соревнуйтесь и снимайте.</p></li>
     </ul>
   </div>
@@ -238,7 +241,7 @@
     <span class="eyebrow" style="color:var(--blue)">О бренде</span>
     <h2 class="h2" data-reveal>Игрушка, которую увидел весь мир</h2>
     <div class="trust-grid" data-reveal-group>
-      <div class="stat is-fill"><div class="stat-num">3 млн+</div><div class="stat-txt">устройств продано по миру</div></div>
+      <div class="stat is-fill"><div class="stat-num">2 млн+</div><div class="stat-txt">устройств продано по миру</div></div>
       <div class="stat"><div class="stat-num">1 млрд</div><div class="stat-txt">просмотров роликов с ZipString</div></div>
       <div class="stat"><div class="stat-num">4+</div><div class="stat-txt">возраст, с которого играют</div></div>
       <div class="stat"><div class="stat-num">1 год</div><div class="stat-txt">гарантия официального дистрибьютора</div></div>
@@ -262,72 +265,71 @@
     <h2 class="h2" data-reveal>Что спрашивают перед покупкой</h2>
     <div class="qa-list" data-reveal-group>
       <details class="qa"><summary>Нить безопасна на ощупь?</summary>
-        <p>Да. Нить из материала с патентованной структурой: она не режет и не обжигает. При запутывании встроенная защита сама останавливает моторы.</p></details>
+        <p>Нить рассчитана на игру по инструкции. Не наматывайте её на пальцы и не подносите к лицу; детям младше 8 лет нужен присмотр взрослых.</p></details>
       <details class="qa"><summary>С какого возраста можно играть?</summary>
         <p>С 4 лет вместе со взрослым, с 8 лет — самостоятельно. Верхней границы нет: трюки собирают и подростки, и взрослые.</p></details>
       <details class="qa"><summary>Что в коробке и надолго ли хватает заряда?</summary>
         <p>Original: устройство, 3 сменные нити и кабель USB-C, заряда хватает на 3–4 часа игры. Aracna: 5 нитей, около часа работы и 45 минут на зарядку. Нити Original и Aracna взаимозаменяемы.</p></details>
       <details class="qa"><summary>Как отличить оригинал от подделки?</summary>
-        <p>Оригинал продаётся только у официального дистрибьютора, идёт с сертификатом ТР ТС 008/2011 и гарантией 1 год. У копий нити рвутся и разбивают механизм.</p></details>
+        <p>Проверяйте продавца в карточке товара на маркетплейсе. У официального дистрибьютора можно запросить документы о соответствии ТР ТС 008/2011; гарантия на устройство — 1 год.</p></details>
       <details class="qa"><summary>Нить порвалась — что делать?</summary>
         <p>Поставить новую из комплекта: замена занимает меньше минуты. Сменные нити продаются отдельно, подходят только фирменные — у них особый шов.</p></details>
     </div>
-    <a href="/v2/faq/" class="btn btn-blue faq-more">Все вопросы</a>
+    <a href="/faq/" class="btn btn-blue faq-more">Все вопросы</a>
   </div>
   <div class="wave" style="color:var(--blue)" aria-hidden="true"><svg viewBox="0 0 1440 90" preserveAspectRatio="none"><path d="M0 46c180-52 340 34 520 34s280-72 470-72 300 62 450 40v42H0z"/></svg></div>
 </section>
 
 <!-- ─── CTA ───────────────────────────────────────────────────────────────────── -->
 <section class="cta">
-  <img class="cta-mark" src="assets/monogram-white.svg" alt="" aria-hidden="true" width="240" height="240">
+  <img class="cta-mark" src="/v2/assets/monogram-white.svg" alt="" aria-hidden="true" width="240" height="240">
   <div class="wrap">
     <span class="eyebrow">Запускай. Удивляй.</span>
     <h2 class="h2">Дай волю восхищению</h2>
     <p>Оригинальный ZipString с гарантией и сертификатом ТР ТС. Выбери модель — и запускай.</p>
     <div class="cta-btns">
       <a href="#products" class="btn btn-teal">Выбрать модель</a>
-      <a href="/v2/quiz/" class="btn btn-white">Пройти тест на ZIP-стиль</a>
+      <a href="/quiz/" class="btn btn-white">Пройти тест на ZIP-стиль</a>
     </div>
   </div>
 </section>
 
 </main>
 
-<a href="#products" class="buy-bar">Выбрать модель · от 1 795 ₽</a>
+<a href="#products" class="buy-bar">Выбрать модель</a>
 
 <footer>
   <div class="wrap">
     <div class="foot-top">
       <div class="foot-logo">
-        <img src="assets/logo-light.svg" alt="ZipString" width="528" height="188">
+        <img src="/v2/assets/logo-light.svg" alt="ZipString" width="528" height="188">
         <p>Официальный дистрибьютор ZipString в России. Запусти нить — открой мир трюков.</p>
       </div>
       <div>
         <h5>Продукты</h5>
         <ul>
-          <li><a href="/v2/original/">Original</a></li>
-          <li><a href="/v2/aracna/">Aracna</a></li>
-          <li><a href="/v2/products/">Сравнить модели</a></li>
-          <li><a href="/v2/checkout/">Оформить заказ</a></li>
+          <li><a href="/original/">Original</a></li>
+          <li><a href="/aracna/">Aracna</a></li>
+          <li><a href="/products/">Сравнить модели</a></li>
         </ul>
       </div>
       <div>
         <h5>Узнать</h5>
         <ul>
-          <li><a href="/v2/tricks/">Библиотека трюков</a></li>
-          <li><a href="/v2/instructions/">Инструкция Original</a></li>
-          <li><a href="/v2/instructions-aracna/">Инструкция Aracna</a></li>
-          <li><a href="/v2/quiz/">Тест на ZIP-стиль</a></li>
-          <li><a href="/v2/about/">О бренде</a></li>
+          <li><a href="/tricks/">Библиотека трюков</a></li>
+          <li><a href="/instructions/">Инструкция Original</a></li>
+          <li><a href="/instructions-aracna/">Инструкция Aracna</a></li>
+          <li><a href="/quiz/">Тест на ZIP-стиль</a></li>
+          <li><a href="/about/">О бренде</a></li>
         </ul>
       </div>
       <div>
         <h5>Поддержка</h5>
         <ul>
-          <li><a href="/v2/faq/">Вопросы и ответы</a></li>
-          <li><a href="/v2/contact/">Контакты</a></li>
-          <li><a href="/v2/terms/">Условия</a></li>
-          <li><a href="/v2/privacy/">Конфиденциальность</a></li>
+          <li><a href="/faq/">Вопросы и ответы</a></li>
+          <li><a href="/contact/">Контакты</a></li>
+          <li><a href="/terms/">Условия</a></li>
+          <li><a href="/privacy/">Конфиденциальность</a></li>
         </ul>
       </div>
     </div>
@@ -337,16 +339,16 @@
     </div>
     <div class="foot-bottom">
       <span>© 2026 ZipString. Официальный дистрибьютор в России.</span>
-      <span>Версия сайта в фирменном стиле бренда</span>
+      <span>ZipString · Запускай. Удивляй.</span>
     </div>
   </div>
 </footer>
 
 
 
-  <script src="page.js?v=7" defer></script>
-  <script src="thread.js?v=18" defer></script>
-  <script src="motion.js?v=6" defer></script>
+  <script src="/v2/page.js?v=10" defer></script>
+  <script src="/v2/thread.js?v=18" defer></script>
+  <script src="/v2/motion.js?v=7" defer></script>
   <script src="/switch.js?v=2" defer></script>
 </body>
 </html>
