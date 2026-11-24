@@ -114,6 +114,7 @@ button { font: inherit; cursor: pointer; }
   transition: transform 150ms var(--ease), background 150ms, color 150ms, border-color 150ms;
 }
 .btn:hover { transform: translateY(-2px); }
+.btn.is-disabled, .btn.is-disabled:hover { opacity: 0.7; cursor: default; transform: none; box-shadow: none; }
 .btn-teal  { background: var(--teal); color: var(--blue); }
 .btn-teal:hover { background: #4ad8f8; }
 .btn-white { background: var(--white); color: var(--blue); }
@@ -317,6 +318,13 @@ nav a:hover, nav a[aria-current] { border-color: var(--teal); }
   background: var(--white); color: var(--blue);
   font-family: var(--font-accent); font-size: 0.75rem; text-transform: uppercase;
 }
+
+.trick-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.trick-filters button { border: 2px solid var(--blue); border-radius: 100px; padding: 10px 18px; background: transparent; color: var(--blue); font: inherit; font-weight: 700; cursor: pointer; }
+.trick-filters button[aria-pressed="true"] { background: var(--blue); color: var(--white); }
+.trick-filters button:focus-visible { outline: 3px solid var(--white); outline-offset: 3px; }
+.trick[hidden] { display: none; }
+.trick-level { position: absolute; bottom: 12px; left: 12px; padding: 5px 10px; border-radius: 100px; background: var(--white); color: var(--blue); font-size: 0.75rem; font-weight: 700; }
 
 /* ─── ДОВЕРИЕ ───────────────────────────────────────────────────────────────── */
 .trust { padding: var(--section) 0; }
@@ -693,6 +701,10 @@ header.is-stuck .header-in { height: 64px; }
   background: var(--blue); color: var(--white);
   padding: clamp(3rem, 2rem + 4vw, 5.5rem) 0 clamp(3.5rem, 2rem + 4vw, 6rem);
 }
+.instruction-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; position: relative; z-index: 1; }
+.instruction-tabs a { border: 2px solid var(--white); border-radius: 100px; padding: 10px 20px; color: var(--white); font-weight: 700; }
+.instruction-tabs a[aria-current="page"] { background: var(--white); color: var(--blue); }
+.instruction-tabs a:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
 .page-hero::after {
   content: '';
   position: absolute; right: -60px; top: -40px;
@@ -704,6 +716,7 @@ header.is-stuck .header-in { height: 64px; }
 .page-hero .lead { max-width: 60ch; color: #DCE8F7; font-size: clamp(1.05rem, 1rem + 0.4vw, 1.25rem); }
 
 .sec { padding: var(--section) 0; }
+#in-action { scroll-margin-top: 76px; }
 .sec.is-soft { background: var(--teal-soft); }
 .sec.is-teal { background: var(--teal); color: var(--blue); }
 .sec .h2 { color: var(--blue); }
@@ -732,6 +745,7 @@ header.is-stuck .header-in { height: 64px; }
   opacity: 0.5;
 }
 .product-media img { position: absolute; inset: 28px; width: calc(100% - 56px); height: calc(100% - 56px); object-fit: contain; }
+.product-media .product-photo { inset: auto 14px 14px auto; width: 30%; height: auto; aspect-ratio: 1; object-fit: cover; border: 3px solid var(--white); border-radius: 12px; box-shadow: 0 6px 20px rgba(16,60,121,0.2); }
 .product-info .h1 { color: var(--blue); margin: 14px 0 6px; font-size: clamp(2.2rem, 1.4rem + 3vw, 3.6rem); }
 .product-tagline { font-family: var(--font-accent); text-transform: uppercase; color: var(--blue-mid); letter-spacing: 0.02em; }
 .product-info .lead { margin-top: 16px; color: #38618f; max-width: 52ch; }
@@ -1129,6 +1143,15 @@ header.is-stuck .header-in { height: 64px; }
 }
 .gallery figcaption { margin-top: 10px; color: #38618f; font-size: 0.92rem; line-height: 1.5; }
 .sec.is-soft .gallery img { background: var(--white); }
+.media-grid { columns: 3 300px; column-gap: 20px; margin-top: 32px; }
+.media-grid figure {
+  display: inline-block; width: 100%; margin: 0 0 20px; padding: 10px;
+  break-inside: avoid; vertical-align: top;
+  border: 1px solid var(--grey-1); border-radius: var(--r); background: var(--white);
+}
+.media-grid figure:focus-within { outline: 3px solid var(--blue); outline-offset: 3px; }
+.media-grid video { display: block; width: 100%; height: auto; border-radius: calc(var(--r) - 5px); background: var(--blue); }
+.media-grid figcaption { margin: 12px 8px 6px; color: var(--blue); font-weight: 600; line-height: 1.35; }
 
 /* Кадры прессы: снимок сверху, текст под ним */
 .quote img {

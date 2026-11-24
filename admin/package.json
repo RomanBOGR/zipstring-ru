@@ -1,0 +1,21 @@
+{
+  "name": "zipstring-admin",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev:local": "node scripts/start-local.js",
+    "test": "node --test",
+    "check:site": "node scripts/check-site.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
+  }
+}

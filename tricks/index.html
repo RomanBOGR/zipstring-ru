@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://zipstring.ru/tricks/">
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/GolosText-Black.woff2?v=2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/Exo2-Regular.woff2?v=2" crossorigin>
-<link rel="stylesheet" href="/v2/style.css?v=66">
+<link rel="stylesheet" href="/v2/style.css?v=72">
 </head>
 <body>
 
@@ -28,7 +28,7 @@
       <a href="/instructions/">Инструкции</a>
       <a href="/faq/">Вопросы</a>
       <a href="/about/">О бренде</a></nav>
-    <a href="/products/" class="btn btn-teal hdr-buy">Купить</a>
+    <a href="/products/" class="btn btn-teal hdr-buy">Модели</a>
     <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav">
       <span></span><span></span><span></span>
     </button>
@@ -39,8 +39,8 @@
 <section class="page-hero">
   <div class="wrap">
     <span class="eyebrow">Библиотека</span>
-    <h1 class="h1">Трюки ZipString</h1>
-    <p class="lead">Смотрите движения в роликах и повторяйте в своём темпе: начните с простого, затем попробуйте новые связки.</p>
+    <h1 class="h1" data-cms-text="tricks.title">Трюки ZipString</h1>
+    <p class="lead" data-cms-text="tricks.lead">Смотрите движения в роликах и повторяйте в своём темпе: начните с простого, затем попробуйте новые связки.</p>
 
   </div>
 </section>
@@ -50,211 +50,241 @@
       <div><span class="eyebrow">Ролики</span><h2 class="h2">Смотри и повторяй</h2></div>
 
     </div>
+    <div class="trick-filters" role="group" aria-label="Сложность трюков">
+      <button type="button" aria-pressed="true" data-level="all">Все</button>
+      <button type="button" aria-pressed="false" data-level="начинающий">Начинающий</button>
+      <button type="button" aria-pressed="false" data-level="средний">Средний</button>
+      <button type="button" aria-pressed="false" data-level="продвинутый">Продвинутый</button>
+    </div>
     <div class="tricks-grid" data-reveal-group>
-      <a class="trick" href="/assets/video/tricks/%D0%B0%D0%BC%D0%BF%D0%BB%D0%B8%D1%82%D1%83%D0%B4%D0%B0.mp4" data-lightbox="Амплитуда"
+      <a class="trick" href="/assets/video/tricks/%D0%B0%D0%BC%D0%BF%D0%BB%D0%B8%D1%82%D1%83%D0%B4%D0%B0.mp4" data-lightbox="Амплитуда" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%B0%D0%BC%D0%BF%D0%BB%D0%B8%D1%82%D1%83%D0%B4%D0%B0.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B0%D0%BC%D0%BF%D0%BB%D0%B8%D1%82%D1%83%D0%B4%D0%B0.jpg" data-src="/assets/video/tricks/%D0%B0%D0%BC%D0%BF%D0%BB%D0%B8%D1%82%D1%83%D0%B4%D0%B0.mp4"></video>
-        <span>Амплитуда</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B1%D0%B0%D1%80%D0%B1%D0%B5%D1%80%D1%88%D0%BE%D0%BF.mp4" data-lightbox="Барбершоп"
+        <span>Амплитуда</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B1%D0%B0%D1%80%D0%B1%D0%B5%D1%80%D1%88%D0%BE%D0%BF.mp4" data-lightbox="Барбершоп" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%B1%D0%B0%D1%80%D0%B1%D0%B5%D1%80%D1%88%D0%BE%D0%BF.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B1%D0%B0%D1%80%D0%B1%D0%B5%D1%80%D1%88%D0%BE%D0%BF.jpg" data-src="/assets/video/tricks/%D0%B1%D0%B0%D1%80%D0%B1%D0%B5%D1%80%D1%88%D0%BE%D0%BF.mp4"></video>
-        <span>Барбершоп</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D0%BE%D1%81%D1%82%D1%8C.mp4" data-lightbox="Бесконечность"
+        <span>Барбершоп</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D0%BE%D1%81%D1%82%D1%8C.mp4" data-lightbox="Бесконечность" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D0%BE%D1%81%D1%82%D1%8C.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D0%BE%D1%81%D1%82%D1%8C.jpg" data-src="/assets/video/tricks/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D0%BE%D1%81%D1%82%D1%8C.mp4"></video>
-        <span>Бесконечность</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D1%8B%D0%B9%20%D1%81%D0%BC%D1%8B%D1%87%D0%BE%D0%BA.mp4" data-lightbox="Бесконечный смычок"
+        <span>Бесконечность</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D1%8B%D0%B9%20%D1%81%D0%BC%D1%8B%D1%87%D0%BE%D0%BA.mp4" data-lightbox="Бесконечный смычок" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D1%8B%D0%B9%20%D1%81%D0%BC%D1%8B%D1%87%D0%BE%D0%BA.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D1%8B%D0%B9%20%D1%81%D0%BC%D1%8B%D1%87%D0%BE%D0%BA.jpg" data-src="/assets/video/tricks/%D0%B1%D0%B5%D1%81%D0%BA%D0%BE%D0%BD%D0%B5%D1%87%D0%BD%D1%8B%D0%B9%20%D1%81%D0%BC%D1%8B%D1%87%D0%BE%D0%BA.mp4"></video>
-        <span>Бесконечный смычок</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B1%D0%BE%D1%83%D0%BB%D0%B8%D0%BD%D0%B3.mp4" data-lightbox="Боулинг"
+        <span>Бесконечный смычок</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B1%D0%BE%D1%83%D0%BB%D0%B8%D0%BD%D0%B3.mp4" data-lightbox="Боулинг" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%B1%D0%BE%D1%83%D0%BB%D0%B8%D0%BD%D0%B3.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B1%D0%BE%D1%83%D0%BB%D0%B8%D0%BD%D0%B3.jpg" data-src="/assets/video/tricks/%D0%B1%D0%BE%D1%83%D0%BB%D0%B8%D0%BD%D0%B3.mp4"></video>
-        <span>Боулинг</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B2%D0%BA%D1%83%D1%81%D0%BD%D0%BE%D0%B5%20%D0%BF%D0%BE%D0%BF%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5.mp4" data-lightbox="Вкусное попадание"
+        <span>Боулинг</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B2%D0%BA%D1%83%D1%81%D0%BD%D0%BE%D0%B5%20%D0%BF%D0%BE%D0%BF%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5.mp4" data-lightbox="Вкусное попадание" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%B2%D0%BA%D1%83%D1%81%D0%BD%D0%BE%D0%B5%20%D0%BF%D0%BE%D0%BF%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B2%D0%BA%D1%83%D1%81%D0%BD%D0%BE%D0%B5%20%D0%BF%D0%BE%D0%BF%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5.jpg" data-src="/assets/video/tricks/%D0%B2%D0%BA%D1%83%D1%81%D0%BD%D0%BE%D0%B5%20%D0%BF%D0%BE%D0%BF%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5.mp4"></video>
-        <span>Вкусное попадание</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D0%BE%D0%B5%20%D0%BA%D0%BE%D0%BB%D0%B5%D1%81%D0%BE.mp4" data-lightbox="Воздушное колесо"
+        <span>Вкусное попадание</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D0%BE%D0%B5%20%D0%BA%D0%BE%D0%BB%D0%B5%D1%81%D0%BE.mp4" data-lightbox="Воздушное колесо" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D0%BE%D0%B5%20%D0%BA%D0%BE%D0%BB%D0%B5%D1%81%D0%BE.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D0%BE%D0%B5%20%D0%BA%D0%BE%D0%BB%D0%B5%D1%81%D0%BE.jpg" data-src="/assets/video/tricks/%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D0%BE%D0%B5%20%D0%BA%D0%BE%D0%BB%D0%B5%D1%81%D0%BE.mp4"></video>
-        <span>Воздушное колесо</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%BE%D1%80%D0%B8%D0%B4%D0%BE%D1%80.mp4" data-lightbox="Воздушный коридор"
+        <span>Воздушное колесо</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%BE%D1%80%D0%B8%D0%B4%D0%BE%D1%80.mp4" data-lightbox="Воздушный коридор" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%BE%D1%80%D0%B8%D0%B4%D0%BE%D1%80.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%BE%D1%80%D0%B8%D0%B4%D0%BE%D1%80.jpg" data-src="/assets/video/tricks/%D0%B2%D0%BE%D0%B7%D0%B4%D1%83%D1%88%D0%BD%D1%8B%D0%B9%20%D0%BA%D0%BE%D1%80%D0%B8%D0%B4%D0%BE%D1%80.mp4"></video>
-        <span>Воздушный коридор</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B2%D1%8B%D0%BA%D1%80%D1%83%D1%82%D0%B0%D1%81.mp4" data-lightbox="Выкрутас"
+        <span>Воздушный коридор</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B2%D1%8B%D0%BA%D1%80%D1%83%D1%82%D0%B0%D1%81.mp4" data-lightbox="Выкрутас" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%B2%D1%8B%D0%BA%D1%80%D1%83%D1%82%D0%B0%D1%81.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B2%D1%8B%D0%BA%D1%80%D1%83%D1%82%D0%B0%D1%81.jpg" data-src="/assets/video/tricks/%D0%B2%D1%8B%D0%BA%D1%80%D1%83%D1%82%D0%B0%D1%81.mp4"></video>
-        <span>Выкрутас</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B2%D1%8B%D1%80%D1%83%D1%87%D0%B0%D0%B9%D0%BA%D0%B0.mp4" data-lightbox="Выручайка"
+        <span>Выкрутас</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B2%D1%8B%D1%80%D1%83%D1%87%D0%B0%D0%B9%D0%BA%D0%B0.mp4" data-lightbox="Выручайка" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%B2%D1%8B%D1%80%D1%83%D1%87%D0%B0%D0%B9%D0%BA%D0%B0.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B2%D1%8B%D1%80%D1%83%D1%87%D0%B0%D0%B9%D0%BA%D0%B0.jpg" data-src="/assets/video/tricks/%D0%B2%D1%8B%D1%80%D1%83%D1%87%D0%B0%D0%B9%D0%BA%D0%B0.mp4"></video>
-        <span>Выручайка</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B3%D0%B8%D1%82%D0%B0%D1%80%D0%B0.mp4" data-lightbox="Гитара"
+        <span>Выручайка</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B3%D0%B8%D1%82%D0%B0%D1%80%D0%B0.mp4" data-lightbox="Гитара" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%B3%D0%B8%D1%82%D0%B0%D1%80%D0%B0.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B3%D0%B8%D1%82%D0%B0%D1%80%D0%B0.jpg" data-src="/assets/video/tricks/%D0%B3%D0%B8%D1%82%D0%B0%D1%80%D0%B0.mp4"></video>
-        <span>Гитара</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B3%D0%BE%D0%BB%D1%8C%D1%84%D0%B8%D1%81%D1%82.mp4" data-lightbox="Гольфист"
+        <span>Гитара</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B3%D0%BE%D0%BB%D1%8C%D1%84%D0%B8%D1%81%D1%82.mp4" data-lightbox="Гольфист" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%B3%D0%BE%D0%BB%D1%8C%D1%84%D0%B8%D1%81%D1%82.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B3%D0%BE%D0%BB%D1%8C%D1%84%D0%B8%D1%81%D1%82.jpg" data-src="/assets/video/tricks/%D0%B3%D0%BE%D0%BB%D1%8C%D1%84%D0%B8%D1%81%D1%82.mp4"></video>
-        <span>Гольфист</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B4%D0%B0%D0%B1%D0%BB-%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA.mp4" data-lightbox="Дабл-запуск"
+        <span>Гольфист</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B4%D0%B0%D0%B1%D0%BB-%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA.mp4" data-lightbox="Дабл-запуск" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%B4%D0%B0%D0%B1%D0%BB-%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B4%D0%B0%D0%B1%D0%BB-%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA.jpg" data-src="/assets/video/tricks/%D0%B4%D0%B0%D0%B1%D0%BB-%D0%B7%D0%B0%D0%BF%D1%83%D1%81%D0%BA.mp4"></video>
-        <span>Дабл-запуск</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B4%D0%B6%D0%BE%D0%BA%D0%B5%D1%80.mp4" data-lightbox="Джокер"
+        <span>Дабл-запуск</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B4%D0%B6%D0%BE%D0%BA%D0%B5%D1%80.mp4" data-lightbox="Джокер" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%B4%D0%B6%D0%BE%D0%BA%D0%B5%D1%80.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B4%D0%B6%D0%BE%D0%BA%D0%B5%D1%80.jpg" data-src="/assets/video/tricks/%D0%B4%D0%B6%D0%BE%D0%BA%D0%B5%D1%80.mp4"></video>
-        <span>Джокер</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B5%D0%B4%D0%B8%D0%BD%D0%BE%D1%80%D0%BE%D0%B3.mp4" data-lightbox="Единорог"
+        <span>Джокер</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B5%D0%B4%D0%B8%D0%BD%D0%BE%D1%80%D0%BE%D0%B3.mp4" data-lightbox="Единорог" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%B5%D0%B4%D0%B8%D0%BD%D0%BE%D1%80%D0%BE%D0%B3.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B5%D0%B4%D0%B8%D0%BD%D0%BE%D1%80%D0%BE%D0%B3.jpg" data-src="/assets/video/tricks/%D0%B5%D0%B4%D0%B8%D0%BD%D0%BE%D1%80%D0%BE%D0%B3.mp4"></video>
-        <span>Единорог</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B6%D0%BE%D0%BD%D0%B3%D0%BB%D1%91%D1%80.mp4" data-lightbox="Жонглёр"
+        <span>Единорог</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B6%D0%BE%D0%BD%D0%B3%D0%BB%D1%91%D1%80.mp4" data-lightbox="Жонглёр" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%B6%D0%BE%D0%BD%D0%B3%D0%BB%D1%91%D1%80.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B6%D0%BE%D0%BD%D0%B3%D0%BB%D1%91%D1%80.jpg" data-src="/assets/video/tricks/%D0%B6%D0%BE%D0%BD%D0%B3%D0%BB%D1%91%D1%80.mp4"></video>
-        <span>Жонглёр</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B0%D0%BC%D0%BE%D1%87%D0%BD%D0%B0%D1%8F%20%D1%81%D0%BA%D0%B2%D0%B0%D0%B6%D0%B8%D0%BD%D0%B0.mp4" data-lightbox="Замочная скважина"
+        <span>Жонглёр</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B0%D0%BC%D0%BE%D1%87%D0%BD%D0%B0%D1%8F%20%D1%81%D0%BA%D0%B2%D0%B0%D0%B6%D0%B8%D0%BD%D0%B0.mp4" data-lightbox="Замочная скважина" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%B7%D0%B0%D0%BC%D0%BE%D1%87%D0%BD%D0%B0%D1%8F%20%D1%81%D0%BA%D0%B2%D0%B0%D0%B6%D0%B8%D0%BD%D0%B0.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B7%D0%B0%D0%BC%D0%BE%D1%87%D0%BD%D0%B0%D1%8F%20%D1%81%D0%BA%D0%B2%D0%B0%D0%B6%D0%B8%D0%BD%D0%B0.jpg" data-src="/assets/video/tricks/%D0%B7%D0%B0%D0%BC%D0%BE%D1%87%D0%BD%D0%B0%D1%8F%20%D1%81%D0%BA%D0%B2%D0%B0%D0%B6%D0%B8%D0%BD%D0%B0.mp4"></video>
-        <span>Замочная скважина</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B0%D1%80%D1%8F%D0%B4%D0%BA%D0%B0.mp4" data-lightbox="Зарядка"
+        <span>Замочная скважина</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B0%D1%80%D1%8F%D0%B4%D0%BA%D0%B0.mp4" data-lightbox="Зарядка" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%B7%D0%B0%D1%80%D1%8F%D0%B4%D0%BA%D0%B0.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B7%D0%B0%D1%80%D1%8F%D0%B4%D0%BA%D0%B0.jpg" data-src="/assets/video/tricks/%D0%B7%D0%B0%D1%80%D1%8F%D0%B4%D0%BA%D0%B0.mp4"></video>
-        <span>Зарядка</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B0%D1%85%D0%B2%D0%B0%D1%82.mp4" data-lightbox="Захват"
+        <span>Зарядка</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B0%D1%85%D0%B2%D0%B0%D1%82.mp4" data-lightbox="Захват" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%B7%D0%B0%D1%85%D0%B2%D0%B0%D1%82.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B7%D0%B0%D1%85%D0%B2%D0%B0%D1%82.jpg" data-src="/assets/video/tricks/%D0%B7%D0%B0%D1%85%D0%B2%D0%B0%D1%82.mp4"></video>
-        <span>Захват</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D0%B4%D1%83%D1%8D%D1%82.mp4" data-lightbox="Зип-дуэт"
+        <span>Захват</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D0%B4%D1%83%D1%8D%D1%82.mp4" data-lightbox="Зип-дуэт" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%B7%D0%B8%D0%BF-%D0%B4%D1%83%D1%8D%D1%82.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B7%D0%B8%D0%BF-%D0%B4%D1%83%D1%8D%D1%82.jpg" data-src="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D0%B4%D1%83%D1%8D%D1%82.mp4"></video>
-        <span>Зип-дуэт</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D0%B7%D0%B0%D0%BB%D0%BF.mp4" data-lightbox="Зип-залп"
+        <span>Зип-дуэт</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D0%B7%D0%B0%D0%BB%D0%BF.mp4" data-lightbox="Зип-залп" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%B7%D0%B8%D0%BF-%D0%B7%D0%B0%D0%BB%D0%BF.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B7%D0%B8%D0%BF-%D0%B7%D0%B0%D0%BB%D0%BF.jpg" data-src="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D0%B7%D0%B0%D0%BB%D0%BF.mp4"></video>
-        <span>Зип-залп</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D1%84%D0%B8%D0%BD%D1%82.mp4" data-lightbox="Зип-финт"
+        <span>Зип-залп</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D0%BB%D0%B0%D0%B9%D0%BD.mp4" data-lightbox="Зип-лайн" data-level="продвинутый"
+        style="background-image:url(/assets/img/poster/tricks/%D0%B7%D0%B8%D0%BF-%D0%BB%D0%B0%D0%B9%D0%BD.jpg)">
+        <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B7%D0%B8%D0%BF-%D0%BB%D0%B0%D0%B9%D0%BD.jpg" data-src="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D0%BB%D0%B0%D0%B9%D0%BD.mp4"></video>
+        <span>Зип-лайн</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D1%84%D0%B8%D0%BD%D1%82.mp4" data-lightbox="Зип-финт" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%B7%D0%B8%D0%BF-%D1%84%D0%B8%D0%BD%D1%82.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B7%D0%B8%D0%BF-%D1%84%D0%B8%D0%BD%D1%82.jpg" data-src="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D1%84%D0%B8%D0%BD%D1%82.mp4"></video>
-        <span>Зип-финт</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D1%84%D0%BB%D0%B8%D0%BF.mp4" data-lightbox="Зип-флип"
+        <span>Зип-финт</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D1%84%D0%BB%D0%B8%D0%BF.mp4" data-lightbox="Зип-флип" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%B7%D0%B8%D0%BF-%D1%84%D0%BB%D0%B8%D0%BF.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B7%D0%B8%D0%BF-%D1%84%D0%BB%D0%B8%D0%BF.jpg" data-src="/assets/video/tricks/%D0%B7%D0%B8%D0%BF-%D1%84%D0%BB%D0%B8%D0%BF.mp4"></video>
-        <span>Зип-флип</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B8%D0%BB%D0%BB%D1%8E%D0%B7%D0%B8%D0%BE%D0%BD%D0%B8%D1%81%D1%82.mp4" data-lightbox="Иллюзионист"
+        <span>Зип-флип</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B8%D0%BB%D0%BB%D1%8E%D0%B7%D0%B8%D0%BE%D0%BD%D0%B8%D1%81%D1%82.mp4" data-lightbox="Иллюзионист" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%B8%D0%BB%D0%BB%D1%8E%D0%B7%D0%B8%D0%BE%D0%BD%D0%B8%D1%81%D1%82.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B8%D0%BB%D0%BB%D1%8E%D0%B7%D0%B8%D0%BE%D0%BD%D0%B8%D1%81%D1%82.jpg" data-src="/assets/video/tricks/%D0%B8%D0%BB%D0%BB%D1%8E%D0%B7%D0%B8%D0%BE%D0%BD%D0%B8%D1%81%D1%82.mp4"></video>
-        <span>Иллюзионист</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%B8%D0%BC%D0%BF%D1%83%D0%BB%D1%8C%D1%81.mp4" data-lightbox="Импульс"
+        <span>Иллюзионист</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%B8%D0%BC%D0%BF%D1%83%D0%BB%D1%8C%D1%81.mp4" data-lightbox="Импульс" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%B8%D0%BC%D0%BF%D1%83%D0%BB%D1%8C%D1%81.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%B8%D0%BC%D0%BF%D1%83%D0%BB%D1%8C%D1%81.jpg" data-src="/assets/video/tricks/%D0%B8%D0%BC%D0%BF%D1%83%D0%BB%D1%8C%D1%81.mp4"></video>
-        <span>Импульс</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BA%D0%B0%D1%80%D0%B0%D1%82%D0%B8%D1%81%D1%82.mp4" data-lightbox="Каратист"
+        <span>Импульс</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BA%D0%B0%D1%80%D0%B0%D1%82%D0%B8%D1%81%D1%82.mp4" data-lightbox="Каратист" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%BA%D0%B0%D1%80%D0%B0%D1%82%D0%B8%D1%81%D1%82.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BA%D0%B0%D1%80%D0%B0%D1%82%D0%B8%D1%81%D1%82.jpg" data-src="/assets/video/tricks/%D0%BA%D0%B0%D1%80%D0%B0%D1%82%D0%B8%D1%81%D1%82.mp4"></video>
-        <span>Каратист</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BA%D0%B0%D1%82%D1%83%D1%88%D0%BA%D0%B0.mp4" data-lightbox="Катушка"
+        <span>Каратист</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BA%D0%B0%D1%82%D1%83%D1%88%D0%BA%D0%B0.mp4" data-lightbox="Катушка" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%BA%D0%B0%D1%82%D1%83%D1%88%D0%BA%D0%B0.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BA%D0%B0%D1%82%D1%83%D1%88%D0%BA%D0%B0.jpg" data-src="/assets/video/tricks/%D0%BA%D0%B0%D1%82%D1%83%D1%88%D0%BA%D0%B0.mp4"></video>
-        <span>Катушка</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BA%D0%B0%D1%87%D0%B5%D0%BB%D0%B8.mp4" data-lightbox="Качели"
+        <span>Катушка</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BA%D0%B0%D1%87%D0%B5%D0%BB%D0%B8.mp4" data-lightbox="Качели" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%BA%D0%B0%D1%87%D0%B5%D0%BB%D0%B8.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BA%D0%B0%D1%87%D0%B5%D0%BB%D0%B8.jpg" data-src="/assets/video/tricks/%D0%BA%D0%B0%D1%87%D0%B5%D0%BB%D0%B8.mp4"></video>
-        <span>Качели</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BA%D0%BE%D0%BB%D0%B5%D1%81%D0%BE.mp4" data-lightbox="Колесо"
+        <span>Качели</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BA%D0%BE%D0%BB%D0%B5%D0%B1%D0%B0%D0%BD%D0%B8%D0%B5.mp4" data-lightbox="Колебание" data-level="начинающий"
+        style="background-image:url(/assets/img/poster/tricks/%D0%BA%D0%BE%D0%BB%D0%B5%D0%B1%D0%B0%D0%BD%D0%B8%D0%B5.jpg)">
+        <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BA%D0%BE%D0%BB%D0%B5%D0%B1%D0%B0%D0%BD%D0%B8%D0%B5.jpg" data-src="/assets/video/tricks/%D0%BA%D0%BE%D0%BB%D0%B5%D0%B1%D0%B0%D0%BD%D0%B8%D0%B5.mp4"></video>
+        <span>Колебание</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BA%D0%BE%D0%BB%D0%B5%D1%81%D0%BE.mp4" data-lightbox="Колесо" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%BA%D0%BE%D0%BB%D0%B5%D1%81%D0%BE.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BA%D0%BE%D0%BB%D0%B5%D1%81%D0%BE.jpg" data-src="/assets/video/tricks/%D0%BA%D0%BE%D0%BB%D0%B5%D1%81%D0%BE.mp4"></video>
-        <span>Колесо</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BA%D1%80%D1%83%D1%82%D0%BE%D0%B9%20%D0%B2%D0%B8%D1%80%D0%B0%D0%B6.mp4" data-lightbox="Крутой вираж"
+        <span>Колесо</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BA%D1%80%D1%83%D1%82%D0%BE%D0%B9%20%D0%B2%D0%B8%D1%80%D0%B0%D0%B6.mp4" data-lightbox="Крутой вираж" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%BA%D1%80%D1%83%D1%82%D0%BE%D0%B9%20%D0%B2%D0%B8%D1%80%D0%B0%D0%B6.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BA%D1%80%D1%83%D1%82%D0%BE%D0%B9%20%D0%B2%D0%B8%D1%80%D0%B0%D0%B6.jpg" data-src="/assets/video/tricks/%D0%BA%D1%80%D1%83%D1%82%D0%BE%D0%B9%20%D0%B2%D0%B8%D1%80%D0%B0%D0%B6.mp4"></video>
-        <span>Крутой вираж</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BB%D0%BE%D0%B2%D1%83%D1%88%D0%BA%D0%B0.mp4" data-lightbox="Ловушка"
+        <span>Крутой вираж</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BB%D0%BE%D0%B2%D1%83%D1%88%D0%BA%D0%B0.mp4" data-lightbox="Ловушка" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%BB%D0%BE%D0%B2%D1%83%D1%88%D0%BA%D0%B0.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BB%D0%BE%D0%B2%D1%83%D1%88%D0%BA%D0%B0.jpg" data-src="/assets/video/tricks/%D0%BB%D0%BE%D0%B2%D1%83%D1%88%D0%BA%D0%B0.mp4"></video>
-        <span>Ловушка</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BB%D1%83%D1%87%D0%BD%D0%B8%D0%BA.mp4" data-lightbox="Лучник"
+        <span>Ловушка</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BB%D1%83%D1%87%D0%BD%D0%B8%D0%BA.mp4" data-lightbox="Лучник" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%BB%D1%83%D1%87%D0%BD%D0%B8%D0%BA.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BB%D1%83%D1%87%D0%BD%D0%B8%D0%BA.jpg" data-src="/assets/video/tricks/%D0%BB%D1%83%D1%87%D0%BD%D0%B8%D0%BA.mp4"></video>
-        <span>Лучник</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BC%D0%B0%D0%B3%D0%B8%D1%8F%20%D0%BA%D0%B0%D1%81%D0%B0%D0%BD%D0%B8%D1%8F.mp4" data-lightbox="Магия касания"
+        <span>Лучник</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BC%D0%B0%D0%B3%D0%B8%D1%8F%20%D0%BA%D0%B0%D1%81%D0%B0%D0%BD%D0%B8%D1%8F.mp4" data-lightbox="Магия касания" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D0%BC%D0%B0%D0%B3%D0%B8%D1%8F%20%D0%BA%D0%B0%D1%81%D0%B0%D0%BD%D0%B8%D1%8F.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BC%D0%B0%D0%B3%D0%B8%D1%8F%20%D0%BA%D0%B0%D1%81%D0%B0%D0%BD%D0%B8%D1%8F.jpg" data-src="/assets/video/tricks/%D0%BC%D0%B0%D0%B3%D0%B8%D1%8F%20%D0%BA%D0%B0%D1%81%D0%B0%D0%BD%D0%B8%D1%8F.mp4"></video>
-        <span>Магия касания</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BE%D1%81%D0%B2%D0%BE%D0%B1%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5.mp4" data-lightbox="Освобождение"
+        <span>Магия касания</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BD%D0%BE%D0%BD-%D1%81%D1%82%D0%BE%D0%BF.mp4" data-lightbox="Нон-стоп" data-level="средний"
+        style="background-image:url(/assets/img/poster/tricks/%D0%BD%D0%BE%D0%BD-%D1%81%D1%82%D0%BE%D0%BF.jpg)">
+        <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BD%D0%BE%D0%BD-%D1%81%D1%82%D0%BE%D0%BF.jpg" data-src="/assets/video/tricks/%D0%BD%D0%BE%D0%BD-%D1%81%D1%82%D0%BE%D0%BF.mp4"></video>
+        <span>Нон-стоп</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BE%D1%81%D0%B2%D0%BE%D0%B1%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5.mp4" data-lightbox="Освобождение" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%BE%D1%81%D0%B2%D0%BE%D0%B1%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BE%D1%81%D0%B2%D0%BE%D0%B1%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5.jpg" data-src="/assets/video/tricks/%D0%BE%D1%81%D0%B2%D0%BE%D0%B1%D0%BE%D0%B6%D0%B4%D0%B5%D0%BD%D0%B8%D0%B5.mp4"></video>
-        <span>Освобождение</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BF%D0%B5%D1%82%D0%BB%D1%8F.mp4" data-lightbox="Петля"
+        <span>Освобождение</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BF%D0%B5%D1%82%D0%BB%D1%8F.mp4" data-lightbox="Петля" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%BF%D0%B5%D1%82%D0%BB%D1%8F.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BF%D0%B5%D1%82%D0%BB%D1%8F.jpg" data-src="/assets/video/tricks/%D0%BF%D0%B5%D1%82%D0%BB%D1%8F.mp4"></video>
-        <span>Петля</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BF%D0%B5%D1%88%D0%B5%D1%85%D0%BE%D0%B4.mp4" data-lightbox="Пешеход"
+        <span>Петля</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BF%D0%B5%D1%88%D0%B5%D1%85%D0%BE%D0%B4.mp4" data-lightbox="Пешеход" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%BF%D0%B5%D1%88%D0%B5%D1%85%D0%BE%D0%B4.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BF%D0%B5%D1%88%D0%B5%D1%85%D0%BE%D0%B4.jpg" data-src="/assets/video/tricks/%D0%BF%D0%B5%D1%88%D0%B5%D1%85%D0%BE%D0%B4.mp4"></video>
-        <span>Пешеход</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BF%D0%B8%D1%83-%D0%BF%D0%B8%D1%83.mp4" data-lightbox="Пиу-пиу"
+        <span>Пешеход</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BF%D0%B8%D1%83-%D0%BF%D0%B8%D1%83.mp4" data-lightbox="Пиу-пиу" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%BF%D0%B8%D1%83-%D0%BF%D0%B8%D1%83.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BF%D0%B8%D1%83-%D0%BF%D0%B8%D1%83.jpg" data-src="/assets/video/tricks/%D0%BF%D0%B8%D1%83-%D0%BF%D0%B8%D1%83.mp4"></video>
-        <span>Пиу-пиу</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BF%D0%BE%D1%80%D1%82%D0%B0%D0%BB.mp4" data-lightbox="Портал"
+        <span>Пиу-пиу</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BF%D0%BE%D1%80%D1%82%D0%B0%D0%BB.mp4" data-lightbox="Портал" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%BF%D0%BE%D1%80%D1%82%D0%B0%D0%BB.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BF%D0%BE%D1%80%D1%82%D0%B0%D0%BB.jpg" data-src="/assets/video/tricks/%D0%BF%D0%BE%D1%80%D1%82%D0%B0%D0%BB.mp4"></video>
-        <span>Портал</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BF%D1%80%D0%BE%D1%81%D0%BA%D0%B0%D0%BB%D1%8C%D0%B7%D1%8B%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.mp4" data-lightbox="Проскальзывание"
+        <span>Портал</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BF%D1%80%D0%BE%D1%81%D0%BA%D0%B0%D0%BB%D1%8C%D0%B7%D1%8B%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.mp4" data-lightbox="Проскальзывание" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D0%BF%D1%80%D0%BE%D1%81%D0%BA%D0%B0%D0%BB%D1%8C%D0%B7%D1%8B%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BF%D1%80%D0%BE%D1%81%D0%BA%D0%B0%D0%BB%D1%8C%D0%B7%D1%8B%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.jpg" data-src="/assets/video/tricks/%D0%BF%D1%80%D0%BE%D1%81%D0%BA%D0%B0%D0%BB%D1%8C%D0%B7%D1%8B%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5.mp4"></video>
-        <span>Проскальзывание</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BF%D1%80%D0%BE%D1%81%D0%BA%D0%BE%D0%BA.mp4" data-lightbox="Проскок"
+        <span>Проскальзывание</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BF%D1%80%D0%BE%D1%81%D0%BA%D0%BE%D0%BA.mp4" data-lightbox="Проскок" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%BF%D1%80%D0%BE%D1%81%D0%BA%D0%BE%D0%BA.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BF%D1%80%D0%BE%D1%81%D0%BA%D0%BE%D0%BA.jpg" data-src="/assets/video/tricks/%D0%BF%D1%80%D0%BE%D1%81%D0%BA%D0%BE%D0%BA.mp4"></video>
-        <span>Проскок</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D0%BF%D1%80%D1%8B%D0%B3-%D1%81%D0%BA%D0%BE%D0%BA.mp4" data-lightbox="Прыг-скок"
+        <span>Проскок</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BF%D1%80%D1%8B%D0%B3-%D1%81%D0%BA%D0%BE%D0%BA.mp4" data-lightbox="Прыг-скок" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D0%BF%D1%80%D1%8B%D0%B3-%D1%81%D0%BA%D0%BE%D0%BA.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BF%D1%80%D1%8B%D0%B3-%D1%81%D0%BA%D0%BE%D0%BA.jpg" data-src="/assets/video/tricks/%D0%BF%D1%80%D1%8B%D0%B3-%D1%81%D0%BA%D0%BE%D0%BA.mp4"></video>
-        <span>Прыг-скок</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D1%81%D0%B1%D0%B8%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C.mp4" data-lightbox="Сбиватель"
+        <span>Прыг-скок</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D0%BF%D1%83%D0%BB%D1%8C%D1%81%D0%B0%D1%80.mp4" data-lightbox="Пульсар" data-level="средний"
+        style="background-image:url(/assets/img/poster/tricks/%D0%BF%D1%83%D0%BB%D1%8C%D1%81%D0%B0%D1%80.jpg)">
+        <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D0%BF%D1%83%D0%BB%D1%8C%D1%81%D0%B0%D1%80.jpg" data-src="/assets/video/tricks/%D0%BF%D1%83%D0%BB%D1%8C%D1%81%D0%B0%D1%80.mp4"></video>
+        <span>Пульсар</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%81%D0%B1%D0%B8%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C.mp4" data-lightbox="Сбиватель" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D1%81%D0%B1%D0%B8%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%81%D0%B1%D0%B8%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C.jpg" data-src="/assets/video/tricks/%D1%81%D0%B1%D0%B8%D0%B2%D0%B0%D1%82%D0%B5%D0%BB%D1%8C.mp4"></video>
-        <span>Сбиватель</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D1%81%D1%83%D0%BF%D0%B5%D1%80%D0%BB%D0%B0%D1%81%D1%81%D0%BE.mp4" data-lightbox="Суперлассо"
+        <span>Сбиватель</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%81%D0%B5%D0%B7%D0%B0%D0%BC-%D0%B7%D0%B0%D0%BA%D1%80%D0%BE%D0%B9%D1%81%D1%8F.mp4" data-lightbox="Сезам-закройся" data-level="продвинутый"
+        style="background-image:url(/assets/img/poster/tricks/%D1%81%D0%B5%D0%B7%D0%B0%D0%BC-%D0%B7%D0%B0%D0%BA%D1%80%D0%BE%D0%B9%D1%81%D1%8F.jpg)">
+        <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%81%D0%B5%D0%B7%D0%B0%D0%BC-%D0%B7%D0%B0%D0%BA%D1%80%D0%BE%D0%B9%D1%81%D1%8F.jpg" data-src="/assets/video/tricks/%D1%81%D0%B5%D0%B7%D0%B0%D0%BC-%D0%B7%D0%B0%D0%BA%D1%80%D0%BE%D0%B9%D1%81%D1%8F.mp4"></video>
+        <span>Сезам-закройся</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%81%D1%83%D0%BF%D0%B5%D1%80%D0%BB%D0%B0%D1%81%D1%81%D0%BE.mp4" data-lightbox="Суперлассо" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D1%81%D1%83%D0%BF%D0%B5%D1%80%D0%BB%D0%B0%D1%81%D1%81%D0%BE.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%81%D1%83%D0%BF%D0%B5%D1%80%D0%BB%D0%B0%D1%81%D1%81%D0%BE.jpg" data-src="/assets/video/tricks/%D1%81%D1%83%D0%BF%D0%B5%D1%80%D0%BB%D0%B0%D1%81%D1%81%D0%BE.mp4"></video>
-        <span>Суперлассо</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D1%82%D0%B5%D0%BB%D0%B5%D0%BF%D0%BE%D1%80%D1%82.mp4" data-lightbox="Телепорт"
+        <span>Суперлассо</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%82%D0%B5%D0%BB%D0%B5%D0%BF%D0%BE%D1%80%D1%82.mp4" data-lightbox="Телепорт" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D1%82%D0%B5%D0%BB%D0%B5%D0%BF%D0%BE%D1%80%D1%82.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%82%D0%B5%D0%BB%D0%B5%D0%BF%D0%BE%D1%80%D1%82.jpg" data-src="/assets/video/tricks/%D1%82%D0%B5%D0%BB%D0%B5%D0%BF%D0%BE%D1%80%D1%82.mp4"></video>
-        <span>Телепорт</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D1%82%D0%B5%D0%BD%D0%BD%D0%B8%D1%81.mp4" data-lightbox="Теннис"
+        <span>Телепорт</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%82%D0%B5%D0%BD%D0%BD%D0%B8%D1%81.mp4" data-lightbox="Теннис" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D1%82%D0%B5%D0%BD%D0%BD%D0%B8%D1%81.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%82%D0%B5%D0%BD%D0%BD%D0%B8%D1%81.jpg" data-src="/assets/video/tricks/%D1%82%D0%B5%D0%BD%D0%BD%D0%B8%D1%81.mp4"></video>
-        <span>Теннис</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D0%BA%D0%BE%D0%BB%D1%8C%D1%86%D0%BE.mp4" data-lightbox="Турбокольцо"
+        <span>Теннис</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D0%B2%D0%B5%D0%BD%D0%B8%D0%BA.mp4" data-lightbox="Турбовеник" data-level="средний"
+        style="background-image:url(/assets/img/poster/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D0%B2%D0%B5%D0%BD%D0%B8%D0%BA.jpg)">
+        <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D0%B2%D0%B5%D0%BD%D0%B8%D0%BA.jpg" data-src="/assets/video/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D0%B2%D0%B5%D0%BD%D0%B8%D0%BA.mp4"></video>
+        <span>Турбовеник</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D0%BA%D0%BE%D0%BB%D1%8C%D1%86%D0%BE.mp4" data-lightbox="Турбокольцо" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D0%BA%D0%BE%D0%BB%D1%8C%D1%86%D0%BE.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D0%BA%D0%BE%D0%BB%D1%8C%D1%86%D0%BE.jpg" data-src="/assets/video/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D0%BA%D0%BE%D0%BB%D1%8C%D1%86%D0%BE.mp4"></video>
-        <span>Турбокольцо</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D1%83%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0.mp4" data-lightbox="Турбоукладка"
+        <span>Турбокольцо</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D1%83%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0.mp4" data-lightbox="Турбоукладка" data-level="продвинутый"
         style="background-image:url(/assets/img/poster/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D1%83%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D1%83%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0.jpg" data-src="/assets/video/tricks/%D1%82%D1%83%D1%80%D0%B1%D0%BE%D1%83%D0%BA%D0%BB%D0%B0%D0%B4%D0%BA%D0%B0.mp4"></video>
-        <span>Турбоукладка</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D1%84%D1%80%D0%B8%D1%81%D1%82%D0%B0%D0%B9%D0%BB.mp4" data-lightbox="Фристайл"
+        <span>Турбоукладка</span><small class="trick-level">Продвинутый</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%84%D1%80%D0%B8%D1%81%D1%82%D0%B0%D0%B9%D0%BB.mp4" data-lightbox="Фристайл" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D1%84%D1%80%D0%B8%D1%81%D1%82%D0%B0%D0%B9%D0%BB.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%84%D1%80%D0%B8%D1%81%D1%82%D0%B0%D0%B9%D0%BB.jpg" data-src="/assets/video/tricks/%D1%84%D1%80%D0%B8%D1%81%D1%82%D0%B0%D0%B9%D0%BB.mp4"></video>
-        <span>Фристайл</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D1%88%D0%B0%D0%B3-%D0%BF%D0%BE%D0%B2%D0%BE%D1%80%D0%BE%D1%82.mp4" data-lightbox="Шаг-поворот"
+        <span>Фристайл</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%88%D0%B0%D0%B3-%D0%BF%D0%BE%D0%B2%D0%BE%D1%80%D0%BE%D1%82.mp4" data-lightbox="Шаг-поворот" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D1%88%D0%B0%D0%B3-%D0%BF%D0%BE%D0%B2%D0%BE%D1%80%D0%BE%D1%82.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%88%D0%B0%D0%B3-%D0%BF%D0%BE%D0%B2%D0%BE%D1%80%D0%BE%D1%82.jpg" data-src="/assets/video/tricks/%D1%88%D0%B0%D0%B3-%D0%BF%D0%BE%D0%B2%D0%BE%D1%80%D0%BE%D1%82.mp4"></video>
-        <span>Шаг-поворот</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D1%88%D0%B0%D1%80%D0%BE%D0%B1%D0%BE%D0%BB.mp4" data-lightbox="Шаробол"
+        <span>Шаг-поворот</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%88%D0%B0%D1%80%D0%BE%D0%B1%D0%BE%D0%BB.mp4" data-lightbox="Шаробол" data-level="средний"
         style="background-image:url(/assets/img/poster/tricks/%D1%88%D0%B0%D1%80%D0%BE%D0%B1%D0%BE%D0%BB.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%88%D0%B0%D1%80%D0%BE%D0%B1%D0%BE%D0%BB.jpg" data-src="/assets/video/tricks/%D1%88%D0%B0%D1%80%D0%BE%D0%B1%D0%BE%D0%BB.mp4"></video>
-        <span>Шаробол</span><i class="trick-go">Смотреть</i></a>
-      <a class="trick" href="/assets/video/tricks/%D1%88%D1%82%D0%BE%D0%BF%D0%BE%D1%80.mp4" data-lightbox="Штопор"
+        <span>Шаробол</span><small class="trick-level">Средний</small><i class="trick-go">Смотреть</i></a>
+      <a class="trick" href="/assets/video/tricks/%D1%88%D1%82%D0%BE%D0%BF%D0%BE%D1%80.mp4" data-lightbox="Штопор" data-level="начинающий"
         style="background-image:url(/assets/img/poster/tricks/%D1%88%D1%82%D0%BE%D0%BF%D0%BE%D1%80.jpg)">
         <video muted loop playsinline preload="none" poster="/assets/img/poster/tricks/%D1%88%D1%82%D0%BE%D0%BF%D0%BE%D1%80.jpg" data-src="/assets/video/tricks/%D1%88%D1%82%D0%BE%D0%BF%D0%BE%D1%80.mp4"></video>
-        <span>Штопор</span><i class="trick-go">Смотреть</i></a>
+        <span>Штопор</span><small class="trick-level">Начинающий</small><i class="trick-go">Смотреть</i></a>
     </div>
   </div>
 </section>
@@ -329,7 +359,7 @@
   </div>
 </footer>
 
-<script src="/v2/page.js?v=10" defer></script>
+<script src="/v2/page.js?v=11" defer></script>
 <script src="/v2/motion.js?v=7" defer></script>
 </body>
 </html>

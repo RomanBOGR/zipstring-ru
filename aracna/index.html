@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://zipstring.ru/aracna/">
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/GolosText-Black.woff2?v=2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/Exo2-Regular.woff2?v=2" crossorigin>
-<link rel="stylesheet" href="/v2/style.css?v=66">
+<link rel="stylesheet" href="/v2/style.css?v=72">
 </head>
 <body>
 
@@ -28,7 +28,7 @@
       <a href="/instructions/">Инструкции</a>
       <a href="/faq/">Вопросы</a>
       <a href="/about/">О бренде</a></nav>
-    <a href="/products/" class="btn btn-teal hdr-buy">Купить</a>
+    <a href="/products/" class="btn btn-teal hdr-buy">Модели</a>
     <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav">
       <span></span><span></span><span></span>
     </button>
@@ -39,20 +39,21 @@
 <section class="product">
   <div class="wrap product-in">
     <div class="product-media" data-swatch-target>
-      <img src="/v2/assets/product-aracna.webp?v=3" alt="ZipString Aracna" width="1298" height="900">
+      <img src="/v2/assets/product-aracna.webp?v=3" data-cms-image="product.aracna.main" alt="ZipString Aracna" width="1298" height="900">
+
     </div>
     <div class="product-info">
-      <span class="pill pill-light">В продаже</span>
+      <span class="pill pill-light">Скоро в продаже</span>
       <h1 class="h1">Aracna</h1>
-      <p class="product-tagline">Запуск и возврат нити</p>
-      <p class="lead">Aracna запускает нить и возвращает её обратно нажатием кнопки. Попробуйте движения с возвратом и трюки двумя руками.</p>
-      <div class="product-price">Цена на маркетплейсе</div>
+      <p class="product-tagline" data-cms-text="product.aracna.tagline">Запуск и возврат нити</p>
+      <p class="lead" data-cms-text="product.aracna.lead">Aracna запускает нить и возвращает её обратно нажатием кнопки. Попробуйте движения с возвратом и трюки двумя руками.</p>
+      <div class="product-price">Цена появится позже</div>
       <div class="swatches" data-swatches><button type="button" style="--c:#4CC4F2" aria-pressed="true" aria-label="Aesthetic Aqua" data-img="/v2/assets/product-aracna.webp?v=3" data-name="Aesthetic Aqua"></button><span class="swatch-name">Aesthetic Aqua</span></div>
       <div class="product-btns">
-        <a href="https://www.wildberries.ru/seller/abumba" class="btn btn-blue">Магазин на Wildberries</a>
-        <a href="https://www.ozon.ru/seller/abumba-s-zabotoy-o-malyshah/" class="btn btn-outline">Магазин на Ozon</a>
+        <span class="btn btn-blue is-disabled">Скоро в продаже</span>
       </div>
-      <p class="product-note">На странице продавца выберите модель. Цена, наличие и доставка — по условиям маркетплейса · гарантия 1 год.</p>
+      <p class="product-note">Гарантия на устройство — 1 год.</p>
+      <p class="product-note"><a href="/instructions-aracna/">Видеоинструкция Aracna →</a></p>
     </div>
   </div>
 </section>
@@ -93,6 +94,7 @@
       <div><span class="eyebrow">Трюки</span><h2 class="h2">Начни с этих</h2></div>
       <a href="/tricks/" class="btn btn-white">Вся библиотека</a>
     </div>
+
     <div class="tricks-grid" data-reveal-group>
       <a class="trick" href="/assets/video/tricks/%D1%82%D0%B5%D0%BB%D0%B5%D0%BF%D0%BE%D1%80%D1%82.mp4" data-lightbox="Телепорт"
         style="background-image:url(/assets/img/poster/tricks/%D1%82%D0%B5%D0%BB%D0%B5%D0%BF%D0%BE%D1%80%D1%82.jpg)">
@@ -114,7 +116,7 @@
   </div>
 </section>
 
-<section class="sec">
+<section class="sec" id="in-action">
   <div class="wrap">
     <span class="eyebrow">В движении</span>
     <h2 class="h2" data-reveal>Как это выглядит вживую</h2>
@@ -125,12 +127,62 @@
   </div>
 </section>
 <section class="sec is-soft">
+  <div class="wrap split">
+    <div class="split-txt" data-reveal>
+      <span class="eyebrow">Идея для подарка</span>
+      <h2 class="h2">Подари момент восхищения</h2>
+      <div class="prose"><p>Нить взлетает от одного нажатия, а дальше хочется показать её всем вокруг. ZipString Aracna — подарок, с которым можно сразу начать играть и пробовать трюки.</p></div>
+    </div>
+    <figure class="split-pic" data-reveal>
+      <img src="/v2/assets/photo/aracna-gift.webp?v=3" alt="Человек с голубым ZipString Aracna и летающей нитью" loading="lazy" width="850" height="1250">
+    </figure>
+  </div>
+</section><section class="sec ">
+  <div class="wrap split is-flip">
+    <div class="split-txt" data-reveal>
+      <span class="eyebrow">Как играть</span>
+      <h2 class="h2">Запускай. Возвращай. Удивляй.</h2>
+      <div class="prose"><p>Нажми кнопку, чтобы запустить петлю в воздух. Нажми ещё раз — нить вернётся в устройство. Осваивай движения с возвратом и придумывай свои связки.</p></div>
+    </div>
+    <figure class="split-pic" data-reveal>
+      <img src="/v2/assets/photo/aracna-launch.webp?v=3" alt="Два кадра запуска и возврата нити ZipString Aracna" loading="lazy" width="1400" height="704">
+    </figure>
+  </div>
+</section>
+<section class="sec is-soft">
   <div class="wrap">
     <span class="eyebrow">Как выглядит</span>
     <h2 class="h2" data-reveal>Устройство в руке</h2>
     <div class="gallery" data-reveal-group>
-      <figure><img src="/v2/assets/photo/pkg-aracna.webp?v=3" alt="Упаковка ZipString Aracna" loading="lazy" width="1200" height="1490" style="aspect-ratio:1200/1490"><figcaption>Упаковка Aracna с информацией на русском</figcaption></figure>
+      <figure><a href="/v2/assets/photo/pkg-aracna.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Упаковка ZipString Aracna"><img src="/v2/assets/photo/pkg-aracna.webp?v=3" alt="Упаковка ZipString Aracna" loading="lazy" width="1200" height="1490" style="aspect-ratio:1200/1490"></a><figcaption>Упаковка Aracna с информацией на русском</figcaption></figure>
     </div>
+  </div>
+</section>
+<section class="sec is-soft">
+  <div class="wrap">
+    <span class="eyebrow">Идеи для игры</span>
+    <h2 class="h2" data-reveal>Больше поводов удивлять</h2>
+    <div class="gallery" data-reveal-group>
+      <figure><a href="/v2/assets/photo/aracna-info-1.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Голубой ZipString Aracna и сменные нити"><img src="/v2/assets/photo/aracna-info-1.webp?v=3" alt="Голубой ZipString Aracna и сменные нити" loading="lazy" width="1080" height="1080" style="aspect-ratio:1080/1080"></a><figcaption>Нить для каждого нового трюка</figcaption></figure>
+      <figure><a href="/v2/assets/photo/aracna-info-2.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Светящаяся нить рядом с ZipString Aracna"><img src="/v2/assets/photo/aracna-info-2.webp?v=3" alt="Светящаяся нить рядом с ZipString Aracna" loading="lazy" width="1080" height="1080" style="aspect-ratio:1080/1080"></a><figcaption>Нить в новом свете</figcaption></figure>
+      <figure><a href="/v2/assets/photo/aracna-info-3.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Кнопки и индикаторы ZipString Aracna"><img src="/v2/assets/photo/aracna-info-3.webp?v=3" alt="Кнопки и индикаторы ZipString Aracna" loading="lazy" width="1080" height="1080" style="aspect-ratio:1080/1080"></a><figcaption>Управляй движением нити</figcaption></figure>
+      <figure><a href="/v2/assets/photo/aracna-info-4.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Запуск и возврат нити ZipString Aracna"><img src="/v2/assets/photo/aracna-info-4.webp?v=3" alt="Запуск и возврат нити ZipString Aracna" loading="lazy" width="1080" height="1080" style="aspect-ratio:1080/1080"></a><figcaption>Запускай и возвращай одним нажатием</figcaption></figure>
+      <figure><a href="/v2/assets/photo/aracna-info-5.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Голубой ZipString Aracna в действии"><img src="/v2/assets/photo/aracna-info-5.webp?v=3" alt="Голубой ZipString Aracna в действии" loading="lazy" width="1080" height="1080" style="aspect-ratio:1080/1080"></a><figcaption>Лови взгляды каждым движением</figcaption></figure>
+      <figure><a href="/v2/assets/photo/aracna-info-6.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Нити и разъём зарядки ZipString Aracna"><img src="/v2/assets/photo/aracna-info-6.webp?v=3" alt="Нити и разъём зарядки ZipString Aracna" loading="lazy" width="1080" height="1080" style="aspect-ratio:1080/1080"></a><figcaption>Заряди и возвращайся к игре</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="sec is-soft">
+  <div class="wrap">
+    <span class="eyebrow">Официальные материалы ZipString</span>
+    <h2 class="h2" data-reveal>Ещё больше видео</h2>
+    <div class="media-grid"><figure><video src="/assets/video/aracna-demo-1.mp4" poster="/assets/img/poster/aracna-demo-1.jpg" aria-label="Aracna в действии" controls playsinline preload="metadata"></video><figcaption>Aracna в действии</figcaption></figure>
+      <figure><video src="/assets/video/aracna-demo-2.mp4" poster="/assets/img/poster/aracna-demo-2.jpg" aria-label="Игра двумя устройствами" controls playsinline preload="metadata"></video><figcaption>Игра двумя устройствами</figcaption></figure>
+      <figure><video src="/assets/video/aracna-demo-3.mp4" poster="/assets/img/poster/aracna-demo-3.jpg" aria-label="Манжета на запястье" controls playsinline preload="metadata"></video><figcaption>Манжета на запястье</figcaption></figure>
+      <figure><video src="/assets/video/aracna-portal.mp4" poster="/assets/img/poster/aracna-portal.jpg" aria-label="Портал и лучник" controls playsinline preload="metadata"></video><figcaption>Портал и лучник</figcaption></figure>
+      <figure><video src="/assets/video/aracna-web-splat.mp4" poster="/assets/img/poster/aracna-web-splat.jpg" aria-label="Трюк Web Splat" controls playsinline preload="metadata"></video><figcaption>Трюк Web Splat</figcaption></figure>
+      <figure><video src="/assets/video/aracna-blast.mp4" poster="/assets/img/poster/aracna-blast.jpg" aria-label="Трюк Blast" controls playsinline preload="metadata"></video><figcaption>Трюк Blast</figcaption></figure>
+      <figure><video src="/assets/video/aracna-lasso.mp4" poster="/assets/img/poster/aracna-lasso.jpg" aria-label="Трюк Lasso" controls playsinline preload="metadata"></video><figcaption>Трюк Lasso</figcaption></figure></div>
   </div>
 </section>
 <section class="sec is-soft">
@@ -161,10 +213,9 @@
   <div class="wrap">
     <span class="eyebrow">Запускай. Удивляй.</span>
     <h2 class="h2">Запусти свою нить</h2>
-    <p>Выберите модель в магазине продавца. Цена и наличие указаны на маркетплейсе.</p>
+    <p>ZipString скоро появится в продаже. А пока выбирай модель и осваивай трюки.</p>
     <div class="cta-btns">
-      <a href="https://www.wildberries.ru/seller/abumba" class="btn btn-teal">Магазин на Wildberries</a>
-      <a href="https://www.ozon.ru/seller/abumba-s-zabotoy-o-malyshah/" class="btn btn-white">Магазин на Ozon</a>
+      <span class="btn btn-teal is-disabled">Скоро в продаже</span>
     </div>
   </div>
 </section>
@@ -216,7 +267,7 @@
   </div>
 </footer>
 
-<script src="/v2/page.js?v=10" defer></script>
+<script src="/v2/page.js?v=11" defer></script>
 <script src="/v2/motion.js?v=7" defer></script>
 </body>
 </html>

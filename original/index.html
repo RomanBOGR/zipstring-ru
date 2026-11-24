@@ -14,7 +14,7 @@
 <link rel="canonical" href="https://zipstring.ru/original/">
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/GolosText-Black.woff2?v=2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/Exo2-Regular.woff2?v=2" crossorigin>
-<link rel="stylesheet" href="/v2/style.css?v=66">
+<link rel="stylesheet" href="/v2/style.css?v=72">
 </head>
 <body>
 
@@ -28,7 +28,7 @@
       <a href="/instructions/">Инструкции</a>
       <a href="/faq/">Вопросы</a>
       <a href="/about/">О бренде</a></nav>
-    <a href="/products/" class="btn btn-teal hdr-buy">Купить</a>
+    <a href="/products/" class="btn btn-teal hdr-buy">Модели</a>
     <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav">
       <span></span><span></span><span></span>
     </button>
@@ -39,20 +39,21 @@
 <section class="product">
   <div class="wrap product-in">
     <div class="product-media" data-swatch-target>
-      <img src="/v2/assets/product-original.webp?v=3" alt="ZipString Original" width="1298" height="900">
+      <img src="/v2/assets/product-original.webp?v=3" data-cms-image="product.original.main" alt="ZipString Original" width="1298" height="900">
+      <img class="product-photo" src="/v2/assets/photo/hand-red.webp?v=3" alt="ZipString Original красного цвета в руке" width="851" height="851">
     </div>
     <div class="product-info">
-      <span class="pill pill-light">В продаже</span>
+      <span class="pill pill-light">Скоро в продаже</span>
       <h1 class="h1">Original</h1>
-      <p class="product-tagline">Модель, с которой начался ZipString</p>
-      <p class="lead">Два синхронных мотора разгоняют закольцованную нить, и петля парит в воздухе, повторяя движение руки. Та самая модель, с которой ZipString увидел весь мир.</p>
-      <div class="product-price">Цена на маркетплейсе</div>
-      <div class="swatches" data-swatches><button type="button" style="--c:#E71E25" aria-pressed="true" aria-label="Rockit Red" data-img="/v2/assets/product-original.webp?v=3" data-name="Rockit Red"></button><button type="button" style="--c:#1E62AE" aria-pressed="false" aria-label="Bodacious Blue" data-img="/v2/assets/product-original-blue.webp?v=3" data-name="Bodacious Blue"></button><span class="swatch-name">Rockit Red</span></div>
+      <p class="product-tagline" data-cms-text="product.original.tagline">Модель, с которой начался ZipString</p>
+      <p class="lead" data-cms-text="product.original.lead">Два синхронных мотора разгоняют закольцованную нить, и петля парит в воздухе, повторяя движение руки. Та самая модель, с которой ZipString увидел весь мир.</p>
+      <div class="product-price">Цена появится позже</div>
+      <div class="swatches" data-swatches><button type="button" style="--c:#E71E25" aria-pressed="true" aria-label="Rockit Red" data-img="/v2/assets/product-original.webp?v=3" data-name="Rockit Red" data-photo="/v2/assets/photo/hand-red.webp?v=3"></button><button type="button" style="--c:#1E62AE" aria-pressed="false" aria-label="Bodacious Blue" data-img="/v2/assets/product-original-blue.webp?v=3" data-name="Bodacious Blue" data-photo="/v2/assets/photo/hand-blue.webp?v=3"></button><span class="swatch-name">Rockit Red</span></div>
       <div class="product-btns">
-        <a href="https://www.wildberries.ru/seller/abumba" class="btn btn-blue">Магазин на Wildberries</a>
-        <a href="https://www.ozon.ru/seller/abumba-s-zabotoy-o-malyshah/" class="btn btn-outline">Магазин на Ozon</a>
+        <span class="btn btn-blue is-disabled">Скоро в продаже</span>
       </div>
-      <p class="product-note">На странице продавца выберите модель. Цена, наличие и доставка — по условиям маркетплейса · гарантия 1 год.</p>
+      <p class="product-note">Гарантия на устройство — 1 год.</p>
+      <p class="product-note"><a href="/instructions/">Видеоинструкция Original →</a></p>
     </div>
   </div>
 </section>
@@ -95,6 +96,7 @@
       <div><span class="eyebrow">Трюки</span><h2 class="h2">Начни с этих</h2></div>
       <a href="/tricks/" class="btn btn-white">Вся библиотека</a>
     </div>
+
     <div class="tricks-grid" data-reveal-group>
       <a class="trick" href="/assets/video/tricks/%D0%BB%D1%83%D1%87%D0%BD%D0%B8%D0%BA.mp4" data-lightbox="Лучник"
         style="background-image:url(/assets/img/poster/tricks/%D0%BB%D1%83%D1%87%D0%BD%D0%B8%D0%BA.jpg)">
@@ -116,7 +118,7 @@
   </div>
 </section>
 
-<section class="sec">
+<section class="sec" id="in-action">
   <div class="wrap">
     <span class="eyebrow">В движении</span>
     <h2 class="h2" data-reveal>Как это выглядит вживую</h2>
@@ -126,14 +128,55 @@
     <p class="note">Полминуты про то, как устроен Original и что он умеет.</p>
   </div>
 </section>
+<section class="sec ">
+  <div class="wrap split">
+    <div class="split-txt" data-reveal>
+      <span class="eyebrow">В движении</span>
+      <h2 class="h2">Петля следует за рукой</h2>
+      <div class="prose"><p>Проведи рукой — и нить повторит движение в воздухе. Начни с простых фигур, а потом загляни в библиотеку трюков за новыми идеями.</p></div>
+    </div>
+    <figure class="split-pic" data-reveal>
+      <img src="/v2/assets/photo/original-action.webp?v=3" alt="ZipString Original красного цвета в движении" loading="lazy" width="620" height="890">
+    </figure>
+  </div>
+</section>
 <section class="sec is-soft">
   <div class="wrap">
     <span class="eyebrow">Как выглядит</span>
     <h2 class="h2" data-reveal>Устройство в руке</h2>
     <div class="gallery" data-reveal-group>
-      <figure><img src="/v2/assets/photo/hand-red.webp?v=3" alt="ZipString Original красного цвета в руке" loading="lazy" width="851" height="851" style="aspect-ratio:851/851"><figcaption>Rockit Red</figcaption></figure>
-      <figure><img src="/v2/assets/photo/hand-blue.webp?v=3" alt="ZipString Original синего цвета в руке" loading="lazy" width="851" height="851" style="aspect-ratio:851/851"><figcaption>Bodacious Blue</figcaption></figure>
+      <figure><a href="/v2/assets/photo/hand-red.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: ZipString Original красного цвета в руке"><img src="/v2/assets/photo/hand-red.webp?v=3" alt="ZipString Original красного цвета в руке" loading="lazy" width="851" height="851" style="aspect-ratio:851/851"></a><figcaption>Rockit Red</figcaption></figure>
+      <figure><a href="/v2/assets/photo/hand-blue.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: ZipString Original синего цвета в руке"><img src="/v2/assets/photo/hand-blue.webp?v=3" alt="ZipString Original синего цвета в руке" loading="lazy" width="851" height="851" style="aspect-ratio:851/851"></a><figcaption>Bodacious Blue</figcaption></figure>
     </div>
+  </div>
+</section>
+<section class="sec is-soft">
+  <div class="wrap">
+    <span class="eyebrow">Идеи для игры</span>
+    <h2 class="h2" data-reveal>Больше поводов удивлять</h2>
+    <div class="gallery" data-reveal-group>
+      <figure><a href="/v2/assets/photo/original-info-1.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Original с летающей нитью и примерами трюков"><img src="/v2/assets/photo/original-info-1.webp?v=3" alt="Original с летающей нитью и примерами трюков" loading="lazy" width="1280" height="1280" style="aspect-ratio:1280/1280"></a><figcaption>Нить оживает в воздухе</figcaption></figure>
+      <figure><a href="/v2/assets/photo/original-info-2.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: ZipString Original на шоу Shark Tank"><img src="/v2/assets/photo/original-info-2.webp?v=3" alt="ZipString Original на шоу Shark Tank" loading="lazy" width="1280" height="1280" style="aspect-ratio:1280/1280"></a><figcaption>ZipString на шоу Shark Tank</figcaption></figure>
+      <figure><a href="/v2/assets/photo/original-info-3.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Примеры трюков с ZipString Original"><img src="/v2/assets/photo/original-info-3.webp?v=3" alt="Примеры трюков с ZipString Original" loading="lazy" width="1280" height="1280" style="aspect-ratio:1280/1280"></a><figcaption>Свой трюк найдётся для каждого</figcaption></figure>
+      <figure><a href="/v2/assets/photo/original-info-4.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Ребёнок играет с ZipString Original"><img src="/v2/assets/photo/original-info-4.webp?v=3" alt="Ребёнок играет с ZipString Original" loading="lazy" width="1280" height="1280" style="aspect-ratio:1280/1280"></a><figcaption>Игра, которую хочется показать друзьям</figcaption></figure>
+      <figure><a href="/v2/assets/photo/original-info-5.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: ZipString Original и летающая нить"><img src="/v2/assets/photo/original-info-5.webp?v=3" alt="ZipString Original и летающая нить" loading="lazy" width="1280" height="1280" style="aspect-ratio:1280/1280"></a><figcaption>Запускай и удивляй</figcaption></figure>
+      <figure><a href="/v2/assets/photo/original-info-6.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Кнопка и разъём зарядки синего ZipString Original"><img src="/v2/assets/photo/original-info-6.webp?v=3" alt="Кнопка и разъём зарядки синего ZipString Original" loading="lazy" width="1280" height="1280" style="aspect-ratio:1280/1280"></a><figcaption>Всё начинается с одного нажатия</figcaption></figure>
+      <figure><a href="/v2/assets/photo/original-info-7.webp?v=3" target="_blank" rel="noopener" aria-label="Открыть изображение: Красный ZipString Original и нити разной длины"><img src="/v2/assets/photo/original-info-7.webp?v=3" alt="Красный ZipString Original и нити разной длины" loading="lazy" width="1280" height="1280" style="aspect-ratio:1280/1280"></a><figcaption>Меняй нить — пробуй новое</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section class="sec is-soft">
+  <div class="wrap">
+    <span class="eyebrow">Официальные материалы ZipString</span>
+    <h2 class="h2" data-reveal>Ещё больше видео</h2>
+    <div class="media-grid"><figure><video src="/assets/video/original-demo-1.mp4" poster="/assets/img/poster/original-demo-1.jpg" aria-label="Original на прогулке" controls playsinline preload="metadata"></video><figcaption>Original на прогулке</figcaption></figure>
+      <figure><video src="/assets/video/original-demo-2.mp4" poster="/assets/img/poster/original-demo-2.jpg" aria-label="Трюк «Штопор»" controls playsinline preload="metadata"></video><figcaption>Трюк «Штопор»</figcaption></figure>
+      <figure><video src="/assets/video/original-demo-3.mp4" poster="/assets/img/poster/original-demo-3.jpg" aria-label="Трюк The Spray" controls playsinline preload="metadata"></video><figcaption>Трюк The Spray</figcaption></figure>
+      <figure><video src="/assets/video/original-demo-4.mp4" poster="/assets/img/poster/original-demo-4.jpg" aria-label="Трюк «Балерина»" controls playsinline preload="metadata"></video><figcaption>Трюк «Балерина»</figcaption></figure>
+      <figure><video src="/assets/video/original-demo-5.mp4" poster="/assets/img/poster/original-demo-5.jpg" aria-label="Трюк «Пони»" controls playsinline preload="metadata"></video><figcaption>Трюк «Пони»</figcaption></figure>
+      <figure><video src="/assets/video/original-demo-6.mp4" poster="/assets/img/poster/original-demo-6.jpg" aria-label="Красный Original крупным планом" controls playsinline preload="metadata"></video><figcaption>Красный Original крупным планом</figcaption></figure>
+      <figure><video src="/assets/video/original-demo-7.mp4" poster="/assets/img/poster/original-demo-7.jpg" aria-label="Первое знакомство с Original" controls playsinline preload="metadata"></video><figcaption>Первое знакомство с Original</figcaption></figure>
+      <figure><video src="/assets/video/original-demo-8.mp4" poster="/assets/img/poster/original-demo-8.jpg" aria-label="Original на улице" controls playsinline preload="metadata"></video><figcaption>Original на улице</figcaption></figure></div>
   </div>
 </section>
 <section class="sec is-soft">
@@ -158,7 +201,7 @@
       <details class="qa"><summary>Как играть безопасно?</summary><p>Соблюдайте инструкцию: не наматывайте нить на пальцы и не направляйте устройство в лицо. Детям младше 8 лет нужен присмотр взрослых.</p></details>
       <details class="qa"><summary>Долго ли держит заряд?</summary><p>3–4 часа активной игры, полная зарядка занимает 1,5–2 часа по USB-C. Батареек не нужно.</p></details>
       <details class="qa"><summary>Можно ли играть на улице?</summary><p>Да, но избегайте ветра и влаги: ветер сбивает петлю с оси, а вода вредит механизму. Не давайте нити мести землю — так в ролики попадает грязь.</p></details>
-      <details class="qa"><summary>Как проверить оригинальность?</summary><p>Сверьте продавца в карточке маркетплейса с официальным магазином. У дистрибьютора можно запросить документы о соответствии ТР ТС 008/2011; гарантия на устройство — 1 год.</p></details>
+      <details class="qa"><summary>Как проверить оригинальность?</summary><p>У официального дистрибьютора можно запросить документы о соответствии ТР ТС 008/2011; гарантия на устройство — 1 год.</p></details>
     </div>
   </div>
 </section>
@@ -168,10 +211,9 @@
   <div class="wrap">
     <span class="eyebrow">Запускай. Удивляй.</span>
     <h2 class="h2">Запусти свою нить</h2>
-    <p>Выберите модель в магазине продавца. Цена и наличие указаны на маркетплейсе.</p>
+    <p>ZipString скоро появится в продаже. А пока выбирай модель и осваивай трюки.</p>
     <div class="cta-btns">
-      <a href="https://www.wildberries.ru/seller/abumba" class="btn btn-teal">Магазин на Wildberries</a>
-      <a href="https://www.ozon.ru/seller/abumba-s-zabotoy-o-malyshah/" class="btn btn-white">Магазин на Ozon</a>
+      <span class="btn btn-teal is-disabled">Скоро в продаже</span>
     </div>
   </div>
 </section>
@@ -223,7 +265,7 @@
   </div>
 </footer>
 
-<script src="/v2/page.js?v=10" defer></script>
+<script src="/v2/page.js?v=11" defer></script>
 <script src="/v2/motion.js?v=7" defer></script>
 </body>
 </html>

@@ -18,6 +18,7 @@
         python3 v2/check.py --selftest
 """
 import json, subprocess, sys, tempfile, os
+from pathlib import Path
 
 PAGES = ['', 'original/', 'aracna/', 'products/', 'tricks/', 'faq/', 'about/',
          'contact/', 'instructions/', 'instructions-aracna/', 'privacy/', 'terms/', 'quiz/']
@@ -32,7 +33,8 @@ FONTS = {name: os.path.join(os.path.dirname(__file__), 'fonts', file)
                             ('Golos Text', 'GolosText-Black.woff2'),
                             ('Exo 2', 'Exo2-Regular.woff2')]}
 
-PW = '/Users/macbook/.npm/_npx/705bc6b22212b352/node_modules/playwright/index.mjs'
+PW_MODULE = Path(__file__).resolve().parents[1] / 'admin/node_modules/playwright/index.mjs'
+PW = PW_MODULE.as_uri()
 
 COLLECT = r'''
 import { chromium } from '%s';
@@ -169,6 +171,8 @@ def main():
     if '--selftest' in sys.argv:
         return selftest()
     base = next((a for a in sys.argv[1:] if a.startswith('http')), 'http://localhost:8811')
+    if not PW_MODULE.is_file():
+        raise RuntimeError('Install browser check dependency: npm ci --prefix admin')
     with tempfile.NamedTemporaryFile('w', suffix='.mjs', delete=False) as f:
         f.write(COLLECT); tmp = f.name
     try:

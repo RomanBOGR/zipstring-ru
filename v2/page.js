@@ -61,6 +61,23 @@
     cards.forEach(function (c) { io.observe(c.querySelector('video')); });
   })();
 
+  // Уровни сложности действуют только в полной библиотеке.
+  (function () {
+    var filters = document.querySelector('.trick-filters');
+    if (!filters) return;
+    var cards = document.querySelectorAll('.tricks-grid .trick[data-level]');
+    filters.addEventListener('click', function (e) {
+      var button = e.target.closest('button[data-level]');
+      if (!button || !filters.contains(button)) return;
+      filters.querySelectorAll('button').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(b === button));
+      });
+      cards.forEach(function (card) {
+        card.hidden = button.dataset.level !== 'all' && card.dataset.level !== button.dataset.level;
+      });
+    });
+  })();
+
   // Кружки цвета переключают карточку товара
   (function () {
     document.querySelectorAll('[data-swatches]').forEach(function (box) {
@@ -73,6 +90,11 @@
         if (!b) return;
         box.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
         img.src = b.dataset.img;
+        var photo = scope.querySelector('.product-photo');
+        if (photo && b.dataset.photo) {
+          photo.src = b.dataset.photo;
+          photo.alt = 'ZipString Original — ' + b.dataset.name + ' в руке';
+        }
         name.textContent = b.dataset.name;
       });
     });

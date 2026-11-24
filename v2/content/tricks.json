@@ -1,0 +1,291 @@
+{
+  "амплитуда": {
+    "title": "Амплитуда",
+    "level": "средний",
+    "featured": false
+  },
+  "барбершоп": {
+    "title": "Барбершоп",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "бесконечность": {
+    "title": "Бесконечность",
+    "level": "средний",
+    "featured": true,
+    "featured_order": 4
+  },
+  "бесконечный смычок": {
+    "title": "Бесконечный смычок",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "боулинг": {
+    "title": "Боулинг",
+    "level": "начинающий",
+    "featured": false
+  },
+  "вкусное попадание": {
+    "title": "Вкусное попадание",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "воздушное колесо": {
+    "title": "Воздушное колесо",
+    "level": "начинающий",
+    "featured": false
+  },
+  "воздушный коридор": {
+    "title": "Воздушный коридор",
+    "level": "средний",
+    "featured": false
+  },
+  "выкрутас": {
+    "title": "Выкрутас",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "выручайка": {
+    "title": "Выручайка",
+    "level": "средний",
+    "featured": false
+  },
+  "гитара": {
+    "title": "Гитара",
+    "level": "средний",
+    "featured": false
+  },
+  "гольфист": {
+    "title": "Гольфист",
+    "level": "средний",
+    "featured": false
+  },
+  "дабл-запуск": {
+    "title": "Дабл-запуск",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "джокер": {
+    "title": "Джокер",
+    "level": "средний",
+    "featured": false
+  },
+  "единорог": {
+    "title": "Единорог",
+    "level": "средний",
+    "featured": false
+  },
+  "жонглёр": {
+    "title": "Жонглёр",
+    "level": "средний",
+    "featured": false
+  },
+  "замочная скважина": {
+    "title": "Замочная скважина",
+    "level": "средний",
+    "featured": false
+  },
+  "зарядка": {
+    "title": "Зарядка",
+    "level": "начинающий",
+    "featured": false
+  },
+  "захват": {
+    "title": "Захват",
+    "level": "начинающий",
+    "featured": false
+  },
+  "зип-дуэт": {
+    "title": "Зип-дуэт",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "зип-залп": {
+    "title": "Зип-залп",
+    "level": "начинающий",
+    "featured": false
+  },
+  "зип-лайн": {
+    "title": "Зип-лайн",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "зип-финт": {
+    "title": "Зип-финт",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "зип-флип": {
+    "title": "Зип-флип",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "иллюзионист": {
+    "title": "Иллюзионист",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "импульс": {
+    "title": "Импульс",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "каратист": {
+    "title": "Каратист",
+    "level": "средний",
+    "featured": false
+  },
+  "катушка": {
+    "title": "Катушка",
+    "level": "начинающий",
+    "featured": false
+  },
+  "качели": {
+    "title": "Качели",
+    "level": "начинающий",
+    "featured": false
+  },
+  "колебание": {
+    "title": "Колебание",
+    "level": "начинающий",
+    "featured": false
+  },
+  "колесо": {
+    "title": "Колесо",
+    "level": "начинающий",
+    "featured": false
+  },
+  "крутой вираж": {
+    "title": "Крутой вираж",
+    "level": "средний",
+    "featured": false
+  },
+  "ловушка": {
+    "title": "Ловушка",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "лучник": {
+    "title": "Лучник",
+    "level": "средний",
+    "featured": true,
+    "featured_order": 1
+  },
+  "магия касания": {
+    "title": "Магия касания",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "нон-стоп": {
+    "title": "Нон-стоп",
+    "level": "средний",
+    "featured": false
+  },
+  "освобождение": {
+    "title": "Освобождение",
+    "level": "средний",
+    "featured": false
+  },
+  "петля": {
+    "title": "Петля",
+    "level": "начинающий",
+    "featured": false
+  },
+  "пешеход": {
+    "title": "Пешеход",
+    "level": "начинающий",
+    "featured": false
+  },
+  "пиу-пиу": {
+    "title": "Пиу-пиу",
+    "level": "начинающий",
+    "featured": false
+  },
+  "портал": {
+    "title": "Портал",
+    "level": "средний",
+    "featured": true,
+    "featured_order": 2
+  },
+  "проскальзывание": {
+    "title": "Проскальзывание",
+    "level": "средний",
+    "featured": false
+  },
+  "проскок": {
+    "title": "Проскок",
+    "level": "начинающий",
+    "featured": false
+  },
+  "прыг-скок": {
+    "title": "Прыг-скок",
+    "level": "начинающий",
+    "featured": false
+  },
+  "пульсар": {
+    "title": "Пульсар",
+    "level": "средний",
+    "featured": false
+  },
+  "сбиватель": {
+    "title": "Сбиватель",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "сезам-закройся": {
+    "title": "Сезам-закройся",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "суперлассо": {
+    "title": "Суперлассо",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "телепорт": {
+    "title": "Телепорт",
+    "level": "средний",
+    "featured": false
+  },
+  "теннис": {
+    "title": "Теннис",
+    "level": "начинающий",
+    "featured": false
+  },
+  "турбовеник": {
+    "title": "Турбовеник",
+    "level": "средний",
+    "featured": false
+  },
+  "турбокольцо": {
+    "title": "Турбокольцо",
+    "level": "средний",
+    "featured": false
+  },
+  "турбоукладка": {
+    "title": "Турбоукладка",
+    "level": "продвинутый",
+    "featured": false
+  },
+  "фристайл": {
+    "title": "Фристайл",
+    "level": "начинающий",
+    "featured": false
+  },
+  "шаг-поворот": {
+    "title": "Шаг-поворот",
+    "level": "средний",
+    "featured": false
+  },
+  "шаробол": {
+    "title": "Шаробол",
+    "level": "средний",
+    "featured": false
+  },
+  "штопор": {
+    "title": "Штопор",
+    "level": "начинающий",
+    "featured": true,
+    "featured_order": 3
+  }
+}

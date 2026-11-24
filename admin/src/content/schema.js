@@ -1,0 +1,48 @@
+'use strict';
+
+function plainObject(value) {
+  return value !== null && typeof value === 'object' && !Array.isArray(value) &&
+    Object.getPrototypeOf(value) === Object.prototype;
+}
+
+function validateContent(input, slots) {
+  if (!plainObject(input) || Object.keys(input).some(key => !['pageText', 'images', 'imageOptions', 'tricks', 'seo'].includes(key))) throw new Error('FIELD_NOT_EDITABLE');
+  const value = { pageText: {}, images: {}, imageOptions: {}, tricks: {}, seo: {} };
+  for (const [field, allowed] of [['pageText', slots.text], ['images', slots.images], ['imageOptions', slots.images], ['tricks', slots.tricks], ['seo', slots.seo || new Set() ]]) {
+    const entries = input[field] ?? {};
+    if (!plainObject(entries)) throw new Error('INVALID_CONTENT');
+    for (const [key, item] of Object.entries(entries)) {
+      if (!allowed.has(key)) throw new Error('FIELD_NOT_EDITABLE');
+      if (field === 'pageText') {
+        if (typeof item !== 'string' || !item.trim() || item.length > 2000 || /[<>]/.test(item)) throw new Error('INVALID_CONTENT');
+        value.pageText[key] = item;
+      } else if (field === 'images') {
+        if (typeof item !== 'string' || !/^\/(?:v2\/assets|assets\/(?:img|cms))\/[a-zA-Z0-9/_-]+\.(?:webp|png|jpe?g)(?:\?v=\d+)?$/.test(item)) throw new Error('INVALID_CONTENT');
+        value.images[key] = item;
+      } else if (field === 'imageOptions') {
+        if (!plainObject(item) || Object.keys(item).some(k => !['fit', 'focalX', 'focalY', 'alt'].includes(k)) ||
+            !['cover', 'contain'].includes(item.fit || 'contain') ||
+            !Number.isFinite(item.focalX) || item.focalX < 0 || item.focalX > 100 ||
+            !Number.isFinite(item.focalY) || item.focalY < 0 || item.focalY > 100 ||
+            typeof item.alt !== 'string' || !item.alt.trim() || item.alt.length > 200 || /[<>]/.test(item.alt)) throw new Error('INVALID_CONTENT');
+        value.imageOptions[key] = { fit: item.fit || 'contain', focalX: item.focalX, focalY: item.focalY, alt: item.alt.trim() };
+      } else if (field === 'seo') {
+        if (!plainObject(item) || Object.keys(item).some(k => !['title', 'description', 'ogImage'].includes(k)) ||
+            typeof item.title !== 'string' || item.title.trim().length < 10 || item.title.length > 70 || /[<>]/.test(item.title) ||
+            typeof item.description !== 'string' || item.description.trim().length < 50 || item.description.length > 170 || /[<>]/.test(item.description) ||
+            (item.ogImage !== undefined && (typeof item.ogImage !== 'string' ||
+              !/^\/(?:v2\/assets|assets\/(?:img|cms))\/[a-zA-Z0-9/_-]+\.(?:webp|png|jpe?g)(?:\?v=\d+)?$/.test(item.ogImage)))) throw new Error('INVALID_CONTENT');
+        value.seo[key] = { title: item.title.trim(), description: item.description.trim(), ...(item.ogImage ? { ogImage: item.ogImage } : {}) };
+      } else {
+        if (!plainObject(item) || Object.keys(item).some(k => !['title', 'level', 'featured'].includes(k)) ||
+            (item.title !== undefined && (typeof item.title !== 'string' || !item.title.trim() || item.title.length > 120 || /[<>]/.test(item.title))) ||
+            (item.level !== undefined && !['начинающий', 'средний', 'продвинутый'].includes(item.level)) ||
+            (item.featured !== undefined && typeof item.featured !== 'boolean')) throw new Error('INVALID_CONTENT');
+        value.tricks[key] = { ...item };
+      }
+    }
+  }
+  return { value };
+}
+
+module.exports = { validateContent };

@@ -1,0 +1,8 @@
+.git
+admin/node_modules
+admin/.DS_Store
+.env
+.env.*
+assets/zipstring-media
+.superpowers
+.claude

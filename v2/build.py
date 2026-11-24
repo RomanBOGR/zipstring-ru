@@ -8,7 +8,7 @@ import os, re, html, json
 from pathlib import Path
 from urllib.parse import quote
 
-CSS_V, THREAD_V, MOTION_V, PAGE_V = 66, 18, 7, 10
+CSS_V, THREAD_V, MOTION_V, PAGE_V = 72, 18, 7, 11
 PHOTO_V = 3
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V2_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -22,8 +22,50 @@ PHOTO_DIM = {k: f'width="{v[0]}" height="{v[1]}"' for k, v in json.load(
 NAV = [('/products/', 'Продукты'), ('/tricks/', 'Трюки'),
        ('/instructions/', 'Инструкции'), ('/faq/', 'Вопросы'),
        ('/about/', 'О бренде')]
-OZON_STORE = 'https://www.ozon.ru/seller/abumba-s-zabotoy-o-malyshah/'
-WB_STORE = 'https://www.wildberries.ru/seller/abumba'
+
+SITE_URL = 'https://zipstring.ru'
+ORG_ID = f'{SITE_URL}/#organization'
+
+
+def schema_graph(canonical, title, desc, extra=None):
+    page_url = f'{SITE_URL}/{canonical}/' if canonical else f'{SITE_URL}/'
+    graph = [{
+        '@type': 'Organization', '@id': ORG_ID, 'name': 'ООО «Бэйби Опт Груп»',
+        'url': SITE_URL, 'logo': f'{SITE_URL}/v2/assets/logo-blue.svg',
+        'brand': {'@type': 'Brand', 'name': 'ZipString'}
+    }]
+    if not canonical:
+        graph.append({'@type': 'WebSite', '@id': f'{SITE_URL}/#website', 'url': SITE_URL,
+                      'name': 'ZipString', 'publisher': {'@id': ORG_ID}, 'inLanguage': 'ru-RU'})
+    else:
+        graph.append({'@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': 'Главная', 'item': SITE_URL},
+            {'@type': 'ListItem', 'position': 2, 'name': title, 'item': page_url}
+        ]})
+    if extra:
+        graph.extend(extra)
+    return json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False).replace('<', '\\u003c')
+
+
+def product_schema(product, canonical):
+    return {'@type': 'Product', '@id': f'{SITE_URL}/{canonical}/#product', 'name': f"ZipString {product['name']}",
+            'description': product['lead'], 'image': [f'{SITE_URL}{product["img"].split("?")[0]}'],
+            'brand': {'@type': 'Brand', 'name': 'ZipString'}, 'category': 'Трюковая игрушка'}
+
+
+def faq_schema():
+    return {'@type': 'FAQPage', 'mainEntity': [
+        {'@type': 'Question', 'name': question, 'acceptedAnswer': {'@type': 'Answer', 'text': answer}}
+        for _section, items in FAQ for question, answer in items
+    ]}
+
+
+def howto_schema(model, items):
+    return {'@type': 'HowTo', 'name': f'Как начать с {model}',
+            'description': f'Инструкция ZipString {model}',
+            'step': [{'@type': 'HowToStep', 'position': i, 'name': name, 'text': text}
+                     for i, (name, text, *_rest) in enumerate(items, 1)]}
+
 
 SHELL = '''<!DOCTYPE html>
 <html lang="ru">
@@ -35,10 +77,16 @@ SHELL = '''<!DOCTYPE html>
 <meta name="description" content="{desc}">
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="https://zipstring.ru/assets/img/poster/hero-wide.jpg">
+<meta property="og:type" content="{og_type}">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="{og_image}">
 <meta property="og:url" content="https://zipstring.ru/{canonical}/">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{og_image}">
 <link rel="canonical" href="https://zipstring.ru/{canonical}/">
+<script type="application/ld+json">{jsonld}</script>
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/GolosText-Black.woff2?v=2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/v2/fonts/Exo2-Regular.woff2?v=2" crossorigin>
 <link rel="stylesheet" href="/v2/style.css?v={css}">
@@ -51,7 +99,7 @@ SHELL = '''<!DOCTYPE html>
   <div class="wrap header-in">
     <a href="/" class="logo"><img src="/v2/assets/logo-blue.svg" alt="ZipString" width="528" height="188"></a>
     <nav id="nav">{nav}</nav>
-    <a href="/products/" class="btn btn-teal hdr-buy">Купить</a>
+    <a href="/products/" class="btn btn-teal hdr-buy">Модели</a>
     <button class="burger" type="button" aria-label="Меню" aria-expanded="false" aria-controls="nav">
       <span></span><span></span><span></span>
     </button>
@@ -117,12 +165,14 @@ SHELL = '''<!DOCTYPE html>
 
 # ─── блоки ──────────────────────────────────────────────────────────────────
 
-def page_hero(label, title, lead, extra=''):
+def page_hero(label, title, lead, extra='', cms_key=None):
+    title_attr = f' data-cms-text="{cms_key}.title"' if cms_key else ''
+    lead_attr = f' data-cms-text="{cms_key}.lead"' if cms_key else ''
     return f'''<section class="page-hero">
   <div class="wrap">
     <span class="eyebrow">{label}</span>
-    <h1 class="h1">{title}</h1>
-    <p class="lead">{lead}</p>
+    <h1 class="h1"{title_attr}>{title}</h1>
+    <p class="lead"{lead_attr}>{lead}</p>
     {extra}
   </div>
 </section>'''
@@ -170,27 +220,37 @@ def qa_block(label, title, items, tone='is-soft'):
 </section>'''
 
 
-def trick_cards(items):
+def trick_cards(items, levels=None):
     cards = []
     for slug, name in items:
         video = '/assets/video/tricks/' + quote(slug) + '.mp4'
         poster = '/assets/img/poster/tricks/' + quote(slug) + '.jpg'
-        cards.append(f'''<a class="trick" href="{video}" data-lightbox="{html.escape(name)}"
+        level = levels[slug] if levels is not None else None
+        attr = f' data-level="{level}"' if level else ''
+        badge = f'<small class="trick-level">{level.capitalize()}</small>' if level else ''
+        cards.append(f'''<a class="trick" href="{video}" data-lightbox="{html.escape(name)}"{attr}
         style="background-image:url({poster})">
         <video muted loop playsinline preload="none" poster="{poster}" data-src="{video}"></video>
-        <span>{html.escape(name)}</span><i class="trick-go">Смотреть</i></a>''')
+        <span>{html.escape(name)}</span>{badge}<i class="trick-go">Смотреть</i></a>''')
     return '\n      '.join(cards)
 
 
-def tricks_grid(label, title, items, tone='is-teal', more=None):
-    cards = trick_cards(items)
+def tricks_grid(label, title, items, tone='is-teal', more=None, levels=None):
+    cards = trick_cards(items, levels)
     head = f'<a href="{more[0]}" class="btn btn-white">{more[1]}</a>' if more else ''
+    filters = '''<div class="trick-filters" role="group" aria-label="Сложность трюков">
+      <button type="button" aria-pressed="true" data-level="all">Все</button>
+      <button type="button" aria-pressed="false" data-level="начинающий">Начинающий</button>
+      <button type="button" aria-pressed="false" data-level="средний">Средний</button>
+      <button type="button" aria-pressed="false" data-level="продвинутый">Продвинутый</button>
+    </div>''' if levels is not None else ''
     return f'''<section class="sec {tone}">
   <div class="wrap">
     <div class="sec-head" data-reveal>
       <div><span class="eyebrow">{label}</span><h2 class="h2">{title}</h2></div>
       {head}
     </div>
+    {filters}
     <div class="tricks-grid" data-reveal-group>
       {cards}
     </div>
@@ -199,7 +259,9 @@ def tricks_grid(label, title, items, tone='is-teal', more=None):
 
 
 def cta(title, text, buttons):
-    btns = '\n      '.join(f'<a href="{u}" class="btn {c}">{t}</a>' for u, t, c in buttons)
+    btns = '\n      '.join(
+        f'<a href="{u}" class="btn {c}">{t}</a>' if u else
+        f'<span class="btn {c} is-disabled">{t}</span>' for u, t, c in buttons)
     return f'''<section class="cta">
   <img class="cta-mark" src="/v2/assets/monogram-white.svg" alt="" aria-hidden="true" width="240" height="240">
   <div class="wrap">
@@ -257,7 +319,7 @@ def rivals(label, title, lead, rows, note, tone=''):
 def press_quotes(label, title, items, tone='is-soft'):
     cards = '\n      '.join(
         f'<figure class="quote">'
-        f'<img src="/v2/assets/photo/{pic}.webp?v={PHOTO_V}" alt="{alt}" loading="lazy" {PHOTO_DIM[pic]}>'
+        f'<img src="/v2/assets/photo/{pic}.webp?v={PHOTO_V}" data-cms-image="photo.{pic}" alt="{alt}" loading="lazy" {PHOTO_DIM[pic]}>'
         f'<blockquote>{q}</blockquote>'
         f'<figcaption>{who}{(" · " + note) if note else ""}</figcaption></figure>'
         for who, q, note, pic, alt in items)
@@ -297,7 +359,7 @@ def photo_split(label, title, text, pic, alt, tone='', flip=False):
       <div class="prose">{text}</div>
     </div>
     <figure class="split-pic" data-reveal>
-      <img src="/v2/assets/photo/{pic}.webp?v={PHOTO_V}" alt="{alt}" loading="lazy" {PHOTO_DIM[pic]}>
+      <img src="/v2/assets/photo/{pic}.webp?v={PHOTO_V}" data-cms-image="photo.{pic}" alt="{alt}" loading="lazy" {PHOTO_DIM[pic]}>
     </figure>
   </div>
 </section>'''
@@ -305,8 +367,9 @@ def photo_split(label, title, text, pic, alt, tone='', flip=False):
 
 def gallery(label, title, items, tone='is-soft'):
     cells = '\n      '.join(
-        f'<figure><img src="/v2/assets/photo/{pic}.webp?v={PHOTO_V}" alt="{alt}" loading="lazy" '
-        f'{PHOTO_DIM[pic]} style="aspect-ratio:{PHOTO_AR[pic]}">'
+        f'<figure><a href="/v2/assets/photo/{pic}.webp?v={PHOTO_V}" target="_blank" rel="noopener" '
+        f'aria-label="Открыть изображение: {alt}"><img src="/v2/assets/photo/{pic}.webp?v={PHOTO_V}" '
+        f'data-cms-image="photo.{pic}" alt="{alt}" loading="lazy" {PHOTO_DIM[pic]} style="aspect-ratio:{PHOTO_AR[pic]}"></a>'
         f'<figcaption>{cap}</figcaption></figure>'
         for pic, alt, cap in items)
     return f'''<section class="sec {tone}">
@@ -322,7 +385,7 @@ def gallery(label, title, items, tone='is-soft'):
 
 
 def product_video(label, title, video, poster, note=''):
-    return f'''<section class="sec">
+    return f'''<section class="sec" id="in-action">
   <div class="wrap">
     <span class="eyebrow">{label}</span>
     <h2 class="h2" data-reveal>{title}</h2>
@@ -333,6 +396,20 @@ def product_video(label, title, video, poster, note=''):
   </div>
 </section>'''
 
+
+
+def official_videos(items):
+    cards = '\n      '.join(
+        f'<figure><video src="/assets/video/{name}.mp4" poster="/assets/img/poster/{name}.jpg" '
+        f'aria-label="{title}" controls playsinline preload="metadata"></video>'
+        f'<figcaption>{title}</figcaption></figure>' for name, title in items)
+    return f'''<section class="sec is-soft">
+  <div class="wrap">
+    <span class="eyebrow">Официальные материалы ZipString</span>
+    <h2 class="h2" data-reveal>Ещё больше видео</h2>
+    <div class="media-grid">{cards}</div>
+  </div>
+</section>'''
 
 
 def reviews(label, title, items, note, tone='is-soft'):
@@ -353,11 +430,16 @@ def reviews(label, title, items, note, tone='is-soft'):
 </section>'''
 
 
-def render(path, title, desc, body, active=''):
+def render(path, title, desc, body, active='', og_image=None, schema_extra=None):
     nav = '\n      '.join(
-        f'<a href="{u}"{" aria-current=\"true\"" if u == active else ""}>{t}</a>' for u, t in NAV)
+        f'<a href="{u}"{active_attr}>{t}</a>'
+        for u, t in NAV
+        for active_attr in [' aria-current="true"' if u == active else ''])
+    canonical = path.split('/')[0]
     out = SHELL.format(title=html.escape(title), desc=html.escape(desc), nav=nav, body=body,
-                       canonical=path.split('/')[0],
+                       canonical=canonical, og_type='website',
+                       og_image=og_image or f'{SITE_URL}/assets/img/poster/hero-wide.jpg',
+                       jsonld=schema_graph(canonical, title, desc, schema_extra),
                        css=CSS_V, motion=MOTION_V, page=PAGE_V)
     path = os.path.join(ROOT_DIR, path)
     os.makedirs(os.path.dirname(path), exist_ok=True)
@@ -379,24 +461,34 @@ def legacy_redirect(slug, destination=None):
 
 # ─── данные ─────────────────────────────────────────────────────────────────
 
-# Подготовленные русифицированные ролики: имя файла — название трюка.
+# Видео обнаруживаются по каталогу; названия и сложность живут в редакционных данных.
 _TRICK_DIR = Path(ROOT_DIR) / 'assets/video/tricks'
-TRICKS = sorted(((p.stem, p.stem.capitalize()) for p in _TRICK_DIR.glob('*.mp4')),
+with open(Path(V2_DIR) / 'content/tricks.json', encoding='utf-8') as source:
+    _TRICK_META = json.load(source)
+_TRICK_FILES = {p.stem for p in _TRICK_DIR.glob('*.mp4')}
+if _TRICK_FILES != set(_TRICK_META):
+    raise RuntimeError(f'Не классифицированы трюки: {_TRICK_FILES - set(_TRICK_META)}; '
+                       f'лишние уровни: {set(_TRICK_META) - _TRICK_FILES}')
+if any(not isinstance(meta.get('title'), str) or not meta['title'].strip() or
+       meta.get('level') not in ('начинающий', 'средний', 'продвинутый')
+       for meta in _TRICK_META.values()):
+    raise RuntimeError('Некорректные данные трюков')
+TRICKS = sorted(((slug, meta['title']) for slug, meta in _TRICK_META.items()),
                 key=lambda item: item[1].casefold())
-if len(TRICKS) != 51:
-    raise RuntimeError(f'Ожидалось 51 подготовленное видео, найдено {len(TRICKS)}')
 TRICK_NAMES = dict(TRICKS)
-FEATURED_TRICKS = ('лучник', 'портал', 'штопор', 'бесконечность')
+TRICK_LEVELS = {slug: meta['level'] for slug, meta in _TRICK_META.items()}
+FEATURED_TRICKS = tuple(slug for slug, meta in sorted(_TRICK_META.items(),
+                         key=lambda item: item[1].get('featured_order', 9999)) if meta.get('featured'))
 
 PRODUCTS = {
     'original': dict(
-        name='Original', price='Цена на маркетплейсе', status='В продаже',
+        name='Original', price='Цена появится позже', status='Скоро в продаже',
         tagline='Модель, с которой начался ZipString',
         lead='Два синхронных мотора разгоняют закольцованную нить, и петля парит в воздухе, '
              'повторяя движение руки. Та самая модель, с которой ZipString увидел весь мир.',
         img='/v2/assets/product-original.webp?v=3',
-        colors=[('#E71E25', 'Rockit Red', '/v2/assets/product-original.webp?v=3'),
-                ('#1E62AE', 'Bodacious Blue', '/v2/assets/product-original-blue.webp?v=3')],
+        colors=[('#E71E25', 'Rockit Red', '/v2/assets/product-original.webp?v=3', '/v2/assets/photo/hand-red.webp?v=3'),
+                ('#1E62AE', 'Bodacious Blue', '/v2/assets/product-original-blue.webp?v=3', '/v2/assets/photo/hand-blue.webp?v=3')],
         specs=[('Заряда хватает', '3–4 часа игры'), ('Полная зарядка', '1,5–2 часа, USB-C'),
                ('В комплекте', '3 нити разной длины, кабель, инструкция'), ('Цвета', 'красный и синий'),
                ('Возраст', 'с 4 лет, младше 8 — под присмотром'), ('Сертификация', 'ТР ТС 008/2011, ASTM, EN71'),
@@ -417,6 +509,25 @@ PRODUCTS = {
         tricks=['лучник', 'портал', 'штопор', 'бесконечность'],
         gallery=[('hand-red', 'ZipString Original красного цвета в руке', 'Rockit Red'),
                  ('hand-blue', 'ZipString Original синего цвета в руке', 'Bodacious Blue')],
+        infographics=[('original-info-1', 'Original с летающей нитью и примерами трюков', 'Нить оживает в воздухе'),
+                      ('original-info-2', 'ZipString Original на шоу Shark Tank', 'ZipString на шоу Shark Tank'),
+                      ('original-info-3', 'Примеры трюков с ZipString Original', 'Свой трюк найдётся для каждого'),
+                      ('original-info-4', 'Ребёнок играет с ZipString Original', 'Игра, которую хочется показать друзьям'),
+                      ('original-info-5', 'ZipString Original и летающая нить', 'Запускай и удивляй'),
+                      ('original-info-6', 'Кнопка и разъём зарядки синего ZipString Original', 'Всё начинается с одного нажатия'),
+                      ('original-info-7', 'Красный ZipString Original и нити разной длины', 'Меняй нить — пробуй новое')],
+        official_videos=[('original-demo-1', 'Original на прогулке'),
+                         ('original-demo-2', 'Трюк «Штопор»'),
+                         ('original-demo-3', 'Трюк The Spray'),
+                         ('original-demo-4', 'Трюк «Балерина»'),
+                         ('original-demo-5', 'Трюк «Пони»'),
+                         ('original-demo-6', 'Красный Original крупным планом'),
+                         ('original-demo-7', 'Первое знакомство с Original'),
+                         ('original-demo-8', 'Original на улице')],
+        promo=[('В движении', 'Петля следует за рукой',
+                '<p>Проведи рукой — и нить повторит движение в воздухе. Начни с простых фигур, '
+                'а потом загляни в библиотеку трюков за новыми идеями.</p>',
+                'original-action', 'ZipString Original красного цвета в движении', '', False)],
         video=('/assets/video/ru-about-original.mp4', '/assets/img/poster/ru-about-original.jpg',
                'Полминуты про то, как устроен Original и что он умеет.'),
         qa=[('Чем Original отличается от Aracna?',
@@ -435,11 +546,11 @@ PRODUCTS = {
              'Да, но избегайте ветра и влаги: ветер сбивает петлю с оси, а вода вредит механизму. '
              'Не давайте нити мести землю — так в ролики попадает грязь.'),
             ('Как проверить оригинальность?',
-             'Сверьте продавца в карточке маркетплейса с официальным магазином. У дистрибьютора '
+             'У официального дистрибьютора '
              'можно запросить документы о соответствии ТР ТС 008/2011; гарантия на устройство — 1 год.')],
     ),
     'aracna': dict(
-        name='Aracna', price='Цена на маркетплейсе', status='В продаже',
+        name='Aracna', price='Цена появится позже', status='Скоро в продаже',
         tagline='Запуск и возврат нити',
         lead='Aracna запускает нить и возвращает её обратно нажатием кнопки. '
              'Попробуйте движения с возвратом и трюки двумя руками.',
@@ -457,6 +568,27 @@ PRODUCTS = {
         video=('/assets/video/ru-about-aracna.mp4', '/assets/img/poster/ru-about-aracna.jpg',
                'Запуск и возврат нити одним нажатием.'),
         gallery=[('pkg-aracna', 'Упаковка ZipString Aracna', 'Упаковка Aracna с информацией на русском')],
+        infographics=[('aracna-info-1', 'Голубой ZipString Aracna и сменные нити', 'Нить для каждого нового трюка'),
+                      ('aracna-info-2', 'Светящаяся нить рядом с ZipString Aracna', 'Нить в новом свете'),
+                      ('aracna-info-3', 'Кнопки и индикаторы ZipString Aracna', 'Управляй движением нити'),
+                      ('aracna-info-4', 'Запуск и возврат нити ZipString Aracna', 'Запускай и возвращай одним нажатием'),
+                      ('aracna-info-5', 'Голубой ZipString Aracna в действии', 'Лови взгляды каждым движением'),
+                      ('aracna-info-6', 'Нити и разъём зарядки ZipString Aracna', 'Заряди и возвращайся к игре')],
+        official_videos=[('aracna-demo-1', 'Aracna в действии'),
+                         ('aracna-demo-2', 'Игра двумя устройствами'),
+                         ('aracna-demo-3', 'Манжета на запястье'),
+                         ('aracna-portal', 'Портал и лучник'),
+                         ('aracna-web-splat', 'Трюк Web Splat'),
+                         ('aracna-blast', 'Трюк Blast'),
+                         ('aracna-lasso', 'Трюк Lasso')],
+        promo=[('Идея для подарка', 'Подари момент восхищения',
+                '<p>Нить взлетает от одного нажатия, а дальше хочется показать её всем вокруг. '
+                'ZipString Aracna — подарок, с которым можно сразу начать играть и пробовать трюки.</p>',
+                'aracna-gift', 'Человек с голубым ZipString Aracna и летающей нитью', 'is-soft', False),
+               ('Как играть', 'Запускай. Возвращай. Удивляй.',
+                '<p>Нажми кнопку, чтобы запустить петлю в воздух. Нажми ещё раз — нить вернётся '
+                'в устройство. Осваивай движения с возвратом и придумывай свои связки.</p>',
+                'aracna-launch', 'Два кадра запуска и возврата нити ZipString Aracna', '', True)],
         how=('Как это работает', 'Технология двойной катушки', [
             ('Нажми и запусти', 'Первое нажатие выбрасывает нить вперёд — в воздухе она разворачивается в петлю.'),
             ('Верни обратно', 'Второе нажатие включает вторую катушку, и нить втягивается в корпус, не останавливая вращения.'),
@@ -563,29 +695,36 @@ REVIEWS = [
 
 
 def product_page(slug, p):
-    swatches = ''.join(
-        f'<button type="button" style="--c:{c}" aria-pressed="{"true" if i == 0 else "false"}" '
-        f'aria-label="{n}" data-img="{img}" data-name="{n}"></button>'
-        for i, (c, n, img) in enumerate(p['colors']))
+    swatches = ''
+    for i, (c, n, img, *photo) in enumerate(p['colors']):
+        photo_attr = f' data-photo="{photo[0]}"' if photo else ''
+        pressed = 'true' if i == 0 else 'false'
+        swatches += (f'<button type="button" style="--c:{c}" aria-pressed="{pressed}" '
+                     f'aria-label="{n}" data-img="{img}" data-name="{n}"{photo_attr}></button>')
+    photo_src = p['colors'][0][3] if slug == 'original' else ''
+    photo = (f'<img class="product-photo" data-cms-image="product.{slug}.hand" src="{photo_src}" '
+             f'alt="ZipString Original красного цвета в руке" width="851" height="851">'
+             if photo_src else '')
     specs = '\n        '.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in p['specs'])
     kit = '\n        '.join(f'<li>{i}</li>' for i in p['kit'])
     body = f'''<section class="product">
   <div class="wrap product-in">
     <div class="product-media" data-swatch-target>
-      <img src="{p['img']}" alt="ZipString {p['name']}" width="1298" height="900">
+      <img src="{p['img']}" data-cms-image="product.{slug}.main" alt="ZipString {p['name']}" width="1298" height="900">
+      {photo}
     </div>
     <div class="product-info">
       <span class="pill pill-light">{p['status']}</span>
       <h1 class="h1">{p['name']}</h1>
-      <p class="product-tagline">{p['tagline']}</p>
-      <p class="lead">{p['lead']}</p>
+      <p class="product-tagline" data-cms-text="product.{slug}.tagline">{p['tagline']}</p>
+      <p class="lead" data-cms-text="product.{slug}.lead">{p['lead']}</p>
       <div class="product-price">{p['price']}</div>
       <div class="swatches" data-swatches>{swatches}<span class="swatch-name">{p['colors'][0][1]}</span></div>
       <div class="product-btns">
-        <a href="{WB_STORE}" class="btn btn-blue">Магазин на Wildberries</a>
-        <a href="{OZON_STORE}" class="btn btn-outline">Магазин на Ozon</a>
+        <span class="btn btn-blue is-disabled">Скоро в продаже</span>
       </div>
-      <p class="product-note">На странице продавца выберите модель. Цена, наличие и доставка — по условиям маркетплейса · гарантия 1 год.</p>
+      <p class="product-note">Гарантия на устройство — 1 год.</p>
+      <p class="product-note"><a href="/{'instructions-aracna' if slug == 'aracna' else 'instructions'}/">Видеоинструкция {p['name']} →</a></p>
     </div>
   </div>
 </section>
@@ -612,17 +751,21 @@ def product_page(slug, p):
 {tricks_grid('Трюки', 'Начни с этих', [(slug, TRICK_NAMES[slug]) for slug in p['tricks']], more=('/tricks/', 'Вся библиотека'))}
 
 {product_video('В движении', 'Как это выглядит вживую', *p['video']) if p.get('video') else ''}
+{''.join(photo_split(*item) for item in p.get('promo', []))}
 {gallery('Как выглядит', 'Устройство в руке', p['gallery'], tone='is-soft') if p.get('gallery') else ''}
+{gallery('Идеи для игры', 'Больше поводов удивлять', p['infographics'])}
+{official_videos(p['official_videos'])}
 {steps(*p['how'], tone='is-soft') if p.get('how') else ''}
 {qa_block('Вопросы', 'О модели ' + p['name'], p['qa'])}
 
-{cta('Запусти свою нить', 'Выберите модель в магазине продавца. Цена и наличие указаны на маркетплейсе.',
-     [(WB_STORE, 'Магазин на Wildberries', 'btn-teal'), (OZON_STORE, 'Магазин на Ozon', 'btn-white')])}'''
-    return render(f'{slug}/index.html', f'ZipString {p["name"]} — {p["tagline"]}',
-                  p['lead'][:150], body, '/products/')
+{cta('Запусти свою нить', 'ZipString скоро появится в продаже. А пока выбирай модель и осваивай трюки.',
+     [(None, 'Скоро в продаже', 'btn-teal')])}'''
+    product_title = f"ZipString {p['name']} — {p['tagline']}"
+    return render(f'{slug}/index.html', product_title, p['lead'][:150], body, '/products/',
+                  og_image=f'{SITE_URL}{p["img"].split("?")[0]}', schema_extra=[product_schema(p, slug)])
 
 
-# Формулировки — из официального документа «FAQ ZipString в ред. от 03.09.2026»
+# Основа — официальный FAQ от 03.09.2026; практические советы сверены с инструкциями моделей.
 FAQ = [
     ('Об устройстве', [
         ('Что такое ZipString?',
@@ -634,9 +777,15 @@ FAQ = [
         ('Как играть безопасно?',
          'Играйте по инструкции: не наматывайте нить на пальцы, не направляйте устройство в лицо. '
          'Детям младше 8 лет нужен присмотр взрослых.'),
-        ('Что происходит при запутывании нити?',
-         'Встроенный датчик всё время следит за нагрузкой на нить. Если она превышает допустимую, моторы '
-         'мгновенно отключаются, а кнопка сбрасывается. Чтобы продолжить, отпустите кнопку и нажмите снова.'),
+        ('Если нить запуталась, что делать?',
+         'Отпустите кнопку и выключите устройство. Осторожно распутайте нить, не тяните её через ролики силой. '
+         'Если она повреждена — замените на запасную. При перегрузке датчик останавливает моторы; '
+         'после устранения причины можно нажать кнопку снова. Если нить застряла внутри Aracna, '
+         'не разбирайте корпус — обратитесь в поддержку.'),
+        ('Чем отличаются Original и Aracna?',
+         'Original вращает петлю, пока нажата кнопка: заряда хватает примерно на 3–4 часа, в комплекте 3 нити. '
+         'Aracna запускает нить и возвращает её обратно: около часа игры, в комплекте 5 нитей. '
+         'Обе модели заряжаются по USB-C; выбирайте по желаемому способу игры.'),
         ('Может ли петля лежать горизонтально?',
          'Нет. Под действием силы тяжести петля всегда встаёт вертикально, а сопротивление воздуха удерживает '
          'её в полёте. Именно поэтому трюки выглядят так, будто нить парит.'),
@@ -652,9 +801,6 @@ FAQ = [
         ('Как ухаживать за устройством?',
          'Периодически убирайте пыль, мелкий мусор и шерсть животных, особенно рядом с роликами. '
          'Не давайте нити мести пол — так она прослужит дольше.'),
-        ('Какие правила безопасности соблюдать?',
-         'Следуйте инструкции, не наматывайте нить на пальцы и не направляйте игрушку в лицо или глаза. '
-         'Детям младше 8 лет нужен присмотр взрослых.'),
     ]),
     ('Нити и комплект', [
         ('Что входит в комплект?',
@@ -662,7 +808,13 @@ FAQ = [
          '5 сменных нитей, кабель USB-C и инструкция. На упаковке есть QR-код '
          'со ссылкой на видеоуроки.'),
         ('Нить порвалась — что делать?',
-         'Поставить новую из комплекта: замена занимает меньше минуты.'),
+         'Выключите устройство, аккуратно извлеките повреждённую нить и установите запасную из комплекта. '
+         'Для Original и Aracna порядок установки различается — смотрите соответствующую видеоинструкцию.'),
+        ('С какого трюка начать?',
+         'Сначала посмотрите <a href="/instructions/">инструкцию Original</a> или '
+         '<a href="/instructions-aracna/">инструкцию Aracna</a>. Попробуйте запустить ровную петлю, '
+         'затем переходите к простым движениям из <a href="/tricks/">библиотеки трюков</a>. '
+         'Лучше начать в помещении без ветра, чтобы нить не касалась пола.'),
         ('Можно ли использовать нити от другой модели?',
          'Да, нити Original и Aracna взаимозаменяемы.'),
         ('Можно ли сделать нить самостоятельно?',
@@ -675,21 +827,19 @@ FAQ = [
     ]),
     ('Покупка, доставка, гарантия', [
         ('Где купить оригинал?',
-         f'В магазине Abumba на <a href="{WB_STORE}">Wildberries</a> или '
-         f'<a href="{OZON_STORE}">Ozon</a>. На странице продавца выберите модель Original; '
-         'цену и наличие проверьте перед покупкой.'),
+         'Original скоро появится в продаже. Актуальный статус и цену опубликуем на странице модели.'),
         ('Как проверить продавца?',
-         'Перейдите по ссылке на магазин Abumba с нашего сайта и проверьте продавца '
-         'в карточке выбранного товара. Документы о соответствии можно запросить у поддержки.'),
+         'Когда начнутся продажи, ссылки на официальные магазины появятся на страницах моделей. '
+         'Документы о соответствии можно запросить у поддержки.'),
         ('Какая гарантия?',
          'Год на устройство от производственного брака. Механические повреждения и попадание воды гарантией '
          'не покрываются.'),
         ('Можно ли вернуть товар?',
-         'Правила возврата зависят от способа покупки и категории товара. Условия оформления возврата '
-         'смотрите на маркетплейсе, а по вопросам качества напишите в поддержку.'),
+         'Условия возврата зависят от способа покупки и категории товара. После начала продаж '
+         'они будут указаны на площадке покупки; по вопросам качества напишите в поддержку.'),
         ('Как проходит доставка?',
-         'Способ, стоимость и срок доставки указаны на маркетплейсе при оформлении покупки. '
-         'Они зависят от города и выбранного пункта выдачи.'),
+         'Условия доставки появятся вместе с началом продаж. Способ, стоимость и срок '
+         'будут зависеть от города и выбранного способа получения.'),
         ('Есть ли сертификаты безопасности?',
          'Да: сертификат соответствия ТР ТС 008/2011 «О безопасности игрушек», а также американский ASTM F963 '
          'и европейский EN 71. Копии предоставляем по запросу.'),
@@ -750,10 +900,10 @@ STEPS_ARACNA = [
 def page_products():
     cards = []
     for slug, p in PRODUCTS.items():
-        sw = ''.join(f'<span style="--c:{c}" title="{n}"></span>' for c, n, _ in p['colors'])
+        sw = ''.join(f'<span style="--c:{c}" title="{n}"></span>' for c, n, *_ in p['colors'])
         rows = '\n            '.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in p['specs'][:3])
         cards.append(f'''<article class="card">
-        <div class="card-media"><img src="{p['img']}" alt="ZipString {p['name']}" loading="lazy" width="1298" height="900"></div>
+        <div class="card-media"><img src="{p['img']}" data-cms-image="products.{slug}.main" alt="ZipString {p['name']}" loading="lazy" width="1298" height="900"></div>
         <div class="card-body">
           <span class="pill pill-light">{p['status']}</span>
           <h2 class="card-name">{p['name']}</h2>
@@ -774,7 +924,7 @@ def page_products():
       <table class="cmp">
         <thead><tr><th>Что сравниваем</th><th>Original</th><th>Aracna</th></tr></thead>
         <tbody>
-          <tr><td>Цена</td><td>Указана на площадке</td><td>Указана на площадке</td></tr>
+          <tr><td>Цена</td><td>Появится позже</td><td>Появится позже</td></tr>
           <tr><td>Возврат нити</td><td>нет</td><td>есть, отдельной кнопкой</td></tr>
           <tr><td>Нитей в комплекте</td><td>3</td><td>5</td></tr>
           <tr><td>Заряда хватает</td><td>3–4 часа</td><td>около часа</td></tr>
@@ -788,7 +938,7 @@ def page_products():
   </div>
 </section>'''
     body = page_hero('Линейка', 'Две модели', 'Обе запускают ту самую парящую петлю. Разница — в механике нити, '
-                     'времени работы и комплекте.') + f'''
+                     'времени работы и комплекте.', cms_key='products') + f'''
 <section class="sec">
   <div class="wrap">
     <div class="cards" data-reveal-group>
@@ -798,8 +948,8 @@ def page_products():
 </section>
 {compare}
 {reasons('Почему ZipString', 'Восемь причин выбрать оригинал', REASONS)}
-{cta('Выбрал модель?', 'Выберите ZipString в магазине продавца. Цена и наличие указаны на маркетплейсе.',
-     [(WB_STORE, 'Магазин на Wildberries', 'btn-teal'), (OZON_STORE, 'Магазин на Ozon', 'btn-white')])}'''
+{cta('Выбрал модель?', 'Original и Aracna скоро появятся в продаже. Следи за обновлениями на страницах моделей.',
+     [(None, 'Скоро в продаже', 'btn-teal')])}'''
     return render('products/index.html', 'Продукты ZipString — Original и Aracna',
                   'Две модели ZipString: чем отличаются, что в комплекте, сколько стоят.', body, '/products/')
 
@@ -807,8 +957,8 @@ def page_products():
 def page_tricks():
     body = page_hero('Библиотека', 'Трюки ZipString',
                      'Смотрите движения в роликах и повторяйте в своём темпе: начните с простого, '
-                     'затем попробуйте новые связки.') + f'''
-{tricks_grid('Ролики', 'Смотри и повторяй', TRICKS, tone='is-teal')}
+                     'затем попробуйте новые связки.', cms_key='tricks') + f'''
+{tricks_grid('Ролики', 'Смотри и повторяй', TRICKS, tone='is-teal', levels=TRICK_LEVELS)}
 {reasons('Как учиться', 'Три правила, которые ускоряют', [
     ('Начинай с медленного',
      'Петля держится сама — руке не нужно спешить. Резкое движение сбивает нить с оси.', 'hand'),
@@ -836,11 +986,12 @@ def page_faq():
   </div>
 </section>''')
     body = page_hero('Вопросы', 'Что спрашивают чаще всего',
-                     'Коротко о безопасности, зарядке, нитях, доставке и гарантии.') + '\n'.join(secs) + cta(
+                     'Коротко о безопасности, зарядке, нитях, доставке и гарантии.', cms_key='faq') + '\n'.join(secs) + cta(
         'Не нашли ответ?', 'Напишите в поддержку: поможем разобраться.',
         [('/contact/', 'Связаться', 'btn-teal'), ('/products/', 'К моделям', 'btn-white')])
     return render('faq/index.html', 'Вопросы и ответы — ZipString',
-                  'Ответы на вопросы о ZipString: безопасность, заряд, нити, доставка, гарантия.', body, '/faq/')
+                  'Ответы на вопросы о ZipString: безопасность, заряд, нити, доставка, гарантия.', body, '/faq/',
+                  schema_extra=[faq_schema()])
 
 
 def page_about():
@@ -848,7 +999,7 @@ def page_about():
         f'<li><span class="tl-year">{y}</span><div><h3>{t}</h3><p>{d}</p></div></li>' for y, t, d in TIMELINE)
     body = page_hero('О бренде', 'Учебный проект, который увидел весь мир',
                      'ZipString придумали два студента-инженера. Через год ролики с нитью собирали сотни миллионов '
-                     'просмотров, а сегодня бренд представлен в разных странах.') + f'''
+                     'просмотров, а сегодня бренд представлен в разных странах.', cms_key='about') + f'''
 <section class="sec">
   <div class="wrap">
     <span class="eyebrow">Хронология</span>
@@ -897,7 +1048,7 @@ def page_about():
 
 def page_contact():
     body = page_hero('Контакты', 'Связаться с нами',
-                     'Поможем найти действующую карточку товара, ответим на вопросы о гарантии и оптовых поставках.') + '''
+                     'Поможем найти действующую карточку товара, ответим на вопросы о гарантии и оптовых поставках.', cms_key='contact') + '''
 <section class="sec">
   <div class="wrap">
     <div class="contact-grid" data-reveal-group>
@@ -935,7 +1086,10 @@ def page_contact():
 
 
 def page_instructions(slug, model, lead, items, video, poster, tip):
-    body = page_hero('Инструкция', f'Как начать с {model}', lead) + f'''
+    tabs = '<nav class="instruction-tabs" aria-label="Выберите модель">' + ''.join(
+        f'<a href="/{path}/" {"aria-current=page" if path == slug else ""}>{name}</a>'
+        for path, name in [('instructions', 'Original'), ('instructions-aracna', 'Aracna')]) + '</nav>'
+    body = page_hero('Инструкция', f'Как начать с {model}', lead, tabs, cms_key=slug) + f'''
 <section class="sec">
   <div class="wrap">
     <div class="how-media" data-reveal>
@@ -956,7 +1110,7 @@ def page_instructions(slug, model, lead, items, video, poster, tip):
 {cta('Дальше — трюки', 'Когда первый запуск получается уверенно, открывайте библиотеку и собирайте связки.',
      [('/tricks/', 'Библиотека трюков', 'btn-teal'), ('/faq/', 'Вопросы и ответы', 'btn-white')])}'''
     return render(f'{slug}/index.html', f'Инструкция ZipString {model}',
-                  lead[:150], body, '/instructions/')
+                  lead[:150], body, '/instructions/', schema_extra=[howto_schema(model, items)])
 
 
 TIPS_ORIGINAL = '''<details class="qa"><summary>Нить не взлетает</summary><p>Проверьте заряд и то, как вставлена петля: она должна сидеть в слоте до упора и свободно свисать. Поднимайте руку плавно — резкий рывок сбивает петлю.</p></details>
@@ -1070,6 +1224,8 @@ def main():
     home = re.sub(r'page\.js\?v=\d+', f'page.js?v={PAGE_V}', home)
     home = home.replace('  <link rel="stylesheet" href="/switch.css?v=1">\n', '')
     home = home.replace('  <script src="/switch.js?v=2" defer></script>\n', '')
+    home = home.replace('<meta property="og:description"', '<meta property="og:type" content="website">\n<meta property="og:locale" content="ru_RU">\n<meta name="twitter:title" content="ZipString — трюковая игрушка с летающей нитью">\n<meta name="twitter:description" content="ZipString Original и Aracna — трюковая игрушка с летающей нитью. Узнайте, как она работает, и выберите модель у официального дистрибьютора.">\n<meta name="twitter:image" content="https://zipstring.ru/assets/img/poster/hero-wide.jpg">\n<meta property="og:description"', 1)
+    home = home.replace('</head>', '<script type="application/ld+json">' + schema_graph('', 'ZipString — трюковая игрушка с летающей нитью', 'ZipString Original и Aracna — трюковая игрушка с летающей нитью. Узнайте, как она работает, и выберите модель у официального дистрибьютора.') + '</script>\n</head>', 1)
     with open(os.path.join(ROOT_DIR, 'index.html'), 'w', encoding='utf-8') as target:
         target.write(home)
 
@@ -1092,8 +1248,9 @@ def main():
     for slug, title, lead in [('privacy', 'Политика конфиденциальности', 'Как мы обрабатываем и защищаем персональные данные.'),
                               ('terms', 'Пользовательское соглашение', 'Условия использования сайта ZipString.')]:
         # тексты живут в репозитории: раньше лежали в /tmp и пропадали между запусками
-        blocks = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                             'content', f'{slug}.json'), encoding='utf-8'))
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                               'content', f'{slug}.json'), encoding='utf-8') as source:
+            blocks = json.load(source)
         blocks = [b for b in blocks if b[1] not in (title, lead)]
         made.append(legal(slug, title, lead, blocks))
 

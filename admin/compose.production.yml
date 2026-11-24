@@ -1,0 +1,52 @@
+services:
+  staging:
+    container_name: zipstring-admin-staging
+    networks:
+      - bogr
+    build:
+      context: /opt/zipstring-admin-src
+      dockerfile: admin/Dockerfile
+    image: zipstring-admin:staging
+    env_file:
+      - /opt/zipstring-admin/staging.env
+    volumes:
+      - /opt/zipstring-admin/staging/data:/data
+      - /opt/zipstring-admin/staging/published:/published
+      - /opt/zipstring-admin/staging/backup:/backup
+      - /opt/zipstring-admin/staging/offsite-backup.ok:/run/backup/offsite-backup.ok:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+  production:
+    container_name: zipstring-admin-production
+    networks:
+      - bogr
+    build:
+      context: /opt/zipstring-admin-src
+      dockerfile: admin/Dockerfile
+    image: zipstring-admin:production
+    env_file:
+      - /opt/zipstring-admin/production.env
+    volumes:
+      - /opt/zipstring-admin/production/data:/data
+      - /opt/zipstring-admin/production/published:/published
+      - /opt/zipstring-admin/production/backup:/backup
+      - /opt/zipstring-admin/production/offsite-backup.ok:/run/backup/offsite-backup.ok:ro
+    read_only: true
+    tmpfs:
+      - /tmp:size=512m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    restart: unless-stopped
+
+networks:
+  bogr:
+    external: true
