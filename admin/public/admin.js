@@ -5,6 +5,12 @@ let pendingConflict;
 let dirty = false;
 const $ = selector => document.querySelector(selector);
 const status = message => { $('#status').textContent = message; };
+const friendlyError = code => ({
+  INVALID_CONTENT: 'Не удалось сохранить: проверь заполненные поля и SEO-настройки.',
+  FIELD_NOT_EDITABLE: 'Форма устарела. Обнови страницу и повтори сохранение.',
+  REVISION_CONFLICT: 'Черновик изменился в другой вкладке. Сравни версии и выбери нужную.',
+  CSRF_REJECTED: 'Сессия устарела. Обнови страницу и войди снова.'
+}[code] || code || 'Не удалось выполнить действие. Попробуй ещё раз.');
 const markDirty = () => { dirty = true; $('#revision').textContent = `Черновик · ревизия ${session.draft.revision} · не сохранено`; };
 const allowedLevels = ['начинающий', 'средний', 'продвинутый'];
 const imageURL = src => src.startsWith('/assets/cms/') ? `/api/admin/media/${src.split('/').at(-1)}` : `/preview${src}`;
@@ -14,7 +20,11 @@ async function api(url, options = {}) {
     ...(session ? { 'X-CSRF-Token': session.csrf } : {}), ...options.headers };
   const response = await fetch(url, { ...options, headers });
   const payload = response.headers.get('content-type')?.includes('json') ? await response.json() : {};
-  if (!response.ok) throw new Error(payload.error || `HTTP ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(friendlyError(payload.error || `HTTP ${response.status}`));
+    error.code = payload.error;
+    throw error;
+  }
   return payload;
 }
 
@@ -220,7 +230,7 @@ async function saveResolved(base, local, latest, content) {
     $('#revision').textContent = `Черновик · ревизия ${result.revision}`;
     $('#draft-conflict').close(); status('Правки сохранены с учётом другой редакции.');
   } catch (error) {
-    if (error.message === 'REVISION_CONFLICT') return showConflict(base, local);
+    if (error.code === 'REVISION_CONFLICT') return showConflict(base, local);
     $('#conflict-status').textContent = error.message;
   }
 }
@@ -243,7 +253,7 @@ async function save(event) {
     dirty = JSON.stringify(collect()) !== JSON.stringify(content);
     $('#revision').textContent = `Черновик · ревизия ${result.revision}${dirty ? ' · не сохранено' : ''}`; status('Черновик сохранён');
   } catch (error) {
-    if (error.message === 'REVISION_CONFLICT') return showConflict(base, content);
+    if (error.code === 'REVISION_CONFLICT') return showConflict(base, content);
     status(error.message);
   }
 }
