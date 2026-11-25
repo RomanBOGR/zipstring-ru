@@ -242,7 +242,30 @@ function displayConflict(base, local, latest, conflicts) {
   $('#conflict-title').focus();
 }
 
-async function saveResolved(base, local, latest, content) {
+function normalizeContent(content, slots) {
+  const allowed = {
+    pageText: new Set((slots.text || []).map(item => item.key)),
+    images: new Set((slots.images || []).map(item => item.key)),
+    imageOptions: new Set((slots.images || []).map(item => item.key)),
+    tricks: new Set((slots.tricks || []).map(item => item.slug)),
+    seo: new Set((slots.seo || []).map(item => item.key))
+  };
+  return Object.fromEntries(Object.entries(content).map(([kind, values]) => [kind,
+    Object.fromEntries(Object.entries(values || {}).filter(([key]) => allowed[kind]?.has(key)))
+  ]));
+}
+
+async function recoverStaleSave(base, local) {
+  const fresh = await api('/api/admin/session');
+  session.slots = fresh.slots;
+  const latest = fresh.draft;
+  const normalized = normalizeContent(local, fresh.slots);
+  const { merged, conflicts } = reconcileDraft(base, normalized, latest.content);
+  if (conflicts.length) displayConflict(base, normalized, latest, conflicts);
+  else await saveResolved(base, normalized, latest, merged, true);
+}
+
+async function saveResolved(base, local, latest, content, recovering = false) {
   try {
     const result = await api('/api/admin/draft', { method: 'PUT', body: JSON.stringify({ revision: latest.revision, content }) });
     session.draft = { revision: result.revision, content };
@@ -252,6 +275,7 @@ async function saveResolved(base, local, latest, content) {
     $('#draft-conflict').close(); status('Правки сохранены с учётом другой редакции.');
   } catch (error) {
     if (error.code === 'REVISION_CONFLICT') return showConflict(base, local);
+    if (error.code === 'FIELD_NOT_EDITABLE' && !recovering) return recoverStaleSave(base, local);
     $('#conflict-status').textContent = error.message;
   }
 }
@@ -275,6 +299,10 @@ async function save(event) {
     $('#revision').textContent = `Черновик · ревизия ${result.revision}${dirty ? ' · не сохранено' : ''}`; status('Черновик сохранён');
   } catch (error) {
     if (error.code === 'REVISION_CONFLICT') return showConflict(base, content);
+    if (error.code === 'FIELD_NOT_EDITABLE') {
+      status('Обновляю поля и повторяю сохранение…');
+      return recoverStaleSave(base, content).catch(recoveryError => status(recoveryError.message));
+    }
     status(error.message);
   }
 }
