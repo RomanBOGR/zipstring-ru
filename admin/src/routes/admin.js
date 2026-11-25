@@ -44,9 +44,17 @@ function createAdminRouter({ config, contentService, allowedSlots, slotDescripto
     res.type('html').send(html);
   }));
   router.get(/^\/preview(?:\/(.*))?$/, requireUser, route(async (req, res) => {
-    const files = await previewFiles();
     let name = req.params[0] || '';
     if (!name || name.endsWith('/')) name += 'index.html';
+    const sourceRoot = path.resolve(config.sourceRoot);
+    const sourceFile = path.resolve(sourceRoot, name);
+    if (sourceFile.startsWith(`${sourceRoot}${path.sep}`) && !name.endsWith('.html')) {
+      try {
+        const stat = await fs.stat(sourceFile);
+        if (stat.isFile()) return res.type(path.extname(name) || 'bin').send(await fs.readFile(sourceFile));
+      } catch {}
+    }
+    const files = await previewFiles();
     if (!files.has(name)) return res.sendStatus(404);
     const data = files.get(name);
     res.type(path.extname(name) || 'html').send(name.endsWith('.html') ? previewHtml(data) : data);

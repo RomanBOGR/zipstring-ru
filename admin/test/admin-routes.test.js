@@ -64,6 +64,11 @@ test('uploaded image stays private and only admin can approve it', async t => {
   assert.equal(approval.status, 403);
 });
 
+test('preview serves source assets without rebuilding the draft', async t => {
+  const { base } = await serverFor(t);
+  assert.equal((await fetch(`${base}/preview/v2/assets/product-original.webp`)).status, 200);
+});
+
 test('production routes deny unauthenticated requests', async t => {
   const app = createApp({ production: true, localDevAuth: false, appBaseUrl: 'https://zipstring.ru' }, {
     contentService: { readDraft: async () => ({ revision: 0, content: {} }) }, allowedSlots: slots
