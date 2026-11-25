@@ -10,6 +10,14 @@ const { createUserStore } = require('./auth/user-store');
 const { buildSite } = require('./publish/render');
 const { createPublishService } = require('./publish/publish');
 
+function normalizeLocalAsset(value) {
+  if (!value) return '';
+  try {
+    const url = new URL(value, 'https://zipstring.local');
+    return `${url.pathname}${url.search}`;
+  } catch { return ''; }
+}
+
 async function createConfiguredApp(config) {
   if (config.production && !config.productionEnabled) throw new Error('SSO_NOT_READY');
   await validateRuntimeStorage(config);
@@ -33,14 +41,14 @@ async function createConfiguredApp(config) {
           slotDescriptors.images.push({ key: match[1], page: name, src: /\bsrc="([^"]+)"/.exec(match[0])?.[1] || '' });
         }
       }
-      if (!['privacy/index.html', 'terms/index.html'].includes(name)) {
+      if (!['privacy/index.html', 'terms/index.html'].includes(name) && !name.startsWith('v2/')) {
         const key = name === 'index.html' ? 'home' : name.split('/')[0];
         if (!allowedSlots.seo.has(key)) {
           allowedSlots.seo.add(key);
           slotDescriptors.seo.push({ key, page: name,
             title: /<title>([^<]*)<\/title>/i.exec(html)?.[1] || '',
             description: /<meta\s+name="description"\s+content="([^"]*)"/i.exec(html)?.[1] || '',
-            ogImage: /<meta\s+property="og:image"\s+content="([^"]*)"/i.exec(html)?.[1] || '' });
+            ogImage: normalizeLocalAsset(/<meta\s+property="og:image"\s+content="([^"]*)"/i.exec(html)?.[1] || '') });
         }
       }
     }

@@ -30,7 +30,7 @@ function validateContent(input, slots) {
         if (!plainObject(item) || Object.keys(item).some(k => !['title', 'description', 'ogImage'].includes(k)) ||
             typeof item.title !== 'string' || item.title.trim().length < 10 || item.title.length > 70 || /[<>]/.test(item.title) ||
             typeof item.description !== 'string' || item.description.trim().length < 50 || item.description.length > 170 || /[<>]/.test(item.description) ||
-            (item.ogImage !== undefined && (typeof item.ogImage !== 'string' ||
+            (item.ogImage !== undefined && item.ogImage !== '' && (typeof item.ogImage !== 'string' ||
               !/^\/(?:v2\/assets|assets\/(?:img|cms))\/[a-zA-Z0-9/_-]+\.(?:webp|png|jpe?g)(?:\?v=\d+)?$/.test(item.ogImage)))) throw new Error('INVALID_CONTENT');
         value.seo[key] = { title: item.title.trim(), description: item.description.trim(), ...(item.ogImage ? { ogImage: item.ogImage } : {}) };
       } else {

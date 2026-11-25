@@ -81,6 +81,8 @@ test('configured local app serves private session without touching site sources'
   assert.ok(session.slots.images.some(slot => slot.key === 'home.life.jump'));
   assert.ok(session.slots.tricks.some(item => item.slug === 'лучник'));
   assert.ok(session.slots.seo.some(slot => slot.key === 'home'));
+  assert.equal(session.slots.seo.some(slot => slot.key === 'v2'), false);
+  assert.ok(session.slots.seo.every(slot => !slot.ogImage || slot.ogImage.startsWith('/')));
   assert.equal((await fetch(`http://127.0.0.1:${server.address().port}/preview/`)).status, 200);
   for (const page of new Set(session.slots.text.map(slot => slot.page))) {
     const suffix = page === 'index.html' ? '' : page.replace(/index\.html$/, '');

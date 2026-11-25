@@ -10,6 +10,19 @@ const { createUserStore } = require('../src/auth/user-store');
 
 const slots = { text: new Set(['home.heroLead', 'product.original.tagline']), images: new Set(['product.original.main']), tricks: new Set(['лучник']), seo: new Set(['home', 'original']) };
 
+test('allows an empty optional OG image from the admin form', () => {
+  const value = validateContent({
+    pageText: {}, images: {}, tricks: {},
+    seo: { home: {
+      title: 'ZipString — трюки',
+      description: 'Игрушка с летающей нитью для домашних трюков и активной игры без экрана',
+      ogImage: ''
+    } }
+  }, slots).value;
+
+  assert.equal(value.seo.home.ogImage, undefined);
+});
+
 test('validates editable SEO metadata without allowing markup or external images', () => {
   const valid = validateContent({ seo: {
     home: { title: 'ZipString — трюки', description: 'Игрушка с летающей нитью для домашних трюков и активной игры без экрана', ogImage: '/v2/assets/photo/original-action.webp?v=3' }
