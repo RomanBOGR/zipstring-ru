@@ -35,6 +35,8 @@ test('admin layout has Lab52-style workflow without commerce controls', async t 
   assert.equal((html.match(/href="\/admin\/site-editor"/g) || []).length, 1);
   assert.doesNotMatch(html, /<aside class="sidebar"[\s\S]*?Редактор на странице[\s\S]*?<\/aside>/);
   assert.match(html, /<input id="content-search" type="search"[^>]*placeholder="Поиск по контенту"/);
+  assert.match(html, /id="content-page-filter"[^>]*role="toolbar"/);
+  assert.match(html, /id="image-page-filter"[^>]*role="toolbar"/);
   assert.match(html, /<dialog id="draft-conflict"[^>]*aria-labelledby="conflict-title"/);
   assert.match(html, /id="conflict-apply"[^>]*>Сохранить выбранное<\/button>/);
   assert.match(html, /\/admin-assets\/draft-merge\.js[^<]*<\/script><script src="\/admin-assets\/admin\.js/);

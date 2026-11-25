@@ -3,6 +3,8 @@ let session;
 let savedContent;
 let pendingConflict;
 let dirty = false;
+let activeTextPage = 'all';
+let activeImagePage = 'all';
 const $ = selector => document.querySelector(selector);
 const status = message => { $('#status').textContent = message; };
 const friendlyError = code => ({
@@ -68,10 +70,26 @@ function renderSeo() {
   }
 }
 
+function renderPageFilter(rootId, pages, active, onChange) {
+  const root = $(`#${rootId}`); root.replaceChildren();
+  const values = ['all', ...pages];
+  for (const value of values) {
+    const button = document.createElement('button');
+    button.type = 'button'; button.className = 'page-filter-button';
+    button.textContent = value === 'all' ? 'Все страницы' : pageName(value);
+    button.setAttribute('aria-pressed', String(value === active));
+    button.addEventListener('click', () => onChange(value));
+    root.append(button);
+  }
+}
+
 function renderText() {
   const root = $('#text-fields'); root.replaceChildren();
+  const pages = [...new Set(session.slots.text.map(slot => slot.page))];
+  renderPageFilter('content-page-filter', pages, activeTextPage, value => { activeTextPage = value; renderText(); });
   let group;
   for (const slot of session.slots.text) {
+    if (activeTextPage !== 'all' && slot.page !== activeTextPage) continue;
     if (!group || group.dataset.page !== slot.page) {
       group = document.createElement('section'); group.className = 'text-group'; group.dataset.page = slot.page;
       const heading = document.createElement('h3'); heading.textContent = pageName(slot.page);
@@ -87,8 +105,11 @@ function renderText() {
 
 async function renderImages() {
   const root = $('#image-fields'); root.replaceChildren();
+  const pages = [...new Set(session.slots.images.map(slot => slot.page))];
+  renderPageFilter('image-page-filter', pages, activeImagePage, value => { activeImagePage = value; renderImages(); });
   const library = await api('/api/admin/media-library');
   for (const slot of session.slots.images) {
+    if (activeImagePage !== 'all' && slot.page !== activeImagePage) continue;
     const card = document.createElement('div'); card.className = 'media-card';
     const title = document.createElement('h3'); title.textContent = `${pageName(slot.page)} · Фото товара`; card.append(title);
     const image = document.createElement('img'); image.alt = `Превью: ${slot.key}`;
