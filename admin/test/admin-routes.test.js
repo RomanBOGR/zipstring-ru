@@ -33,7 +33,9 @@ test('protects draft writes with origin, CSRF, editable fields and revision', as
   const good = { revision: 0, content: { pageText: { 'home.heroLead': 'Безопасная правка' }, images: {}, tricks: {} } };
   assert.equal((await send(good)).status, 403);
   const auth = { 'X-CSRF-Token': session.csrf };
-  assert.equal((await send({ ...good, content: { ...good.content, price: '1' } }, auth)).status, 400);
+  const invalid = await send({ ...good, content: { ...good.content, price: '1' } }, auth);
+  assert.equal(invalid.status, 400);
+  assert.deepEqual(await invalid.json(), { error: 'FIELD_NOT_EDITABLE', field: 'content.price' });
   assert.equal((await send(good, auth)).status, 200);
   assert.equal((await send(good, auth)).status, 409);
 });

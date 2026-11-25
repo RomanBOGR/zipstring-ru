@@ -29,7 +29,10 @@ function createApp(config, deps = {}) {
     if (['INVALID_CONTENT', 'FIELD_NOT_EDITABLE', 'IMAGE_FORMAT_UNSUPPORTED', 'IMAGE_SLOT_UNKNOWN',
       'VIDEO_INVALID', 'VIDEO_CODEC_UNSUPPORTED', 'TRICK_EXISTS', 'MEDIA_ASSET_NOT_FOUND',
       'MEDIA_ASSET_NOT_APPROVED', 'MEDIA_APPROVAL_CHECKLIST_REQUIRED', 'FORBIDDEN'].includes(error.message)) {
-      return res.status(error.message === 'MEDIA_ASSET_NOT_FOUND' ? 404 : error.message === 'FORBIDDEN' ? 403 : 400).json({ error: error.message });
+      return res.status(error.message === 'MEDIA_ASSET_NOT_FOUND' ? 404 : error.message === 'FORBIDDEN' ? 403 : 400).json({
+        error: error.message,
+        ...(error.details || {})
+      });
     }
     if (['IMAGE_SIZE_INVALID', 'VIDEO_SIZE_INVALID'].includes(error.message) || error.status === 413) return res.status(413).json({ error: 'MEDIA_SIZE_INVALID' });
     res.status(500).json({ error: 'INTERNAL_ERROR' });

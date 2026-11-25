@@ -5,14 +5,23 @@ function plainObject(value) {
     Object.getPrototypeOf(value) === Object.prototype;
 }
 
+function validationError(code, field) {
+  const error = new Error(code);
+  error.code = code;
+  if (field) error.details = { field };
+  return error;
+}
+
 function validateContent(input, slots) {
-  if (!plainObject(input) || Object.keys(input).some(key => !['pageText', 'images', 'imageOptions', 'tricks', 'seo'].includes(key))) throw new Error('FIELD_NOT_EDITABLE');
+  if (!plainObject(input)) throw validationError('INVALID_CONTENT', 'content');
+  const unknown = Object.keys(input).find(key => !['pageText', 'images', 'imageOptions', 'tricks', 'seo'].includes(key));
+  if (unknown) throw validationError('FIELD_NOT_EDITABLE', `content.${unknown}`);
   const value = { pageText: {}, images: {}, imageOptions: {}, tricks: {}, seo: {} };
   for (const [field, allowed] of [['pageText', slots.text], ['images', slots.images], ['imageOptions', slots.images], ['tricks', slots.tricks], ['seo', slots.seo || new Set() ]]) {
     const entries = input[field] ?? {};
-    if (!plainObject(entries)) throw new Error('INVALID_CONTENT');
+    if (!plainObject(entries)) throw validationError('INVALID_CONTENT', field);
     for (const [key, item] of Object.entries(entries)) {
-      if (!allowed.has(key)) throw new Error('FIELD_NOT_EDITABLE');
+      if (!allowed.has(key)) throw validationError('FIELD_NOT_EDITABLE', `${field}.${key}`);
       if (field === 'pageText') {
         if (typeof item !== 'string' || !item.trim() || item.length > 2000 || /[<>]/.test(item)) throw new Error('INVALID_CONTENT');
         value.pageText[key] = item;
