@@ -94,6 +94,24 @@ test('local administrator can deactivate an editor when no stored admin was crea
   assert.equal(await store.findActive('999999'), null);
 });
 
+test('migrates legacy draft fields that are no longer published slots', async t => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'zipstring-admin-legacy-draft-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  await fs.writeFile(path.join(dir, 'draft.json'), JSON.stringify({
+    revision: 4,
+    content: {
+      pageText: { 'home.heroLead': 'Текст', 'legacy.removed': 'старое' },
+      images: { 'product.original.main': '/v2/assets/product-original.webp', 'legacy.removed': '/v2/assets/old.webp' },
+      imageOptions: {}, tricks: {}, seo: {}
+    }
+  }));
+
+  const draft = await createContentService(dir, slots).readDraft();
+
+  assert.deepEqual(draft.content.pageText, { 'home.heroLead': 'Текст' });
+  assert.deepEqual(draft.content.images, { 'product.original.main': '/v2/assets/product-original.webp' });
+});
+
 test('refuses a corrupted draft instead of silently resetting it', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'zipstring-admin-corrupt-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
