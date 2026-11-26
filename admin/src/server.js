@@ -7,7 +7,7 @@ const { createApp } = require('./app');
 const { createContentService } = require('./content/service');
 const { createMediaService } = require('./content/media');
 const { createUserStore } = require('./auth/user-store');
-const { buildSite } = require('./publish/render');
+const { buildSite, PAGE_FILES } = require('./publish/render');
 const { createPublishService } = require('./publish/publish');
 
 function normalizeLocalAsset(value) {
@@ -27,7 +27,7 @@ async function createConfiguredApp(config) {
   try {
     const files = await buildSite({ sourceRoot: config.sourceRoot, outputRoot: temp, content: {} });
     for (const [name, data] of files) {
-      if (!name.endsWith('.html') || name.startsWith('v2/') || ['terms/index.html', 'privacy/index.html'].includes(name)) continue;
+      if (!PAGE_FILES.includes(name)) continue;
       for (const match of data.toString().matchAll(/<([a-z][\w-]*)\b[^>]*\bdata-cms-text="([a-z][\w.-]+)"[^>]*>([^<]*)<\/\1>/gi)) {
         if (!allowedSlots.text.has(match[2])) {
           allowedSlots.text.add(match[2]);

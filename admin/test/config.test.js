@@ -84,6 +84,7 @@ test('configured local app serves private session without touching site sources'
   assert.equal(session.slots.seo.some(slot => slot.key === 'v2'), false);
   assert.ok(session.slots.seo.every(slot => !slot.ogImage || slot.ogImage.startsWith('/')));
   assert.equal(session.slots.images.some(slot => slot.page.startsWith('v2/')), false);
+  assert.ok(session.slots.images.every(slot => ['index.html', 'original/index.html', 'aracna/index.html', 'products/index.html', 'tricks/index.html', 'faq/index.html', 'about/index.html', 'contact/index.html', 'quiz/index.html', 'instructions/index.html', 'instructions-aracna/index.html'].includes(slot.page)));
   assert.equal((await fetch(`http://127.0.0.1:${server.address().port}/preview/`)).status, 200);
   for (const page of new Set(session.slots.text.map(slot => slot.page))) {
     const suffix = page === 'index.html' ? '' : page.replace(/index\.html$/, '');
