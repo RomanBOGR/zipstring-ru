@@ -29,7 +29,7 @@ async function fixture(t) {
 test('admin layout has Lab52-style workflow without commerce controls', async t => {
   const { base } = await fixture(t);
   const html = await (await fetch(`${base}/admin`)).text();
-  for (const label of ['Тексты сайта', 'Изображения', 'Трюки', 'Доступы', 'История публикаций', 'Предпросмотр', 'Сохранить']) assert.ok(html.includes(label), label);
+  for (const label of ['Тексты сайта', 'Товары', 'Изображения', 'Трюки', 'Доступы', 'История публикаций', 'Предпросмотр', 'Сохранить']) assert.ok(html.includes(label), label);
   assert.doesNotMatch(html, /Управление заказами|Изменить цену|Принять оплату/);
   assert.match(html, /<header class="topbar">[\s\S]*?href="\/admin\/site-editor"[^>]*>Редактор на странице<\/a>[\s\S]*?<\/header>/);
   assert.equal((html.match(/href="\/admin\/site-editor"/g) || []).length, 1);

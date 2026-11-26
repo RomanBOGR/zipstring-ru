@@ -10,6 +10,20 @@ const { createUserStore } = require('../src/auth/user-store');
 
 const slots = { text: new Set(['home.heroLead', 'product.original.tagline']), images: new Set(['product.original.main']), tricks: new Set(['лучник']), seo: new Set(['home', 'original']) };
 
+test('validates product links for the commerce cards', () => {
+  const value = validateContent({
+    products: { original: {
+      links: {
+        wildberries: 'https://www.wildberries.ru/catalog/123/detail.aspx',
+        ozon: 'https://www.ozon.ru/product/zipstring-123',
+        direct: 'https://zipstring.ru/original/'
+      }
+    } }
+  }, { ...slots, products: new Set(['original', 'aracna']) }).value;
+  assert.equal(value.products.original.links.direct, 'https://zipstring.ru/original/');
+  assert.throws(() => validateContent({ products: { original: { links: { direct: 'javascript:alert(1)' } } } }, { ...slots, products: new Set(['original']) }), /INVALID_CONTENT/);
+});
+
 test('allows an empty optional OG image from the admin form', () => {
   const value = validateContent({
     pageText: {}, images: {}, tricks: {},

@@ -14,9 +14,9 @@ function validationError(code, field) {
 
 function validateContent(input, slots) {
   if (!plainObject(input)) throw validationError('INVALID_CONTENT', 'content');
-  const unknown = Object.keys(input).find(key => !['pageText', 'images', 'imageOptions', 'tricks', 'seo'].includes(key));
+  const unknown = Object.keys(input).find(key => !['pageText', 'images', 'imageOptions', 'tricks', 'seo', 'products'].includes(key));
   if (unknown) throw validationError('FIELD_NOT_EDITABLE', `content.${unknown}`);
-  const value = { pageText: {}, images: {}, imageOptions: {}, tricks: {}, seo: {} };
+  const value = { pageText: {}, images: {}, imageOptions: {}, tricks: {}, seo: {}, products: {} };
   for (const [field, allowed] of [['pageText', slots.text], ['images', slots.images], ['imageOptions', slots.images], ['tricks', slots.tricks], ['seo', slots.seo || new Set() ]]) {
     const entries = input[field] ?? {};
     if (!plainObject(entries)) throw validationError('INVALID_CONTENT', field);
@@ -50,6 +50,17 @@ function validateContent(input, slots) {
         value.tricks[key] = { ...item };
       }
     }
+  }
+  const products = input.products ?? {};
+  if (!plainObject(products)) throw validationError('INVALID_CONTENT', 'products');
+  for (const [key, item] of Object.entries(products)) {
+    if (!(slots.products || new Set()).has(key)) throw validationError('FIELD_NOT_EDITABLE', `products.${key}`);
+    if (!plainObject(item) || Object.keys(item).some(k => k !== 'links') || !plainObject(item.links) ||
+        Object.keys(item.links).some(k => !['wildberries', 'ozon', 'direct'].includes(k)) ||
+        Object.values(item.links).some(url => typeof url !== 'string' || url.length > 500 || !/^https:\/\//.test(url))) {
+      throw validationError('INVALID_CONTENT', `products.${key}`);
+    }
+    value.products[key] = { links: { ...item.links } };
   }
   return { value };
 }

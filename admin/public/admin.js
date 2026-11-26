@@ -38,19 +38,34 @@ function filterContent(query = '') {
 }
 
 function section(view) {
-  const active = ['content', 'images', 'tricks', 'users', 'history'].includes(view) ? view : 'content';
+  const active = ['content', 'products', 'images', 'tricks', 'users', 'history'].includes(view) ? view : 'content';
   for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = panel.dataset.panel !== active;
   $('#editor').hidden = active === 'history' || active === 'users';
   $('#save').hidden = active === 'history' || active === 'users';
   for (const link of document.querySelectorAll('[data-view]')) link.setAttribute('aria-current', link.dataset.view === active ? 'page' : 'false');
-  $('#view-title').textContent = { content: 'Тексты сайта', images: 'Изображения', tricks: 'Трюки', users: 'Доступы', history: 'История публикаций' }[active];
-  $('#view-description').textContent = { content: 'Редактируй текст, сохрани черновик и проверь результат перед публикацией.', images: 'Подбирай и проверяй изображения для сайта.', tricks: 'Названия и сложность роликов в библиотеке.', users: 'Управляй доступом редакторов через Bitrix.', history: 'Сверяй выпуски и восстанавливай прежнюю версию.' }[active];
+  $('#view-title').textContent = { content: 'Тексты сайта', products: 'Товары', images: 'Изображения', tricks: 'Трюки', users: 'Доступы', history: 'История публикаций' }[active];
+  $('#view-description').textContent = { content: 'Редактируй тексты страниц.', products: 'Ссылки и коммерческие карточки товаров.', images: 'Подбирай и проверяй изображения для сайта.', tricks: 'Названия и сложность роликов в библиотеке.', users: 'Управляй доступом редакторов через Bitrix.', history: 'Сверяй выпуски и восстанавливай прежнюю версию.' }[active];
   if (active === 'history') showHistory().catch(error => status(error.message));
   if (active === 'users') showUsers().catch(error => status(error.message));
 }
 
 const pageName = page => page === 'index.html' ? 'Главная' : page.replace('/index.html', '').replace(/^./, letter => letter.toUpperCase());
 const textName = key => ({ title: 'Заголовок', tagline: 'Короткое описание', lead: 'Основной текст', heroLead: 'Текст на главной' })[key.split('.').at(-1)] || 'Текст';
+
+function renderProducts() {
+  const root = $('#product-fields'); if (!root) return; root.replaceChildren();
+  for (const product of session.slots.products || []) {
+    const card = document.createElement('section'); card.className = 'product-admin-card';
+    const heading = document.createElement('h3'); heading.textContent = product.key === 'original' ? 'Original' : product.key === 'aracna' ? 'Aracna' : product.key; card.append(heading);
+    const links = session.draft.content.products?.[product.key]?.links || {};
+    for (const [key, label] of [['wildberries', 'WB'], ['ozon', 'Ozon'], ['direct', 'Купить на сайте']]) {
+      const field = document.createElement('label'); field.textContent = label;
+      const input = document.createElement('input'); input.type = 'url'; input.placeholder = 'https://'; input.value = links[key] || ''; input.dataset.productKey = product.key; input.dataset.productLink = key;
+      field.append(input); card.append(field);
+    }
+    root.append(card);
+  }
+}
 
 function renderSeo() {
   const root = $('#seo-fields'); root.replaceChildren();
@@ -198,7 +213,7 @@ async function renderTricks() {
 }
 
 function collect() {
-  const pageText = { ...session.draft.content.pageText }, images = { ...session.draft.content.images }, imageOptions = { ...session.draft.content.imageOptions }, tricks = { ...session.draft.content.tricks }, seo = { ...session.draft.content.seo };
+  const pageText = { ...session.draft.content.pageText }, images = { ...session.draft.content.images }, imageOptions = { ...session.draft.content.imageOptions }, tricks = { ...session.draft.content.tricks }, seo = { ...session.draft.content.seo }, products = { ...session.draft.content.products };
   for (const field of document.querySelectorAll('[data-text-key]')) pageText[field.dataset.textKey] = field.value;
   for (const field of document.querySelectorAll('[data-image-key]')) images[field.dataset.imageKey] = field.value;
   for (const field of document.querySelectorAll('[data-image-option-key]')) {
@@ -207,11 +222,14 @@ function collect() {
   for (const field of document.querySelectorAll('[data-seo-key]')) {
     seo[field.dataset.seoKey] = { ...(seo[field.dataset.seoKey] || {}), [field.dataset.seoField]: field.value };
   }
+  for (const field of document.querySelectorAll('[data-product-key]')) {
+    products[field.dataset.productKey] = { ...(products[field.dataset.productKey] || {}), links: { ...(products[field.dataset.productKey]?.links || {}), [field.dataset.productLink]: field.value } };
+  }
   for (const card of document.querySelectorAll('[data-trick-slug]')) {
     const slug = card.dataset.trickSlug;
     tricks[slug] = { title: card.querySelector('[data-trick-title]').value, level: card.querySelector('[data-trick-level]').value, featured: card.querySelector('[data-trick-featured]').checked };
   }
-  return { pageText, images, imageOptions, tricks, seo };
+  return { pageText, images, imageOptions, tricks, seo, products };
 }
 
 function conflictName({ kind, key }) {
@@ -352,7 +370,7 @@ async function init() {
       });
     }
     if (session.user.role === 'admin') { $('#publish').hidden = false; for (const el of document.querySelectorAll('[data-admin]')) el.hidden = false; }
-    renderText(); renderSeo(); await renderImages(); await renderTricks(); savedContent = collect(); section(location.hash.slice(1));
+    renderText(); renderSeo(); renderProducts(); await renderImages(); await renderTricks(); savedContent = collect(); section(location.hash.slice(1));
     status('Черновик загружен');
     $('#conflict-cancel').addEventListener('click', () => $('#draft-conflict').close());
     $('#conflict-apply').addEventListener('click', async () => {

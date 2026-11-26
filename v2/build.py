@@ -705,25 +705,34 @@ def product_page(slug, p):
     photo = (f'<img class="product-photo" data-cms-image="product.{slug}.hand" src="{photo_src}" '
              f'alt="ZipString Original красного цвета в руке" width="851" height="851">'
              if photo_src else '')
-    specs = '\n        '.join(f'<div><dt>{k}</dt><dd>{v}</dd></div>' for k, v in p['specs'])
-    kit = '\n        '.join(f'<li>{i}</li>' for i in p['kit'])
-    body = f'''<section class="product">
+    specs = '\n        '.join(
+        f'<div><dt data-cms-text="product.{slug}.spec{i}.label">{k}</dt>'
+        f'<dd data-cms-text="product.{slug}.spec{i}.value">{v}</dd></div>'
+        for i, (k, v) in enumerate(p['specs'])
+    )
+    kit = '\n        '.join(
+        f'<li data-cms-text="product.{slug}.kit{i}">{item}</li>'
+        for i, item in enumerate(p['kit'])
+    )
+    body = f'''<section class="product" data-cms-product="{slug}">
   <div class="wrap product-in">
     <div class="product-media" data-swatch-target>
       <img src="{p['img']}" data-cms-image="product.{slug}.main" alt="ZipString {p['name']}" width="1298" height="900">
       {photo}
     </div>
     <div class="product-info">
-      <span class="pill pill-light">{p['status']}</span>
-      <h1 class="h1">{p['name']}</h1>
+      <span class="pill pill-light" data-cms-text="product.{slug}.status">{p['status']}</span>
+      <h1 class="h1" data-cms-text="product.{slug}.title">{p['name']}</h1>
       <p class="product-tagline" data-cms-text="product.{slug}.tagline">{p['tagline']}</p>
       <p class="lead" data-cms-text="product.{slug}.lead">{p['lead']}</p>
-      <div class="product-price">{p['price']}</div>
+      <div class="product-price" data-cms-text="product.{slug}.price">{p['price']}</div>
       <div class="swatches" data-swatches>{swatches}<span class="swatch-name">{p['colors'][0][1]}</span></div>
-      <div class="product-btns">
-        <span class="btn btn-blue is-disabled">Скоро в продаже</span>
+      <div class="product-btns product-links" aria-label="Где купить">
+        <a class="btn btn-outline" data-cms-product-link="product.{slug}.wildberries" href="https://www.wildberries.ru/">WB</a>
+        <a class="btn btn-outline" data-cms-product-link="product.{slug}.ozon" href="https://www.ozon.ru/">Ozon</a>
+        <a class="btn btn-teal" data-cms-product-link="product.{slug}.direct" href="/{slug}/">Купить</a>
       </div>
-      <p class="product-note">Гарантия на устройство — 1 год.</p>
+      <p class="product-note" data-cms-text="product.{slug}.warranty">Гарантия на устройство — 1 год.</p>
       <p class="product-note"><a href="/{'instructions-aracna' if slug == 'aracna' else 'instructions'}/">Видеоинструкция {p['name']} →</a></p>
     </div>
   </div>

@@ -72,7 +72,8 @@ function createAdminRouter({ config, contentService, allowedSlots, slotDescripto
       images: { ...current.content.images, ...body.content?.images },
       imageOptions: { ...current.content.imageOptions, ...body.content?.imageOptions },
       tricks: { ...current.content.tricks, ...body.content?.tricks },
-      seo: { ...current.content.seo, ...body.content?.seo } };
+      seo: { ...current.content.seo, ...body.content?.seo },
+      products: { ...current.content.products, ...body.content?.products } };
     const validated = validateContent(content, allowedSlots).value;
     const saved = await contentService.saveDraft(validated, body.revision, req.auth.user);
     res.json({ ok: true, revision: saved.revision });

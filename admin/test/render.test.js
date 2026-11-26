@@ -99,7 +99,7 @@ test('rejects unknown text fields and markup before publishing', async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'zipstring-admin-invalid-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   let index = 0;
-  for (const [key, value] of [['unknown', 'Текст'], ['home.heroLead', '<script>alert(1)</script>'], ['product.original.price', 'В продаже']]) {
+  for (const [key, value] of [['unknown', 'Текст'], ['home.heroLead', '<script>alert(1)</script>'], ['product.original.notEditable', 'В продаже']]) {
     const outputRoot = path.join(root, String(++index));
     await assert.rejects(buildSite({ sourceRoot, outputRoot, content: { pageText: { [key]: value }, images: {}, tricks: {} } }), /FIELD_NOT_EDITABLE|INVALID_CONTENT/);
   }

@@ -22,8 +22,8 @@ async function createConfiguredApp(config) {
   if (config.production && !config.productionEnabled) throw new Error('SSO_NOT_READY');
   await validateRuntimeStorage(config);
   const temp = await fs.mkdtemp(path.join(os.tmpdir(), 'zipstring-admin-compile-'));
-  const allowedSlots = { text: new Set(), images: new Set(), tricks: new Set(), seo: new Set() };
-  const slotDescriptors = { text: [], images: [], tricks: [], seo: [] };
+  const allowedSlots = { text: new Set(), images: new Set(), tricks: new Set(), seo: new Set(), products: new Set() };
+  const slotDescriptors = { text: [], images: [], tricks: [], seo: [], products: [] };
   try {
     const files = await buildSite({ sourceRoot: config.sourceRoot, outputRoot: temp, content: {} });
     for (const [name, data] of files) {
@@ -35,6 +35,12 @@ async function createConfiguredApp(config) {
         }
       }
       const html = data.toString();
+      for (const match of html.matchAll(/\bdata-cms-product="([a-z][\w.-]+)"/gi)) {
+        if (!allowedSlots.products.has(match[1])) {
+          allowedSlots.products.add(match[1]);
+          slotDescriptors.products.push({ key: match[1], page: name });
+        }
+      }
       for (const match of html.matchAll(/<img\b[^>]*\bdata-cms-image="([a-z][\w.-]+)"[^>]*>/gi)) {
         if (!allowedSlots.images.has(match[1])) {
           allowedSlots.images.add(match[1]);

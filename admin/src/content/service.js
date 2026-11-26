@@ -9,7 +9,8 @@ function normalizeStoredContent(content, slots) {
     images: slots.images,
     imageOptions: slots.images,
     tricks: slots.tricks,
-    seo: slots.seo || new Set()
+    seo: slots.seo || new Set(),
+    products: slots.products || new Set()
   };
   return Object.fromEntries(Object.entries(content || {}).map(([field, entries]) => [field,
     Object.fromEntries(Object.entries(entries || {}).filter(([key]) => allowed[field]?.has(key)))

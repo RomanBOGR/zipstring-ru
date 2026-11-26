@@ -78,6 +78,7 @@ test('configured local app serves private session without touching site sources'
   assert.ok(session.csrf);
   assert.equal(session.slots.text.filter(slot => slot.key === 'home.heroLead').length, 1);
   assert.ok(session.slots.images.some(slot => slot.key === 'product.original.main'));
+  assert.deepEqual(session.slots.products.map(slot => slot.key).sort(), ['aracna', 'original']);
   assert.ok(session.slots.images.some(slot => slot.key === 'home.life.jump'));
   assert.ok(session.slots.tricks.some(item => item.slug === 'лучник'));
   assert.ok(session.slots.seo.some(slot => slot.key === 'home'));

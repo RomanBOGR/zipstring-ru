@@ -59,6 +59,14 @@ function applyText(html, content, found) {
     });
 }
 
+function applyProductLinks(html, content) {
+  return html.replace(/<a\b[^>]*\bdata-cms-product-link="([a-z][\w.-]+)"[^>]*>/gi, (tag, key) => {
+    const [, product, channel] = key.split('.');
+    const url = content[product]?.links?.[channel];
+    return url ? tag.replace(/\bhref="[^"]*"/, `href="${escapeHtml(url)}"`) : tag;
+  });
+}
+
 function applySeo(html, content, pageKey, found) {
   if (!Object.hasOwn(content, pageKey)) return html;
   const seo = content[pageKey]; found.add(pageKey);
@@ -98,7 +106,11 @@ async function buildSite({ sourceRoot, outputRoot, content = {}, mediaDir, allow
       Object.values(pageText).some(value => typeof value !== 'string' || value.length > 2000 || /[<>]/.test(value))) {
     throw new Error('INVALID_CONTENT');
   }
-  if (Object.keys(content).some(key => !['pageText', 'images', 'imageOptions', 'tricks', 'seo'].includes(key))) throw new Error('FIELD_NOT_EDITABLE');
+  if (Object.keys(content).some(key => !['pageText', 'images', 'imageOptions', 'tricks', 'seo', 'products'].includes(key))) throw new Error('FIELD_NOT_EDITABLE');
+  const products = content.products || {};
+  if (!products || typeof products !== 'object' || Array.isArray(products) || Object.values(products).some(item =>
+    !item || typeof item !== 'object' || !item.links || typeof item.links !== 'object' ||
+    Object.values(item.links).some(url => typeof url !== 'string' || !/^https:\/\//.test(url)))) throw new Error('INVALID_CONTENT');
   const seo = content.seo || {};
   const seoInvalid = !seo || typeof seo !== 'object' || Array.isArray(seo) || Object.values(seo).some(item =>
     !item || typeof item !== 'object' || Array.isArray(item) ||
@@ -154,7 +166,7 @@ async function buildSite({ sourceRoot, outputRoot, content = {}, mediaDir, allow
     let data = await fs.readFile(file);
     if (name.endsWith('.html') && !['privacy/index.html', 'terms/index.html'].includes(name)) {
       const pageKey = name === 'index.html' ? 'home' : name.split('/')[0];
-      const updated = applySeo(applyImages(applyText(data.toString(), pageText, found), images, imageOptions, foundImages), seo, pageKey, foundSeo);
+      const updated = applySeo(applyProductLinks(applyImages(applyText(data.toString(), pageText, found), images, imageOptions, foundImages), products), seo, pageKey, foundSeo);
       data = Buffer.from(updated);
       await fs.writeFile(file, data);
     }
