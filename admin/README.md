@@ -48,4 +48,10 @@ Production-контур админки развернут отдельно от 
 
 Production admin теперь переключает публичный docroot на `/opt/zipstring-admin/production/published/current`; исходный сайт сохранён в `/opt/zipstring` и в архиве `/opt/zipstring-backups/`. Nginx монтирует родительский каталог `published`, поэтому будущая публикация или rollback меняет symlink `current` без recreate front-door. Не копировать секреты Lab52.
 
+### Runtime image deploy
+
+Повторный production deploy выполняется только через `/opt/zipstring-admin-src/deploy/deploy-production.sh <candidate-tag>` на VPS. Скрипт проверяет Docker disk, собирает immutable candidate, запускает image preflight, делает `up --no-build`, проверяет runtime и image ID, а при ошибке возвращает предыдущий runtime image. `published/current` не меняется: content release/rollback остаётся отдельной операцией.
+
+Не использовать `docker compose up --build` и не удалять production/staging data, backups или volumes.
+
 Первый вход проверен через `roman@babyoptgroup.ru`; роль администратора выдана bootstrap-правилом. Неподписанные запросы к `/api/admin/session` получают 401 на staging и production. Полный аудит публичного сайта после переключения прошёл: 13 основных и 15 архивных страниц, шрифты, контраст, ошибки и переполнение на 1440/390 px.

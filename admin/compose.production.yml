@@ -6,7 +6,7 @@ services:
     build:
       context: /opt/zipstring-admin-src
       dockerfile: admin/Dockerfile
-    image: zipstring-admin:staging
+    image: zipstring-admin:${STAGING_IMAGE_TAG:-staging}
     env_file:
       - /opt/zipstring-admin/staging.env
     volumes:
@@ -30,7 +30,7 @@ services:
     build:
       context: /opt/zipstring-admin-src
       dockerfile: admin/Dockerfile
-    image: zipstring-admin:production
+    image: zipstring-admin:${PRODUCTION_IMAGE_TAG:-production}
     env_file:
       - /opt/zipstring-admin/production.env
     volumes:
