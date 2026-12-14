@@ -5,6 +5,11 @@ function plainObject(value) {
     Object.getPrototypeOf(value) === Object.prototype;
 }
 
+function isHttpsURL(value) {
+  try { const url = new URL(value); return url.protocol === 'https:' && Boolean(url.hostname); }
+  catch { return false; }
+}
+
 function validationError(code, field) {
   const error = new Error(code);
   error.code = code;
@@ -57,7 +62,7 @@ function validateContent(input, slots) {
     if (!(slots.products || new Set()).has(key)) throw validationError('FIELD_NOT_EDITABLE', `products.${key}`);
     if (!plainObject(item) || Object.keys(item).some(k => k !== 'links') || !plainObject(item.links) ||
         Object.keys(item.links).some(k => !['wildberries', 'ozon', 'direct'].includes(k)) ||
-        Object.values(item.links).some(url => typeof url !== 'string' || url.length > 500 || !/^https:\/\//.test(url))) {
+        Object.values(item.links).some(url => typeof url !== 'string' || url.length > 500 || (url !== '' && !isHttpsURL(url)))) {
       throw validationError('INVALID_CONTENT', `products.${key}`);
     }
     value.products[key] = { links: { ...item.links } };

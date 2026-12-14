@@ -39,6 +39,11 @@ function escapeHtml(value) {
   return value.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 }
 
+function isHttpsURL(value) {
+  try { const url = new URL(value); return url.protocol === 'https:' && Boolean(url.hostname); }
+  catch { return false; }
+}
+
 function applyImages(html, content, options, found) {
   return html.replace(/<img\b[^>]*\bdata-cms-image="([a-z][\w.-]+)"[^>]*>/gi, (tag, key) => {
     found.add(key);
@@ -52,7 +57,7 @@ function applyImages(html, content, options, found) {
 }
 
 function applyText(html, content, found) {
-  return html.replace(/<([a-z][\w-]*)\b([^>]*\bdata-cms-text="([a-z][\w.-]+)"[^>]*)>([^<]*)<\/\1>/gi,
+  return html.replace(/<([a-z][\w-]*)\b([^>]*\bdata-cms-text="([a-z][\w.-]+)"[^>]*)>([\s\S]*?)<\/\1>/gi,
     (original, tag, attrs, key, originalText) => {
       found.add(key);
       return `<${tag}${attrs}>${Object.hasOwn(content, key) ? escapeHtml(content[key]) : originalText}</${tag}>`;
@@ -60,10 +65,10 @@ function applyText(html, content, found) {
 }
 
 function applyProductLinks(html, content) {
-  return html.replace(/<a\b[^>]*\bdata-cms-product-link="([a-z][\w.-]+)"[^>]*>/gi, (tag, key) => {
+  return html.replace(/<a\b([^>]*\bdata-cms-product-link="([a-z][\w.-]+)"[^>]*)>([\s\S]*?)<\/a>/gi, (original, attrs, key, inner) => {
     const [, product, channel] = key.split('.');
     const url = content[product]?.links?.[channel];
-    return url ? tag.replace(/\bhref="[^"]*"/, `href="${escapeHtml(url)}"`) : tag;
+    return url ? `<a${attrs.replace(/\bhref="[^"]*"/, `href="${escapeHtml(url)}"`)}>${inner}</a>` : '';
   });
 }
 
@@ -110,7 +115,7 @@ async function buildSite({ sourceRoot, outputRoot, content = {}, mediaDir, allow
   const products = content.products || {};
   if (!products || typeof products !== 'object' || Array.isArray(products) || Object.values(products).some(item =>
     !item || typeof item !== 'object' || !item.links || typeof item.links !== 'object' ||
-    Object.values(item.links).some(url => typeof url !== 'string' || !/^https:\/\//.test(url)))) throw new Error('INVALID_CONTENT');
+    Object.values(item.links).some(url => typeof url !== 'string' || url.length > 500 || (url !== '' && !isHttpsURL(url))))) throw new Error('INVALID_CONTENT');
   const seo = content.seo || {};
   const seoInvalid = !seo || typeof seo !== 'object' || Array.isArray(seo) || Object.values(seo).some(item =>
     !item || typeof item !== 'object' || Array.isArray(item) ||
@@ -164,7 +169,7 @@ async function buildSite({ sourceRoot, outputRoot, content = {}, mediaDir, allow
   for (const name of [...PAGE_FILES, 'sitemap.xml']) {
     const file = path.join(output, name);
     let data = await fs.readFile(file);
-    if (name.endsWith('.html') && !['privacy/index.html', 'terms/index.html'].includes(name)) {
+    if (name.endsWith('.html')) {
       const pageKey = name === 'index.html' ? 'home' : name.split('/')[0];
       const updated = applySeo(applyProductLinks(applyImages(applyText(data.toString(), pageText, found), images, imageOptions, foundImages), products), seo, pageKey, foundSeo);
       data = Buffer.from(updated);

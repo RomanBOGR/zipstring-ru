@@ -28,10 +28,11 @@ async function createConfiguredApp(config) {
     const files = await buildSite({ sourceRoot: config.sourceRoot, outputRoot: temp, content: {} });
     for (const [name, data] of files) {
       if (!PAGE_FILES.includes(name)) continue;
-      for (const match of data.toString().matchAll(/<([a-z][\w-]*)\b[^>]*\bdata-cms-text="([a-z][\w.-]+)"[^>]*>([^<]*)<\/\1>/gi)) {
+      for (const match of data.toString().matchAll(/<([a-z][\w-]*)\b[^>]*\bdata-cms-text="([a-z][\w.-]+)"[^>]*>([\s\S]*?)<\/\1>/gi)) {
         if (!allowedSlots.text.has(match[2])) {
           allowedSlots.text.add(match[2]);
-          slotDescriptors.text.push({ key: match[2], page: name, default: match[3] });
+          const tag = match[1].toLowerCase(), defaultText = match[3].replace(/<[^>]+>/g, '').trim(), kind = /^h[1-4]$/.test(tag) ? 'heading' : tag === 'p' ? 'paragraph' : tag === 'li' ? 'list-item' : tag === 'figcaption' ? 'caption' : tag === 'button' || tag === 'a' ? 'cta' : 'other';
+          slotDescriptors.text.push({ key: match[2], page: name, section: name === 'index.html' ? 'home' : name.replace('/index.html', ''), label: defaultText.slice(0, 80), kind, default: defaultText });
         }
       }
       const html = data.toString();

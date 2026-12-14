@@ -15,9 +15,10 @@ test('builds draft in isolation and keeps source bytes unchanged', async t => {
   t.after(() => fs.rm(outputRoot, { recursive: true, force: true }));
   const watched = ['index.html', 'sitemap.xml', 'v2/index.html'];
   const before = await Promise.all(watched.map(async name => hash(await fs.readFile(path.join(sourceRoot, name)))));
-  const files = await buildSite({ sourceRoot, outputRoot, content: { pageText: { 'home.heroLead': 'Проверка черновика ZipString' }, images: {}, tricks: {} } });
+  const files = await buildSite({ sourceRoot, outputRoot, content: { pageText: { 'home.heroLead': 'Проверка черновика ZipString', 'home.heroTitle': 'Проверка' }, images: {}, tricks: {} } });
   assert.equal(files.size >= 14, true);
   assert.match(files.get('index.html').toString(), /Проверка черновика ZipString/);
+  assert.match(files.get('index.html').toString(), /data-cms-text="home.heroTitle">Проверка<\/span>/);
   assert.ok(files.has('tricks/index.html'));
   assert.ok(files.has('sitemap.xml'));
   assert.ok(files.has('assets/video/tricks/лучник.mp4'));
@@ -57,6 +58,19 @@ test('applies safe SEO overrides to page metadata without changing canonical URL
   await assert.rejects(buildSite({ sourceRoot, outputRoot: path.join(os.tmpdir(), `zipstring-admin-seo-invalid-${Date.now()}`), content: {
     seo: { original: { title: '<script>', description: 'коротко' } }
   } }), /INVALID_CONTENT|FIELD_NOT_EDITABLE/);
+});
+
+test('renders only configured product CTA links', async t => {
+  const outputRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'zipstring-admin-product-links-'));
+  t.after(() => fs.rm(outputRoot, { recursive: true, force: true }));
+  const files = await buildSite({ sourceRoot, outputRoot, content: {
+    products: { original: { links: { wildberries: '', ozon: '', direct: 'https://zipstring.ru/original/' } } }
+  } });
+  const html = files.get('original/index.html').toString();
+  assert.doesNotMatch(html, /<a[^>]*data-cms-product-link="product\.original\.(wildberries|ozon)"/);
+  assert.doesNotMatch(html, />(?:WB|Ozon)<\/a>|>WB<|>Ozon</);
+  assert.match(html, /data-cms-product-link="product\.original\.direct"[^>]*href="https:\/\/zipstring\.ru\/original\//);
+  assert.match(html, />Купить на сайте<\/a>/);
 });
 
 test('edits copy on multiple generated pages without touching protected terms', async t => {

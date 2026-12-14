@@ -3,15 +3,19 @@ let session;
 let savedContent;
 let pendingConflict;
 let dirty = false;
-let activeTextPage = 'all';
-let activeImagePage = 'all';
+let activeTextPage = 'index.html';
+let activeSeoPage = 'index.html';
+let activeImagePage = 'index.html';
+let contentTab = 'text';
 const $ = selector => document.querySelector(selector);
 const status = message => { $('#status').textContent = message; };
 const friendlyError = code => ({
   INVALID_CONTENT: 'Не удалось сохранить: проверь заполненные поля и SEO-настройки.',
   FIELD_NOT_EDITABLE: 'Форма устарела. Обнови страницу и повтори сохранение.',
   REVISION_CONFLICT: 'Черновик изменился в другой вкладке. Сравни версии и выбери нужную.',
-  CSRF_REJECTED: 'Сессия устарела. Обнови страницу и войди снова.'
+  CSRF_REJECTED: 'Сессия устарела. Обнови страницу и войди снова.',
+  DIRECTORY_UNAVAILABLE: 'Справочник Битрикс24 недоступен или ещё не обновился.',
+  EMPLOYEE_NOT_ACTIVE: 'Сотрудника больше нет в активном справочнике. Обнови список.'
 }[code] || code || 'Не удалось выполнить действие. Попробуй ещё раз.');
 const markDirty = () => { dirty = true; $('#revision').textContent = `Черновик · ревизия ${session.draft.revision} · не сохранено`; };
 const allowedLevels = ['начинающий', 'средний', 'продвинутый'];
@@ -32,86 +36,149 @@ async function api(url, options = {}) {
 
 function filterContent(query = '') {
   const needle = query.trim().toLocaleLowerCase('ru');
-  for (const card of document.querySelectorAll('.text-group,.media-card,.trick-card,.seo-group')) {
+  for (const card of document.querySelectorAll('.text-group,.media-card,.trick-card,.seo-group,.product-admin-card')) {
     card.hidden = !!needle && !card.textContent.toLocaleLowerCase('ru').includes(needle);
   }
 }
 
+function showContentTab(tab = contentTab) {
+  contentTab = tab;
+  $('[data-panel="content"]').hidden = false;
+  $('#text-fields').hidden = tab !== 'text';
+  for (const panel of ['seo', 'images', 'preview']) $(`[data-panel="${panel}"]`).hidden = panel !== tab;
+  for (const button of document.querySelectorAll('[data-content-tab]')) button.setAttribute('aria-selected', String(button.dataset.contentTab === tab));
+  if (tab === 'seo') renderSeo();
+  if (tab === 'images') renderImages().catch(error => status(error.message));
+  if (tab === 'preview') $('#content-preview').src = `/preview/${activeTextPage === 'all' || activeTextPage === 'index.html' ? '' : activeTextPage.replace('/index.html', '/')}`;
+}
+
 function section(view) {
-  const active = ['content', 'products', 'images', 'tricks', 'users', 'history'].includes(view) ? view : 'content';
-  for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = panel.dataset.panel !== active;
+  const active = ['content', 'products', 'tricks', 'users', 'history'].includes(view) ? view : 'content';
+  for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = active === 'content' ? !['content', 'seo', 'images', 'preview'].includes(panel.dataset.panel) : panel.dataset.panel !== active;
   $('#editor').hidden = active === 'history' || active === 'users';
   $('#save').hidden = active === 'history' || active === 'users';
   for (const link of document.querySelectorAll('[data-view]')) link.setAttribute('aria-current', link.dataset.view === active ? 'page' : 'false');
-  $('#view-title').textContent = { content: 'Тексты сайта', products: 'Товары', images: 'Изображения', tricks: 'Трюки', users: 'Доступы', history: 'История публикаций' }[active];
-  $('#view-description').textContent = { content: 'Редактируй тексты страниц.', products: 'Ссылки и коммерческие карточки товаров.', images: 'Подбирай и проверяй изображения для сайта.', tricks: 'Названия и сложность роликов в библиотеке.', users: 'Управляй доступом редакторов через Bitrix.', history: 'Сверяй выпуски и восстанавливай прежнюю версию.' }[active];
+  $('#view-title').textContent = { content: 'Контент', products: 'Товары', tricks: 'Трюки', users: 'Доступы', history: 'История публикаций' }[active];
+  $('#view-description').textContent = { content: 'Страница, тексты, SEO, изображения и preview в одном workspace.', products: 'Галерея, параметры и ссылки покупки.', tricks: 'Названия и сложность роликов в библиотеке.', users: 'Управляй доступом редакторов через Bitrix.', history: 'Сверяй выпуски и восстанавливай прежнюю версию.' }[active];
+  if (active === 'content') showContentTab();
   if (active === 'history') showHistory().catch(error => status(error.message));
-  if (active === 'users') showUsers().catch(error => status(error.message));
+  if (active === 'users' && session.user.role === 'admin') loadDirectory();
 }
 
 const pageName = page => page === 'index.html' ? 'Главная' : page.replace('/index.html', '').replace(/^./, letter => letter.toUpperCase());
-const textName = key => ({ title: 'Заголовок', tagline: 'Короткое описание', lead: 'Основной текст', heroLead: 'Текст на главной' })[key.split('.').at(-1)] || 'Текст';
+const textName = key => ({ title: 'Заголовок', tagline: 'Короткое описание', lead: 'Основной текст', heroLead: 'Текст на главной', heroEyebrow: 'Надзаголовок hero', heroTitle: 'Заголовок hero', heroPrimaryCta: 'Основная кнопка', heroSecondaryCta: 'Вторая кнопка', heroModels: 'Модели', heroModelsLead: 'Описание моделей', heroProof: 'Факт/доказательство', status: 'Статус', price: 'Цена', warranty: 'Гарантия', label: 'Название параметра', value: 'Значение параметра', kit0: 'Комплект · позиция 1', kit1: 'Комплект · позиция 2', kit2: 'Комплект · позиция 3', kit3: 'Комплект · позиция 4', kit4: 'Комплект · позиция 5' })[key.split('.').at(-1)] || 'Текст';
 
 function renderProducts() {
   const root = $('#product-fields'); if (!root) return; root.replaceChildren();
   for (const product of session.slots.products || []) {
     const card = document.createElement('section'); card.className = 'product-admin-card';
     const heading = document.createElement('h3'); heading.textContent = product.key === 'original' ? 'Original' : product.key === 'aracna' ? 'Aracna' : product.key; card.append(heading);
+    const productImages = session.slots.images.filter(slot => slot.key.startsWith(`product.${product.key}.`));
+    if (productImages.length) {
+      const gallery = document.createElement('div'); gallery.className = 'product-gallery';
+      const main = document.createElement('img'); main.className = 'product-gallery-main'; main.alt = `Превью товара ${heading.textContent}`; gallery.append(main);
+      const thumbs = document.createElement('div'); thumbs.className = 'product-gallery-thumbs';
+      for (const [index, slot] of productImages.entries()) {
+        const src = session.draft.content.images[slot.key] || slot.src;
+        if (index === 0) main.src = imageURL(src);
+        const button = document.createElement('button'); button.type = 'button'; button.className = 'product-gallery-thumb'; button.setAttribute('aria-label', `Выбрать ${slot.key}`);
+        const image = document.createElement('img'); image.src = imageURL(src); image.alt = ''; button.append(image);
+        button.addEventListener('click', () => { main.src = imageURL(src); main.alt = `Превью ${slot.key}`; }); thumbs.append(button);
+      }
+      gallery.append(thumbs); card.append(gallery);
+    }
+    const productText = session.slots.text.filter(slot => slot.key.startsWith(`product.${product.key}.`));
+    for (const slot of productText) {
+      const field = document.createElement('label'); field.textContent = textName(slot.key);
+      const input = document.createElement('textarea'); input.rows = slot.key.endsWith('.lead') ? 3 : 2; input.maxLength = 2000; input.dataset.textKey = slot.key; input.value = session.draft.content.pageText[slot.key] ?? slot.default;
+      field.append(input); card.append(field);
+    }
     const links = session.draft.content.products?.[product.key]?.links || {};
     for (const [key, label] of [['wildberries', 'WB'], ['ozon', 'Ozon'], ['direct', 'Купить на сайте']]) {
       const field = document.createElement('label'); field.textContent = label;
-      const input = document.createElement('input'); input.type = 'url'; input.placeholder = 'https://'; input.value = links[key] || ''; input.dataset.productKey = product.key; input.dataset.productLink = key;
+      const input = document.createElement('input'); input.type = 'url'; input.placeholder = 'https://'; input.value = links[key] || ''; input.dataset.productKey = product.key; input.dataset.productLink = key; input.setAttribute('aria-label', `${heading.textContent}: ${label}`);
       field.append(input); card.append(field);
     }
     root.append(card);
   }
 }
 
+function syncDraftFromForm() {
+  if (!session) return;
+  const next = collect();
+  const changed = JSON.stringify(next) !== JSON.stringify(savedContent);
+  session.draft.content = next;
+  if (changed) markDirty();
+}
+
 function renderSeo() {
-  const root = $('#seo-fields'); root.replaceChildren();
-  for (const slot of session.slots.seo || []) {
+  const slots = session.slots.seo || [], root = $('#seo-fields'); root.replaceChildren();
+  activeSeoPage = activeTextPage;
+  for (const slot of slots.filter(item => activeSeoPage === 'all' || item.page === activeSeoPage)) {
     const group = document.createElement('section'); group.className = 'text-group seo-group';
     const heading = document.createElement('h3'); heading.textContent = pageName(slot.page); group.append(heading);
-    for (const [field, label, rows, max] of [['title', 'Заголовок страницы', 2, 70], ['description', 'Описание страницы', 3, 170]]) {
+    const preview = document.createElement('div'); preview.className = 'seo-preview';
+    const previewTitle = document.createElement('strong');
+    const previewDescription = document.createElement('p');
+    const previewImage = document.createElement('img'); previewImage.alt = 'OG-превью'; previewImage.hidden = true;
+    preview.append(previewTitle, previewDescription, previewImage); group.append(preview);
+    const updatePreview = () => {
+      const title = group.querySelector('[data-seo-field="title"]').value;
+      const description = group.querySelector('[data-seo-field="description"]').value;
+      const ogImage = group.querySelector('[data-seo-field="ogImage"]').value;
+      previewTitle.textContent = title || 'Заголовок страницы'; previewDescription.textContent = description || 'Описание страницы';
+      previewImage.hidden = !ogImage; if (ogImage) previewImage.src = imageURL(ogImage);
+    };
+    for (const [field, label, rows, max, min] of [['title', 'Заголовок страницы', 2, 70, 10], ['description', 'Описание страницы', 3, 170, 50]]) {
       const labelNode = document.createElement('label'); labelNode.textContent = label;
-      const input = document.createElement('textarea'); input.rows = rows; input.maxLength = max; input.dataset.seoKey = slot.key; input.dataset.seoField = field;
-      input.value = session.draft.content.seo?.[slot.key]?.[field] ?? slot[field];
-      labelNode.append(input); group.append(labelNode);
+      const input = document.createElement('textarea'); input.rows = rows; input.maxLength = max; input.minLength = min; input.required = true; input.name = `seo.${slot.key}.${field}`;
+      input.dataset.seoKey = slot.key; input.dataset.seoField = field; input.value = session.draft.content.seo?.[slot.key]?.[field] ?? slot[field];
+      const hint = document.createElement('span'); hint.className = 'field-hint'; hint.id = `seo-${slot.key}-${field}-hint`; input.setAttribute('aria-describedby', hint.id);
+      const updateLength = () => { hint.textContent = `${input.value.length}/${max} символов · минимум ${min}`; input.removeAttribute('aria-invalid'); };
+      input.addEventListener('input', () => { updateLength(); updatePreview(); }); input.addEventListener('invalid', () => input.setAttribute('aria-invalid', 'true'));
+      updateLength(); labelNode.append(input, hint); group.append(labelNode);
     }
     const imageLabel = document.createElement('label'); imageLabel.textContent = 'OG-картинка (необязательно)';
     const image = document.createElement('input'); image.type = 'text'; image.readOnly = true; image.value = session.draft.content.seo?.[slot.key]?.ogImage || slot.ogImage || '';
-    image.dataset.seoKey = slot.key; image.dataset.seoField = 'ogImage'; imageLabel.append(image); group.append(imageLabel);
-    root.append(group);
+    image.name = `seo.${slot.key}.ogImage`; image.dataset.seoKey = slot.key; image.dataset.seoField = 'ogImage'; imageLabel.append(image); group.append(imageLabel);
+    updatePreview(); root.append(group);
   }
 }
 
-function renderPageFilter(rootId, pages, active, onChange) {
+function renderPageFilter(rootId, pages, active, onChange, includeAll = true) {
   const root = $(`#${rootId}`); root.replaceChildren();
-  const values = ['all', ...pages];
+  const values = includeAll ? ['all', ...pages] : pages;
+  const label = document.createElement('label'); label.className = 'page-filter-select';
+  label.textContent = rootId.startsWith('seo-') ? 'Страница SEO' : 'Страница';
+  const select = document.createElement('select'); select.setAttribute('aria-label', label.textContent);
   for (const value of values) {
-    const button = document.createElement('button');
-    button.type = 'button'; button.className = 'page-filter-button';
-    button.textContent = value === 'all' ? 'Все страницы' : pageName(value);
-    button.setAttribute('aria-pressed', String(value === active));
-    button.addEventListener('click', () => onChange(value));
-    root.append(button);
+    const option = document.createElement('option'); option.value = value; option.textContent = value === 'all' ? 'Все страницы' : pageName(value);
+    option.selected = value === active; select.append(option);
   }
+  select.addEventListener('change', () => onChange(select.value));
+  label.append(select); root.append(label);
 }
 
 function renderText() {
   const root = $('#text-fields'); root.replaceChildren();
-  const pages = [...new Set(session.slots.text.map(slot => slot.page))];
-  renderPageFilter('content-page-filter', pages, activeTextPage, value => { activeTextPage = value; renderText(); });
+  const pages = [...new Set(session.slots.text.filter(slot => !slot.key.startsWith('product.')).map(slot => slot.page))];
+  if (activeTextPage == null && pages.length) activeTextPage = pages[0];
+  renderPageFilter('content-page-filter', pages, activeTextPage, value => { syncDraftFromForm(); activeTextPage = value; activeSeoPage = value; activeImagePage = value; renderText(); renderSeo(); if (contentTab === 'images') renderImages().catch(error => status(error.message)); });
+  const pageCounts = Object.fromEntries(pages.map(page => [page, session.slots.text.filter(slot => slot.page === page && !slot.key.startsWith('product.')).length]));
   let group;
   for (const slot of session.slots.text) {
+    if (slot.key.startsWith('product.')) continue;
     if (activeTextPage !== 'all' && slot.page !== activeTextPage) continue;
     if (!group || group.dataset.page !== slot.page) {
-      group = document.createElement('section'); group.className = 'text-group'; group.dataset.page = slot.page;
-      const heading = document.createElement('h3'); heading.textContent = pageName(slot.page);
-      group.append(heading); root.append(group);
+      group = document.createElement('details'); group.className = 'text-group'; group.dataset.page = slot.page;
+      group.open = activeTextPage !== 'all';
+      const summary = document.createElement('summary');
+      const heading = document.createElement('span'); heading.className = 'text-group-title'; heading.textContent = pageName(slot.page);
+      const count = document.createElement('span'); count.className = 'text-group-count'; count.textContent = `${pageCounts[slot.page]} полей`;
+      summary.append(heading, count); group.append(summary); root.append(group);
     }
     const label = document.createElement('label'); label.className = 'field-card';
-    label.textContent = textName(slot.key);
+    label.textContent = slot.key.includes('.auto') && slot.label ? `${slot.kind === 'heading' ? 'Заголовок' : 'Текст'} · ${slot.label}` : textName(slot.key);
     const input = document.createElement('textarea'); input.maxLength = 2000; input.rows = slot.key.endsWith('.title') || slot.key.endsWith('.tagline') ? 2 : 3;
     input.dataset.textKey = slot.key; input.value = session.draft.content.pageText[slot.key] ?? slot.default;
     label.append(input); group.append(label);
@@ -120,8 +187,7 @@ function renderText() {
 
 async function renderImages() {
   const root = $('#image-fields'); root.replaceChildren();
-  const pages = [...new Set(session.slots.images.map(slot => slot.page))];
-  renderPageFilter('image-page-filter', pages, activeImagePage, value => { activeImagePage = value; renderImages(); });
+  activeImagePage = activeTextPage;
   const library = await api('/api/admin/media-library');
   for (const slot of session.slots.images) {
     if (activeImagePage !== 'all' && slot.page !== activeImagePage) continue;
@@ -144,9 +210,14 @@ async function renderImages() {
     fit.value = imageOption.fit; fitLabel.append(fit); card.append(fitLabel);
     const focal = document.createElement('div'); focal.className = 'focal-controls';
     for (const [field, label] of [['focalX', 'Фокус по горизонтали'], ['focalY', 'Фокус по вертикали']]) {
-      const item = document.createElement('label'); item.textContent = `${label}: 50%`;
+      const item = document.createElement('label'); item.textContent = `${label}: ${imageOption[field]}%`;
       const range = document.createElement('input'); range.type = 'range'; range.min = 0; range.max = 100; range.value = imageOption[field]; range.dataset.imageOptionKey = slot.key; range.dataset.imageOptionField = field;
-      range.addEventListener('input', () => { item.firstChild.textContent = `${label}: ${range.value}%`; image.style.objectPosition = `${field === 'focalX' ? range.value : imageOption.focalX}% ${field === 'focalY' ? range.value : imageOption.focalY}%`; });
+      range.addEventListener('input', () => {
+        item.firstChild.textContent = `${label}: ${range.value}%`;
+        const x = focal.querySelector('[data-image-option-field="focalX"]').value;
+        const y = focal.querySelector('[data-image-option-field="focalY"]').value;
+        image.style.objectPosition = `${x}% ${y}%`;
+      });
       item.append(range); focal.append(item);
     }
     card.append(focal);
@@ -164,10 +235,10 @@ async function renderImages() {
         const option = document.createElement('option'); option.value = item.src; option.textContent = item.src;
         selector.append(option); selector.value = item.src; image.src = `/api/admin/media/${item.filename}`;
         markDirty(); status('Фото в черновике; администратор должен подтвердить его перед публикацией.');
-        if (session.user.role === 'admin') approval(card, item.filename);
+        approval(card, item.filename);
       } catch (error) { status(error.message); }
     }); card.append(upload);
-    if (session.user.role === 'admin') for (const item of library.uploads.filter(x => x.kind === 'image' && x.slot === slot.key && x.status === 'pending')) approval(card, item.filename);
+    for (const item of library.uploads.filter(x => x.kind === 'image' && x.slot === slot.key && x.status === 'pending')) approval(card, item.filename);
     root.append(card);
   }
 }
@@ -207,7 +278,7 @@ async function renderTricks() {
     const featured = document.createElement('label'); featured.className = 'check'; featured.textContent = 'На главной';
     const checkbox = document.createElement('input'); checkbox.type = 'checkbox'; checkbox.dataset.trickFeatured = item.slug;
     checkbox.checked = session.draft.content.tricks[item.slug]?.featured ?? item.featured; featured.prepend(checkbox); card.append(featured);
-    if (session.user.role === 'admin') for (const upload of library.uploads.filter(x => x.kind === 'video' && x.slug === item.slug && x.status === 'pending')) approval(card, upload.filename);
+    for (const upload of library.uploads.filter(x => x.kind === 'video' && x.slug === item.slug && x.status === 'pending')) approval(card, upload.filename);
     root.append(card);
   }
 }
@@ -266,7 +337,8 @@ function normalizeContent(content, slots) {
     images: new Set((slots.images || []).map(item => item.key)),
     imageOptions: new Set((slots.images || []).map(item => item.key)),
     tricks: new Set((slots.tricks || []).map(item => item.slug)),
-    seo: new Set((slots.seo || []).map(item => item.key))
+    seo: new Set((slots.seo || []).map(item => item.key)),
+    products: new Set((slots.products || []).map(item => item.key))
   };
   return Object.fromEntries(Object.entries(content).map(([kind, values]) => [kind,
     Object.fromEntries(Object.entries(values || {}).filter(([key]) => allowed[kind]?.has(key)))
@@ -287,7 +359,7 @@ async function saveResolved(base, local, latest, content, recovering = false) {
   try {
     const result = await api('/api/admin/draft', { method: 'PUT', body: JSON.stringify({ revision: latest.revision, content }) });
     session.draft = { revision: result.revision, content };
-    renderText(); await renderImages(); await renderTricks();
+    renderText(); renderSeo(); renderProducts(); await renderImages(); await renderTricks();
     savedContent = collect(); dirty = false;
     $('#revision').textContent = `Черновик · ревизия ${result.revision}`;
     $('#draft-conflict').close(); status('Правки сохранены с учётом другой редакции.');
@@ -309,6 +381,10 @@ async function showConflict(base, local) {
 
 async function save(event) {
   event.preventDefault();
+  if (!$('#editor').reportValidity()) {
+    const invalid = $('#editor').querySelector(':invalid');
+    invalid?.setAttribute('aria-invalid', 'true'); invalid?.focus(); status('Проверь поля, отмеченные ошибкой.'); return;
+  }
   const content = collect(), base = savedContent;
   try {
     const result = await api('/api/admin/draft', { method: 'PUT', body: JSON.stringify({ revision: session.draft.revision, content }) });
@@ -341,10 +417,58 @@ async function showHistory() {
   }
 }
 
+let directory;
+let loadingDirectory = false;
+let grantingAccess = false;
+const updateGrantButton = () => { $('#user-form button[type=submit]').disabled = grantingAccess || !directory || !$('#employee-select').value; };
+const employeeDetails = employee => [employee.company, employee.department, employee.position].filter(Boolean).join(' · ');
+
+function filterEmployees() {
+  const search = $('#employee-search'), select = $('#employee-select'), previous = select.value;
+  const normalize = text => text.toLocaleLowerCase('ru').replaceAll('ё', 'е');
+  const terms = normalize(search.value.trim()).split(/\s+/);
+  const matches = directory.employees.filter(employee => {
+    const text = normalize(`${employee.name} ${employeeDetails(employee)}`);
+    return terms.every(term => text.includes(term));
+  });
+  select.replaceChildren(new Option(matches.length ? 'Выбери сотрудника' : 'Нет совпадений', ''));
+  for (const employee of matches) select.add(new Option([employee.name, employeeDetails(employee)].filter(Boolean).join(' · '), employee.bitrixUserId));
+  if (matches.some(employee => employee.bitrixUserId === previous)) select.value = previous;
+  select.disabled = !matches.length;
+  updateGrantButton();
+  $('#directory-status').textContent = `Найдено: ${matches.length} из ${directory.employees.length}. Обновлено: ${new Date(directory.syncedAt).toLocaleString('ru')}.`;
+}
+
+async function loadDirectory() {
+  if (loadingDirectory) return;
+  loadingDirectory = true;
+  if (!$('#users').childElementCount) showUsers().catch(error => status(error.message));
+  const retry = $('#directory-retry'), search = $('#employee-search');
+  directory = null;
+  search.disabled = true;
+  $('#employee-select').disabled = true;
+  updateGrantButton();
+  $('#directory-status').textContent = 'Загружаем справочник…';
+  try {
+    directory = await api('/api/admin/users/directory');
+    search.disabled = false;
+    filterEmployees();
+    if (document.activeElement === retry) search.focus();
+    retry.hidden = true;
+  } catch (error) {
+    $('#directory-status').textContent = error.message;
+    retry.hidden = false;
+  } finally { loadingDirectory = false; }
+  await showUsers().catch(error => status(error.message));
+}
+
 async function showUsers() {
   const users = (await api('/api/admin/users')).users, root = $('#users'); root.replaceChildren();
   for (const user of users) {
-    const row = document.createElement('div'); row.className = 'user-card'; row.textContent = `${user.name} · ${user.role} · ${user.active ? 'активен' : 'отключён'}`;
+    const employee = directory?.employees.find(item => item.bitrixUserId === user.bitrixUserId);
+    const row = document.createElement('div'); row.className = 'user-card';
+    row.textContent = [employee?.name || user.name, user.role === 'admin' ? 'Администратор' : 'Редактор',
+      user.active ? 'доступ открыт' : 'доступ отключён', employee ? employeeDetails(employee) : directory ? 'нет в активном справочнике Битрикс24' : ''].filter(Boolean).join(' · ');
     if (user.active) {
       const button = document.createElement('button'); button.type = 'button'; button.className = 'button secondary'; button.textContent = 'Отключить';
       button.addEventListener('click', async () => {
@@ -369,8 +493,11 @@ async function init() {
         catch (error) { status(error.message); }
       });
     }
-    if (session.user.role === 'admin') { $('#publish').hidden = false; for (const el of document.querySelectorAll('[data-admin]')) el.hidden = false; }
-    renderText(); renderSeo(); renderProducts(); await renderImages(); await renderTricks(); savedContent = collect(); section(location.hash.slice(1));
+    $('#publish').hidden = false;
+    for (const el of document.querySelectorAll('[data-admin]')) el.hidden = session.user.role !== 'admin';
+    renderText(); renderSeo(); renderProducts(); await renderImages(); await renderTricks(); savedContent = collect();
+    for (const button of document.querySelectorAll('[data-content-tab]')) button.addEventListener('click', () => showContentTab(button.dataset.contentTab));
+    section(location.hash.slice(1));
     status('Черновик загружен');
     $('#conflict-cancel').addEventListener('click', () => $('#draft-conflict').close());
     $('#conflict-apply').addEventListener('click', async () => {
@@ -414,11 +541,25 @@ async function init() {
         await renderTricks(); markDirty(); status('Видео загружено; сохрани черновик и подтверди права перед публикацией.');
       } catch (error) { status(error.message); }
     });
+    $('#employee-search').addEventListener('input', filterEmployees);
+    $('#directory-retry').addEventListener('click', loadDirectory);
+    $('#employee-select').addEventListener('change', updateGrantButton);
     $('#user-form').addEventListener('submit', async event => {
       event.preventDefault();
-      const form = new FormData(event.target);
-      try { await api('/api/admin/users', { method: 'POST', body: JSON.stringify({ bitrixUserId: form.get('bitrixUserId'), name: form.get('name'), role: form.get('role'), active: true }) }); event.target.reset(); await showUsers(); status('Пользователь добавлен'); }
-      catch (error) { status(error.message); }
+      const form = new FormData(event.target), name = $('#employee-select').selectedOptions[0]?.textContent;
+      if (grantingAccess || !directory || !form.get('bitrixUserId')) return;
+      if (!confirm(`Выдать доступ: ${name}? Роль: ${form.get('role') === 'admin' ? 'администратор' : 'редактор'}.`)) return;
+      grantingAccess = true;
+      updateGrantButton();
+      try {
+        await api('/api/admin/users', { method: 'POST', body: JSON.stringify(Object.fromEntries(form)) });
+        event.target.reset();
+        await showUsers();
+        status('Доступ выдан');
+      } catch (error) {
+        status(error.message);
+        if (['DIRECTORY_UNAVAILABLE', 'EMPLOYEE_NOT_ACTIVE'].includes(error.code)) await loadDirectory();
+      } finally { grantingAccess = false; updateGrantButton(); }
     });
   } catch (error) { status(error.message); }
 }

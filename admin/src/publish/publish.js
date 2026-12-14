@@ -71,7 +71,7 @@ function createPublishService({ dataDir, publishRoot, readDraft, buildSite, asse
     }
   }
   async function publishContent(content, actor, sourceDraftRevision) {
-    if (actor?.role !== 'admin') throw new Error('FORBIDDEN');
+    if (!['admin', 'editor'].includes(actor?.role)) throw new Error('FORBIDDEN');
     await assertApproved(content.images, content.tricks);
     const revision = Math.max(0, ...(await snapshots()).map(item => item.revision)) + 1;
     const name = releaseName(revision), staging = path.join(publishRoot, 'staging', `${name}-${crypto.randomUUID()}`);

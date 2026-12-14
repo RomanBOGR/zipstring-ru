@@ -26,7 +26,7 @@ for env in staging production; do
   for kind in data published; do
     source="$ROOT/$env/$kind"
     [ -d "$source" ] || { echo "Missing $source" >&2; exit 1; }
-    rclone sync "$source" "twcs:${S3_BUCKET}/zipstring-admin/$env/$kind" --copy-links --transfers 2 --checkers 2
+    rclone sync "$source" "twcs:${S3_BUCKET}/zipstring-admin/$env/$kind" --copy-links --transfers 2 --checkers 2 --exclude '/bitrix-directory.json' --exclude '/.bitrix-directory.json-*'
   done
 done
 

@@ -11,6 +11,7 @@ const { readConfig } = require('../src/config');
 const { createConfiguredApp } = require('../src/server');
 
 const admin = { bitrixUserId: '17', role: 'admin' };
+const editor = { bitrixUserId: '18', role: 'editor' };
 const slots = { text: new Set(['home.heroLead']), images: new Set(), tricks: new Set() };
 
 async function fixture(t) {
@@ -36,6 +37,16 @@ async function fixture(t) {
     assertApproved: async () => { if (!mediaApproved) throw new Error('MEDIA_ASSET_NOT_APPROVED'); } });
   return { root, dataDir, publishRoot, service, contentService, setFailure: value => { failure = value; }, setApproval: value => { mediaApproved = value; } };
 }
+
+test('editor can publish and rollback content', async t => {
+  const x = await fixture(t);
+  const first = await x.service.publishDraft(0, editor);
+  assert.equal(first.revision, 1);
+  const changed = await x.contentService.saveDraft({ pageText: { 'home.heroLead': 'Правка редактора' }, images: {}, tricks: {} }, 0, editor);
+  await x.service.publishDraft(changed.revision, editor);
+  const restored = await x.service.restoreRevision(first.revisionId, editor);
+  assert.equal(restored.revision, 3);
+});
 
 test('publication is atomic when media, render or poster validation fails', async t => {
   const x = await fixture(t);

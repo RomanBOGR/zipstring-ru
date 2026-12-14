@@ -86,7 +86,6 @@ function createMediaService({ dataDir, sourceRoot, imageSlots, imageLimitBytes =
     });
   }
   async function approve(filename, actor, checklist) {
-    if (actor?.role !== 'admin') throw new Error('FORBIDDEN');
     if (checklist?.rightsConfirmed !== true || checklist?.placementConfirmed !== true ||
         typeof checklist?.note !== 'string' || !checklist.note.trim() || checklist.note.length > 500) throw new Error('MEDIA_APPROVAL_CHECKLIST_REQUIRED');
     return serialize(async () => {

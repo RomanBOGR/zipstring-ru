@@ -21,7 +21,11 @@ test('validates product links for the commerce cards', () => {
     } }
   }, { ...slots, products: new Set(['original', 'aracna']) }).value;
   assert.equal(value.products.original.links.direct, 'https://zipstring.ru/original/');
-  assert.throws(() => validateContent({ products: { original: { links: { direct: 'javascript:alert(1)' } } } }, { ...slots, products: new Set(['original']) }), /INVALID_CONTENT/);
+  const empty = validateContent({ products: { original: { links: { wildberries: '', ozon: '', direct: '' } } } }, { ...slots, products: new Set(['original']) }).value;
+  assert.equal(empty.products.original.links.direct, '');
+  for (const url of ['javascript:alert(1)', 'https://', 'https://?track=1']) {
+    assert.throws(() => validateContent({ products: { original: { links: { direct: url } } } }, { ...slots, products: new Set(['original']) }), /INVALID_CONTENT/);
+  }
 });
 
 test('allows an empty optional OG image from the admin form', () => {

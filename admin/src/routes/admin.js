@@ -2,6 +2,7 @@
 const express = require('express');
 const { guards } = require('../auth/guards');
 const { validateContent } = require('../content/schema');
+const { readJson } = require('../content/file-store');
 const { adminPage } = require('../views/pages');
 const fs = require('node:fs/promises');
 const os = require('node:os');
@@ -101,29 +102,55 @@ function createAdminRouter({ config, contentService, allowedSlots, slotDescripto
     res.set('Content-Type', { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', mp4: 'video/mp4' }[ext]);
     res.send(data);
   }));
-  router.post('/api/admin/media/:filename/approve', requireUser, requireWrite, requireRole('admin'), route(async (req, res) => {
+  router.post('/api/admin/media/:filename/approve', requireUser, requireWrite, route(async (req, res) => {
     if (!mediaService) return res.status(503).json({ error: 'MEDIA_NOT_READY' });
     res.json({ ok: true, asset: await mediaService.approve(req.params.filename, req.auth.user, req.body) });
   }));
-  router.post('/api/admin/publish', requireUser, requireWrite, requireRole('admin'), route(async (req, res) => {
+  router.post('/api/admin/publish', requireUser, requireWrite, route(async (req, res) => {
     if (req.body?.confirm !== true) return res.status(400).json({ error: 'CONFIRMATION_REQUIRED' });
     if (!publishService) return res.status(503).json({ error: 'PUBLISH_NOT_READY' });
     res.json(await publishService.publishDraft(req.body.revision, req.auth.user));
   }));
-  router.get('/api/admin/history', requireUser, requireRole('admin'), route(async (_req, res) => {
+  router.get('/api/admin/history', requireUser, route(async (_req, res) => {
     res.json({ items: publishService ? await publishService.listHistory() : [] });
   }));
-  router.post('/api/admin/rollback', requireUser, requireWrite, requireRole('admin'), route(async (req, res) => {
+  router.post('/api/admin/rollback', requireUser, requireWrite, route(async (req, res) => {
     if (req.body?.confirm !== true) return res.status(400).json({ error: 'CONFIRMATION_REQUIRED' });
     if (!publishService) return res.status(503).json({ error: 'PUBLISH_NOT_READY' });
     res.json(await publishService.restoreRevision(req.body.revisionId, req.auth.user));
   }));
+  async function readDirectory() {
+    if (!config.dataDir) return null;
+    const snapshot = await readJson(path.join(config.dataDir, 'bitrix-directory.json')).catch(() => null);
+    const age = Date.now() - Date.parse(snapshot?.syncedAt);
+    if (!(age >= 0 && age <= 30 * 60_000) || !Array.isArray(snapshot.employees)) return null;
+    if (!snapshot.employees.every(employee => employee && typeof employee.bitrixUserId === 'string' &&
+      /^\d{1,30}$/.test(employee.bitrixUserId) && typeof employee.name === 'string' &&
+      employee.name.trim() && employee.name.length <= 100 && !/[<>]/.test(employee.name))) return null;
+    return { syncedAt: snapshot.syncedAt, employees: snapshot.employees.map(({ bitrixUserId, name, company, department, position }) => ({
+      bitrixUserId, name, company: typeof company === 'string' ? company : '',
+      department: typeof department === 'string' ? department : '', position: typeof position === 'string' ? position : ''
+    })) };
+  }
   router.get('/api/admin/users', requireUser, requireRole('admin'), route(async (_req, res) => {
     res.json({ users: userStore ? await userStore.list() : [] });
   }));
+  router.get('/api/admin/users/directory', requireUser, requireRole('admin'), route(async (_req, res) => {
+    const snapshot = await readDirectory();
+    if (!snapshot) return res.status(503).json({ error: 'DIRECTORY_UNAVAILABLE' });
+    res.json(snapshot);
+  }));
   router.post('/api/admin/users', requireUser, requireWrite, requireRole('admin'), route(async (req, res) => {
     if (!userStore) return res.status(503).json({ error: 'USERS_NOT_READY' });
-    res.status(201).json({ user: await userStore.setUser(req.body) });
+    const { bitrixUserId, role } = req.body || {};
+    if (typeof bitrixUserId !== 'string' || !/^\d{1,30}$/.test(bitrixUserId) || !['admin', 'editor'].includes(role)) {
+      return res.status(400).json({ error: 'INVALID_USER' });
+    }
+    const snapshot = await readDirectory();
+    if (!snapshot) return res.status(503).json({ error: 'DIRECTORY_UNAVAILABLE' });
+    const employee = snapshot.employees.find(item => item.bitrixUserId === bitrixUserId);
+    if (!employee) return res.status(400).json({ error: 'EMPLOYEE_NOT_ACTIVE' });
+    res.status(201).json({ user: await userStore.setUser({ bitrixUserId, role, name: employee.name, active: true }) });
   }));
   router.delete('/api/admin/users/:id', requireUser, requireWrite, requireRole('admin'), route(async (req, res) => {
     if (req.params.id === String(req.auth.user.bitrixUserId)) return res.status(400).json({ error: 'CANNOT_DISABLE_SELF' });

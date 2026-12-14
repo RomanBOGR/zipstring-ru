@@ -29,14 +29,18 @@ async function fixture(t) {
 test('admin layout has Lab52-style workflow without commerce controls', async t => {
   const { base } = await fixture(t);
   const html = await (await fetch(`${base}/admin`)).text();
-  for (const label of ['Тексты сайта', 'Товары', 'Изображения', 'Трюки', 'Доступы', 'История публикаций', 'Предпросмотр', 'Сохранить']) assert.ok(html.includes(label), label);
+  for (const label of ['Контент', 'Тексты', 'SEO', 'Изображения', 'Preview', 'Товары', 'Трюки', 'Доступы', 'История публикаций', 'Предпросмотр', 'Сохранить']) assert.ok(html.includes(label), label);
+  assert.doesNotMatch(html, /href="#seo" data-view="seo"/);
+  assert.match(html, /id="panel-seo"/);
+  assert.match(html, /data-content-tab="preview"/);
+  assert.match(html, /id="product-fields"/);
   assert.doesNotMatch(html, /Управление заказами|Изменить цену|Принять оплату/);
   assert.match(html, /<header class="topbar">[\s\S]*?href="\/admin\/site-editor"[^>]*>Редактор на странице<\/a>[\s\S]*?<\/header>/);
   assert.equal((html.match(/href="\/admin\/site-editor"/g) || []).length, 1);
   assert.doesNotMatch(html, /<aside class="sidebar"[\s\S]*?Редактор на странице[\s\S]*?<\/aside>/);
   assert.match(html, /<input id="content-search" type="search"[^>]*placeholder="Поиск по контенту"/);
   assert.match(html, /id="content-page-filter"[^>]*role="toolbar"/);
-  assert.match(html, /id="image-page-filter"[^>]*role="toolbar"/);
+  assert.match(html, /id="panel-preview"/);
   assert.match(html, /<dialog id="draft-conflict"[^>]*aria-labelledby="conflict-title"/);
   assert.match(html, /id="conflict-apply"[^>]*>Сохранить выбранное<\/button>/);
   assert.match(html, /\/admin-assets\/draft-merge\.js[^<]*<\/script><script src="\/admin-assets\/admin\.js/);
@@ -45,21 +49,25 @@ test('admin layout has Lab52-style workflow without commerce controls', async t 
 test('conflict resolution preserves unrelated remote changes and requires a choice only for the same field', () => {
   const base = { pageText: { 'home.heroLead': 'Старый' }, images: { 'product.original.main': '/v2/assets/red.webp' },
     tricks: { 'лучник': { title: 'Лучник', level: 'средний', featured: false } },
-    seo: { home: { title: 'Старый заголовок', description: 'Старое длинное описание страницы для проверки конфликта metadata.' } } };
+    seo: { home: { title: 'Старый заголовок', description: 'Старое длинное описание страницы для проверки конфликта metadata.' } },
+    products: { original: { links: { direct: 'https://zipstring.ru/original/' } } } };
   const local = { pageText: { 'home.heroLead': 'Мой' }, images: { 'product.original.main': '/v2/assets/blue.webp' },
     tricks: { 'лучник': { title: 'Лучник', level: 'продвинутый', featured: false } },
-    seo: { home: { title: 'Мой заголовок', description: 'Старое длинное описание страницы для проверки конфликта metadata.' } } };
+    seo: { home: { title: 'Мой заголовок', description: 'Старое длинное описание страницы для проверки конфликта metadata.' } },
+    products: { original: { links: { direct: 'https://zipstring.ru/original/new/' } } } };
   const remote = { pageText: { 'home.heroLead': 'Другого редактора', 'faq.lead': 'Новое FAQ' },
     images: { 'product.original.main': '/v2/assets/red.webp' },
     tricks: { 'лучник': { title: 'Новый лучник', level: 'средний', featured: false } },
-    seo: { home: { title: 'Чужой заголовок', description: 'Старое длинное описание страницы для проверки конфликта metadata.' } } };
+    seo: { home: { title: 'Чужой заголовок', description: 'Старое длинное описание страницы для проверки конфликта metadata.' } },
+    products: { original: { links: { direct: 'https://zipstring.ru/original/remote/' } } } };
   const pending = reconcileDraft(base, local, remote);
-  assert.equal(pending.conflicts.length, 2);
+  assert.equal(pending.conflicts.length, 3);
   assert.ok(pending.conflicts.some(item => item.key === 'home.heroLead'));
+  assert.ok(pending.conflicts.some(item => item.kind === 'products' && item.key === 'original.links.direct'));
   assert.equal(pending.conflicts[0].mine, 'Мой');
   assert.equal(pending.conflicts[0].theirs, 'Другого редактора');
   assert.ok(pending.conflicts.some(item => item.kind === 'seo' && item.key === 'home.title'));
-  const chosen = reconcileDraft(base, local, remote, { 'pageText:home.heroLead': 'mine', 'seo:home.title': 'mine' });
+  const chosen = reconcileDraft(base, local, remote, { 'pageText:home.heroLead': 'mine', 'seo:home.title': 'mine', 'products:original.links.direct': 'mine' });
   assert.equal(chosen.conflicts.length, 0);
   assert.equal(chosen.merged.pageText['home.heroLead'], 'Мой');
   assert.equal(chosen.merged.pageText['faq.lead'], 'Новое FAQ');
@@ -67,8 +75,20 @@ test('conflict resolution preserves unrelated remote changes and requires a choi
   assert.equal(chosen.merged.tricks['лучник'].title, 'Новый лучник');
   assert.equal(chosen.merged.tricks['лучник'].level, 'продвинутый');
   assert.equal(chosen.merged.seo.home.title, 'Мой заголовок');
-  const theirs = reconcileDraft(base, local, remote, { 'pageText:home.heroLead': 'theirs', 'seo:home.title': 'theirs' });
+  assert.equal(chosen.merged.products.original.links.direct, 'https://zipstring.ru/original/new/');
+  const theirs = reconcileDraft(base, local, remote, { 'pageText:home.heroLead': 'theirs', 'seo:home.title': 'theirs', 'products:original.links.direct': 'theirs' });
   assert.equal(theirs.merged.pageText['home.heroLead'], 'Другого редактора');
+});
+
+test('conflict resolution preserves image options by field', () => {
+  const base = { imageOptions: { hero: { fit: 'contain', focalX: 50, focalY: 50, alt: 'База' } } };
+  const local = { imageOptions: { hero: { fit: 'cover', focalX: 50, focalY: 50, alt: 'Мой alt' } } };
+  const remote = { imageOptions: { hero: { fit: 'contain', focalX: 50, focalY: 70, alt: 'Remote alt' } } };
+  const result = reconcileDraft(base, local, remote, { 'imageOptions:hero.fit': 'mine', 'imageOptions:hero.alt': 'mine' });
+  assert.equal(result.conflicts.length, 0);
+  assert.equal(result.merged.imageOptions.hero.fit, 'cover');
+  assert.equal(result.merged.imageOptions.hero.focalY, 70);
+  assert.equal(result.merged.imageOptions.hero.alt, 'Мой alt');
 });
 
 test('protected preview shows draft on multiple pages without publishing it', async t => {

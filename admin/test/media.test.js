@@ -18,7 +18,7 @@ async function serviceFor(t, options = {}) {
   return createMediaService({ dataDir, sourceRoot, imageSlots: new Set(['product.original.main']), ...options });
 }
 
-test('image upload is private until admin approves and forged MIME is rejected', async t => {
+test('image upload is private until an editor approves and forged MIME is rejected', async t => {
   const media = await serviceFor(t);
   const image = await fs.readFile(path.join(sourceRoot, 'v2/assets/photo/hand-red.webp'));
   assert.ok((await media.listSourceAssets()).includes('/v2/assets/product-original.webp'));
@@ -26,8 +26,7 @@ test('image upload is private until admin approves and forged MIME is rejected',
   const item = await media.uploadImage('product.original.main', image, 'image/webp', editor);
   assert.match(item.src, /^\/assets\/cms\/[a-f0-9-]{36}\.webp$/);
   await assert.rejects(media.assertApproved({ 'product.original.main': item.src }, {}), /MEDIA_ASSET_NOT_APPROVED/);
-  await assert.rejects(media.approve(item.filename, editor, { rightsConfirmed: true, placementConfirmed: true, note: 'Для Original' }), /FORBIDDEN/);
-  await media.approve(item.filename, admin, { rightsConfirmed: true, placementConfirmed: true, note: 'Для Original' });
+  await media.approve(item.filename, editor, { rightsConfirmed: true, placementConfirmed: true, note: 'Для Original' });
   await media.assertApproved({ 'product.original.main': item.src }, {});
   assert.deepEqual(await media.readPrivate(item.filename), image);
   await assert.rejects(media.readPrivate('../users.json'), /MEDIA_ASSET_NOT_FOUND/);
