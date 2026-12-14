@@ -149,7 +149,7 @@ class SiteTest(unittest.TestCase):
         for slug, path, model in [('original', 'instructions', 'Original'),
                                   ('aracna', 'instructions-aracna', 'Aracna')]:
             page = (Path(build.ROOT_DIR) / slug / 'index.html').read_text()
-            self.assertIn(f'href="/{path}/">Видеоинструкция {model} →</a>', page)
+            self.assertRegex(page, rf'href="/{path}/"[^>]*>Видеоинструкция {model} →</a>')
 
 
 if __name__ == '__main__':

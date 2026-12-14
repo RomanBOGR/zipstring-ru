@@ -2,3 +2,48 @@
 {"date":"2026-07-31","commits":["chore: убрать playwright-артефакты из git + gitignore","fix(site): версионирование CSS/JS (обход 7-дневного кэша) + синк tokens.css на прод","fix(site): цвет текста и логотипа в мобильном меню","feat(site): мобильное меню по эталону babiators","feat(site): полноэкранный hero, устранение обрезки фото/видео, UI-фиксы"]}
 {"date":"2026-07-31","commits":["fix(site): в блоке трюков Штопор→Брызги (ярче кадр)","fix(site): preload=auto для видео блока трюков (убрать чёрный кадр)","feat(site): фон hero-заголовков (неон) + fix grid-обрезки на инструкциях/aracna","feat(site): блок «Учись у лучших» — реальные видео трюков вместо SVG-заглушек"]}
 {"date":"2026-09-09","commits":["feat(site): страница-тест «Твой ZIP-стиль и фирменный трюк»"]}
+{"date":"2026-09-09","commits":["fix(site): версия quiz.js — старая копия висела в кеше под тем же адресом","chore(site): бамп версии ассетов — на проде неделя кеша, правки CSS иначе не доезжают","fix(site): правки квиза после осмотра вживую"]}
+{"date":"2026-09-09","commits":["feat(v2): главная в фирменном стиле бренда"]}
+{"date":"2026-09-09","commits":["feat(v2): материалы из брендбука вместо англоязычных баннеров"]}
+{"date":"2026-09-09","commits":["feat(v2): иконки, lifestyle и графика брендбука"]}
+{"date":"2026-09-09","commits":["feat(v3): десять вариантов главной"]}
+{"date":"2026-09-10","commits":["feat(v4): вторая серия — по одному варианту главной на каждый дизайн-скилл"]}
+{"date":"2026-09-10","commits":["feat(v5): главная, собранная по десяти референсам из Refero"]}
+{"date":"2026-09-10","commits":["fix(v5): убрал выдуманные данные и врущий интерфейс"]}
+{"date":"2026-09-10","commits":["feat: общий переключатель версий на всех страницах + витрина /versions/"]}
+{"date":"2026-09-10","commits":["feat(v5): серия «по референсам» стала десятью вариантами"]}
+{"date":"2026-09-10","commits":["fix(v2): чистый кадр героя без титров, больше воздуха, Luma убрана"]}
+{"date":"2026-09-10","commits":["fix(v2): точечная россыпь целиком в кадре, а не обрубком"]}
+{"date":"2026-09-10","commits":["feat(v2): живая нить в герое — эффект самого товара"]}
+{"date":"2026-09-10","commits":["feat(v2): петля нити и мини-корпус вместо курсора"]}
+{"date":"2026-09-11","commits":["fix(v2): петля больше не рвётся на движении"]}
+{"date":"2026-09-14","commits":["feat(site): витрина на две модели — Original и Aracna"]}
+{"date":"2026-09-14","commits":["fix(site): вычистить хвосты после перехода на две модели"]}
+{"date":"2026-09-15","commits":["feat(site): живые ролики в карточках трюков Original, крупнее первый кадр галереи"]}
+{"date":"2026-09-16","commits":["feat(v2): план моушена","feat(v2): план микровзаимодействий","feat(v2): план UI/UX — меню, цена, сравнение, вопросы, реквизиты"]}
+{"date":"2026-09-16","commits":["feat(v2): видео на весь первый экран, нить выходит точно из роликов"]}
+{"date":"2026-09-16","commits":["fix(v2): петля стоит вертикально и не лезет на текст, цифры актуальные"]}
+{"date":"2026-09-17","commits":["chore(v2): страница сравнения трёх фонов первого экрана","fix(v2): кадр героя опущен, петля длиннее, корпус мельче"]}
+{"date":"2026-09-18","commits":["feat(v2): фон героя чередует две сцены"]}
+{"date":"2026-09-18","commits":["feat(v2): третья сцена в фоне героя — неоновые петли"]}
+{"date":"2026-09-18","commits":["fix(v2): в фоне героя две сцены — скрипач и ребёнок"]}
+{"date":"2026-09-18","commits":["feat(v2): внутренние страницы версии по брендбуку"]}
+{"date":"2026-09-18","commits":["feat(v2): оформление заказа"]}
+{"date":"2026-09-21","commits":["fix(v2): цены наползали, скрытое было видно, светлый текст на светлом"]}
+{"date":"2026-09-29","commits":["chore: __pycache__ не место в репозитории","feat(v2): контент боевого сайта перенесён в версию по брендбуку"]}
+{"date":"2026-09-29","commits":["feat(v2): фотографии из медиатеки бренда"]}
+{"date":"2026-09-29","commits":["feat(v2): фото упаковки из Волшебной папки, характеристики Aracna по коробке","feat(v2): карточка товара кликается целиком, больше воздуха"]}
+{"date":"2026-09-29","commits":["feat(v2): продуктовые ролики с zipstring.com, починены инструкции"]}
+{"date":"2026-09-29","commits":["feat: официальные материалы бренда на обоих сайтах"]}
+{"date":"2026-09-30","commits":["feat(v2): ролик трюка по клику, блоки причин и правил по разбору refero"]}
+{"date":"2026-10-16","commits":["feat: publish ZipString v2 site and accessibility fixes"]}
+{"date":"2026-11-24","commits":["feat: add reusable content admin"]}
+{"date":"2026-11-25","commits":["fix: allow admin text saves with optional SEO fields"]}
+{"date":"2026-11-25","commits":["polish: align admin content cards","polish: compact admin workspace UX"]}
+{"date":"2026-11-25","commits":["fix: serve preview assets independently"]}
+{"date":"2026-11-25","commits":["polish: align admin typography with design system"]}
+{"date":"2026-11-25","commits":["feat: add structured admin page filters","fix: expose actionable admin validation errors"]}
+{"date":"2026-11-25","commits":["fix: recover stale admin form state"]}
+{"date":"2026-11-26","commits":["fix: migrate legacy admin draft slots","fix: scope admin slots to published pages","fix: keep CMS slots aligned with published renderer"]}
+{"date":"2026-11-26","commits":["feat: add structured product editing","polish: apply BOGR admin design system"]}
+{"date":"2026-12-09","commits":["fix(deploy): gate admin runtime image"]}

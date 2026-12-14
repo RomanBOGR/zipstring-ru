@@ -4,11 +4,11 @@
 Исходник главной — v2/index.html; общие шапка, футер и скрипты
 внутренних страниц определены здесь. Запуск: python3 v2/build.py
 """
-import os, re, html, json
+import os, re, html, json, hashlib
 from pathlib import Path
 from urllib.parse import quote
 
-CSS_V, THREAD_V, MOTION_V, PAGE_V = 72, 18, 7, 11
+CSS_V, THREAD_V, MOTION_V, PAGE_V = 73, 18, 7, 11
 PHOTO_V = 3
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 V2_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -730,7 +730,7 @@ def product_page(slug, p):
       <div class="product-btns product-links" aria-label="Где купить">
         <a class="btn btn-outline" data-cms-product-link="product.{slug}.wildberries" href="https://www.wildberries.ru/">WB</a>
         <a class="btn btn-outline" data-cms-product-link="product.{slug}.ozon" href="https://www.ozon.ru/">Ozon</a>
-        <a class="btn btn-teal" data-cms-product-link="product.{slug}.direct" href="/{slug}/">Купить</a>
+        <a class="btn btn-teal" data-cms-product-link="product.{slug}.direct" href="/{slug}/">Купить на сайте</a>
       </div>
       <p class="product-note" data-cms-text="product.{slug}.warranty">Гарантия на устройство — 1 год.</p>
       <p class="product-note"><a href="/{'instructions-aracna' if slug == 'aracna' else 'instructions'}/">Видеоинструкция {p['name']} →</a></p>
@@ -1219,6 +1219,90 @@ def page_quiz():
     return out
 
 
+def annotate_auto_text_slots(html, page_key):
+    from html.parser import HTMLParser
+
+    allowed = {'h1', 'h2', 'h3', 'h4', 'p', 'li', 'figcaption', 'summary'}
+    skip = {'script', 'style', 'svg', 'path', 'title', 'meta', 'option'}
+
+    class Annotator(HTMLParser):
+        def __init__(self):
+            super().__init__(convert_charrefs=False)
+            self.out = []
+            self.stack = []
+            self.root_counts = {}
+
+        def _add_text(self, value):
+            for node in self.stack:
+                node['text'].append(value)
+
+        def _path(self, tag, attrs):
+            parent = self.stack[-1] if self.stack else None
+            counts = parent['children'] if parent else self.root_counts
+            index = counts.get(tag, 0)
+            counts[tag] = index + 1
+            attr_map = dict(attrs)
+            identity = attr_map.get('id') or next(iter(attr_map.get('class', '').split()), '')
+            return f"{parent['path'] if parent else ''}/{tag}:{identity or '-'}:{index}"
+
+        def handle_starttag(self, tag, attrs):
+            raw = self.get_starttag_text() or f'<{tag}>'
+            self.out.append(raw)
+            self.stack.append({'tag': tag.lower(), 'attrs': attrs, 'raw_index': len(self.out) - 1,
+                               'path': self._path(tag.lower(), attrs), 'children': {}, 'text': [],
+                               'explicit': any(k.lower() == 'data-cms-text' for k, _ in attrs),
+                               'child_cms': False})
+
+        def handle_startendtag(self, tag, attrs):
+            self.out.append(self.get_starttag_text() or f'<{tag}/>' )
+
+        def handle_endtag(self, tag):
+            if not self.stack:
+                self.out.append(f'</{tag}>')
+                return
+            node = self.stack.pop()
+            plain = re.sub(r'\s+', ' ', ''.join(node['text'])).strip()
+            words = re.findall(r'[\wА-Яа-яЁё]+', plain)
+            attr_text = ' '.join(f'{k}={v}' for k, v in node['attrs'])
+            is_cta = node['tag'] == 'a' and re.search(r'\b(?:btn|cta)\b', attr_text)
+            can_annotate = (node['tag'] in allowed or is_cta) and node['tag'] not in skip
+            if (can_annotate and not node['explicit'] and not node['child_cms'] and len(plain) >= 2 and words and
+                    not (len(words) == 1 and node['tag'] not in {'h1', 'h2', 'h3', 'h4', 'figcaption', 'summary'})):
+                digest = hashlib.sha1(f'{page_key}|{node["path"]}'.encode()).hexdigest()[:10]
+                raw = self.out[node['raw_index']]
+                insertion = f' data-cms-text="{page_key}.auto-{digest}"'
+                self.out[node['raw_index']] = raw[:-2] + insertion + '/>' if raw.endswith('/>') else raw[:-1] + insertion + '>'
+                if self.stack:
+                    self.stack[-1]['child_cms'] = True
+            elif node['explicit'] or node['child_cms']:
+                if self.stack:
+                    self.stack[-1]['child_cms'] = True
+            self.out.append(f'</{tag}>')
+
+        def handle_data(self, data):
+            self.out.append(data)
+            self._add_text(data)
+
+        def handle_entityref(self, name):
+            raw = f'&{name};'
+            self.out.append(raw)
+            self._add_text(raw)
+
+        def handle_charref(self, name):
+            raw = f'&#{name};'
+            self.out.append(raw)
+            self._add_text(raw)
+
+        def handle_comment(self, data): self.out.append(f'<!--{data}-->')
+        def handle_decl(self, decl): self.out.append(f'<!{decl}>')
+        def unknown_decl(self, data): self.out.append(f'<![{data}]>')
+
+    parser = Annotator()
+    parser.feed(html)
+    parser.close()
+    return ''.join(parser.out)
+
+
 def main():
     with open(os.path.join(V2_DIR, 'index.html'), encoding='utf-8') as source:
         home = source.read()
@@ -1266,6 +1350,13 @@ def main():
     for page in made[1:]:
         legacy_redirect(os.path.basename(os.path.dirname(page)))
     legacy_redirect('checkout', 'products')
+
+    for page in made:
+        page_key = 'home' if page == os.path.join(ROOT_DIR, 'index.html') else os.path.basename(os.path.dirname(page))
+        with open(page, encoding='utf-8') as source:
+            html = source.read()
+        with open(page, 'w', encoding='utf-8') as target:
+            target.write(annotate_auto_text_slots(html, page_key))
 
     urls = ['https://zipstring.ru' + ('/' if m == os.path.join(ROOT_DIR, 'index.html')
                                       else '/' + os.path.relpath(os.path.dirname(m), ROOT_DIR) + '/')

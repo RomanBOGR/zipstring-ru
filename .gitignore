@@ -5,3 +5,7 @@ assets/zipstring-media/
 .playwright-mcp/
 *.jpeg
 v2/__pycache__/
+
+# Локальные скриншоты проверки
+/content-ia.png
+/quiz-result.png
