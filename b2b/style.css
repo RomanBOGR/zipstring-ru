@@ -20,18 +20,21 @@ body {
 }
 .panel { background: var(--panel); }
 .artboard {
+  position: relative;
   width: min(100%, 100svh * 16 / 9);
   aspect-ratio: 16 / 9;
   margin-inline: auto;
   overflow: clip;
-  container-type: inline-size;
 }
 .canvas {
-  position: relative;
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 1920px;
   height: 1080px;
   line-height: 1;
-  zoom: tan(atan2(100cqw, 1920px));
+  transform-origin: 0 0;
+  transform: scale(var(--deck-scale, 1));
 }
 .canvas a:focus-visible { outline: 5px solid currentColor; }
 .clip, .clip-still {

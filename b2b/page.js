@@ -57,3 +57,16 @@ for (const video of document.querySelectorAll('video[data-src]')) {
   button.hidden = false;
   visibility.observe(slot);
 }
+
+function fitDeck(artboard) {
+  const canvas = artboard.querySelector('.canvas');
+  const width = artboard.clientWidth;
+  if (canvas && width > 0) canvas.style.setProperty('--deck-scale', String(width / 1920));
+}
+const deckObserver = new ResizeObserver(entries => {
+  for (const entry of entries) fitDeck(entry.target);
+});
+for (const artboard of document.querySelectorAll('.artboard')) {
+  fitDeck(artboard);
+  deckObserver.observe(artboard);
+}
