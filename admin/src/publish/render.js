@@ -3,9 +3,9 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const SOURCE_DIRS = ['v2', 'assets/img', 'assets/video', 'css', 'js', 'zipstring-ds', 'old', 'pages'];
+const SOURCE_DIRS = ['v2', 'assets/img', 'assets/video', 'css', 'js', 'zipstring-ds', 'old', 'pages', 'b2b'];
 const SOURCE_FILES = ['favicon.svg', 'robots.txt', 'switch.css', 'switch.js'];
-const PAGE_NAMES = ['', 'original', 'aracna', 'products', 'tricks', 'faq', 'about', 'contact', 'quiz', 'instructions', 'instructions-aracna', 'privacy', 'terms'];
+const PAGE_NAMES = ['', 'original', 'aracna', 'products', 'tricks', 'faq', 'about', 'contact', 'quiz', 'instructions', 'instructions-aracna', 'privacy', 'terms', 'b2b'];
 const PAGE_FILES = PAGE_NAMES.map(name => name ? `${name}/index.html` : 'index.html');
 
 function inside(parent, child) {

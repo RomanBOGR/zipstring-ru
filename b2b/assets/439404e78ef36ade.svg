@@ -1,0 +1,20 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="660" height="955" viewBox="0 0 660 955" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Mask group">
+<mask id="mask0_0_7" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="670" width="540" height="285">
+<rect id="Rectangle 7793" y="670" width="540" height="285" rx="23" fill="white"/>
+</mask>
+<g mask="url(#mask0_0_7)">
+</g>
+<mask id="mask1_0_7" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="665" width="540" height="290">
+<rect id="Rectangle 7794" y="665" width="540" height="290" rx="23" fill="white"/>
+</mask>
+<g mask="url(#mask1_0_7)">
+</g>
+<mask id="mask2_0_7" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="660" height="400">
+<rect id="Rectangle 7795" width="660" height="400" rx="23" fill="white"/>
+</mask>
+<g mask="url(#mask2_0_7)">
+<path id="Vector 1" d="M71.0004 837.092C75.3337 807.425 112.2 727.494 92.9999 613.094C68.9999 470.094 285.872 260.806 349 224.093C454 163.029 529.844 228.085 444.999 293.096C290.999 411.096 5.9989 332.095 431 73.9996C856.001 -184.096 931 281 626 320C474.768 339.338 180.405 450.02 135.5 652.094C102.5 800.593 82.9999 829.091 82.9999 837.092" stroke-width="5" stroke-linecap="round" stroke="#F7EE1C"/>
+</g>
+</g>
+</svg>

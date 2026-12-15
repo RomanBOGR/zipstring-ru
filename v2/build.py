@@ -21,7 +21,7 @@ PHOTO_DIM = {k: f'width="{v[0]}" height="{v[1]}"' for k, v in json.load(
 
 NAV = [('/products/', 'Продукты'), ('/tricks/', 'Трюки'),
        ('/instructions/', 'Инструкции'), ('/faq/', 'Вопросы'),
-       ('/about/', 'О бренде')]
+       ('/about/', 'О бренде'), ('/b2b/', 'Для бизнеса')]
 
 SITE_URL = 'https://zipstring.ru'
 ORG_ID = f'{SITE_URL}/#organization'
@@ -1361,6 +1361,7 @@ def main():
     urls = ['https://zipstring.ru' + ('/' if m == os.path.join(ROOT_DIR, 'index.html')
                                       else '/' + os.path.relpath(os.path.dirname(m), ROOT_DIR) + '/')
             for m in made]
+    urls.append('https://zipstring.ru/b2b/')
     sitemap = ('<?xml version="1.0" encoding="UTF-8"?>\n'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
                ''.join(f'  <url><loc>{url}</loc></url>\n' for url in urls) + '</urlset>\n')

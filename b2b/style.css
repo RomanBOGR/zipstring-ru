@@ -1,0 +1,109 @@
+@font-face {
+  font-family: "Golos Text Deck";
+  src: url("fonts/GolosText-Variable.woff2") format("woff2");
+  font-weight: 400 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Exo 2 Deck";
+  src: url("fonts/Exo2-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+html { scroll-behavior: auto; }
+body {
+  --display: "Golos Text Deck", "Golos Text", system-ui, sans-serif;
+  --body: "Exo 2 Deck", "Exo 2", system-ui, sans-serif;
+  background: var(--blue);
+  color: var(--blue);
+}
+.panel { background: var(--panel); }
+.artboard {
+  width: min(100%, 100svh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  margin-inline: auto;
+  overflow: clip;
+  container-type: inline-size;
+}
+.canvas {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  line-height: 1;
+  zoom: tan(atan2(100cqw, 1920px));
+}
+.canvas a:focus-visible { outline: 5px solid currentColor; }
+.clip, .clip-still {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* На обложке исходный видеослой выходит за правый край кадра. */
+#cover :is(.clip, .clip-still) { width: 820px; }
+#cover [data-layer="601:643"] { width: 820px !important; border-radius: 82px 0 0 82px !important; }
+.clip { opacity: 0; }
+.clip.is-playing { opacity: 1; }
+.clip-toggle {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  border: 0;
+  border-radius: 100%;
+  width: 60px;
+  height: 60px;
+  color: white;
+  background: #0e2a4f;
+}
+#cover [data-layer="601:642"], #contact [data-layer="601:441"] { text-transform: none !important; }
+/* декоративный круг отсутствует в финальном макете */
+.canvas [data-layer="601:750"] { display: none !important; }
+#range [data-layer="601:518"] { overflow: hidden; }
+.reading-toggle {
+  position: fixed;
+  z-index: 1;
+  right: .75rem;
+  top: .75rem;
+  padding: .3rem .6rem;
+  border-radius: .35rem;
+  background: #0e2a4f;
+  color: #fff;
+  font-size: .875rem;
+}
+.mobile-copy { display: none; }
+.mobile-copy {
+  gap: .75rem;
+  padding: 1.25rem max(1rem, (100% - 44rem) / 2) 2rem;
+  background: #fff;
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.mobile-copy h1, .mobile-copy h2 {
+  font: 900 clamp(1.35rem, 5vw, 2.5rem)/1.1 var(--display);
+  text-transform: uppercase;
+}
+.mobile-copy a { text-decoration: underline; }
+.mobile-copy .accent { font-family: var(--accent); }
+#world .mobile-copy { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#world .mobile-copy h2 { grid-column: 1 / -1; }
+
+@media (max-width: 860px), (max-height: 490px) {
+  .reading-toggle { display: none; }
+  .mobile-copy { display: grid; }
+  .artboard { display: none; }
+}
+@media (max-width: 860px) {
+  .artboard { width: 100%; }
+  .clip-toggle { width: 200px; height: 200px; font-size: 90px; }
+  #original .clip-toggle, #aracna .clip-toggle {
+    inset: 0;
+    border-radius: 0;
+    width: 100%;
+    height: 100%;
+    background: #0e2a4f66;
+  }
+  #cover .clip-toggle, #video .clip-toggle { width: 250px; height: 250px; }
+}

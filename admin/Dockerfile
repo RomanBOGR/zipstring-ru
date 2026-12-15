@@ -20,6 +20,7 @@ COPY js /app/js
 COPY zipstring-ds /app/zipstring-ds
 COPY old /app/old
 COPY pages /app/pages
+COPY b2b /app/b2b
 COPY favicon.svg robots.txt switch.css switch.js /app/
 
 ENV NODE_ENV=production
