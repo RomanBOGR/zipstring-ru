@@ -17,13 +17,37 @@
   font-display: swap;
 }
 
-html { scroll-behavior: auto; }
+html { scroll-behavior: smooth; }
 body {
   --display: "Golos Text Deck", "Golos Text", system-ui, sans-serif;
   --accent: "Furore Deck", "Furore", "Exo 2 Deck", system-ui, sans-serif;
   --body: "Exo 2 Deck", "Exo 2", system-ui, sans-serif;
+  --d-press: 120ms;
+  --d-state: 220ms;
+  --d-move: 420ms;
+  --d-reveal: 680ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   background: var(--blue);
   color: var(--blue);
+}
+
+/* Тонкий прогресс-бар презентации сверху */
+.deck-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 3px;
+  z-index: 60;
+  background: rgba(14, 42, 79, 0.18);
+  pointer-events: none;
+}
+.deck-progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #2ccdf1 0%, #0effb0 100%);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  will-change: transform;
 }
 
 .panel { background: var(--panel); }
@@ -265,7 +289,7 @@ body {
     align-items: center;
     gap: 0.5rem 0.65rem;
   }
-  .m-aracna-head img { height: 1.5em; width: auto; transform: rotate(180deg); }
+  .m-aracna-head img { height: 1.5em; width: auto; }
   .m-lead { font-size: 1.06rem; line-height: 1.45; }
   .m-accent {
     font-family: var(--accent);
@@ -482,4 +506,94 @@ body {
   .m-dist-note strong { color: #fff; display: block; }
   .mobile-copy a { text-decoration: underline; }
   .mobile-copy a.m-contact-btn.is-tel { text-decoration: none; }
+}
+
+/* ─── MOTION LAYER (compositor-only, progressive enhancement под .js) ───────── */
+.js [data-anim] {
+  opacity: 0;
+  transition:
+    opacity var(--d-reveal) var(--ease-out) var(--delay, 0ms),
+    transform var(--d-reveal) var(--ease-out) var(--delay, 0ms),
+    clip-path 780ms var(--ease-out) var(--delay, 0ms);
+  will-change: opacity, transform;
+}
+.js [data-anim="up"]    { transform: translate3d(0, 28px, 0); }
+.js [data-anim="left"]  { transform: translate3d(-26px, 0, 0); }
+.js [data-anim="right"] { transform: translate3d(26px, 0, 0); }
+.js [data-anim="scale"] { transform: translate3d(0, 20px, 0) scale(0.95); }
+.js [data-anim="rise"]  { transform: translate3d(0, 48px, 0); }
+.js [data-anim="pop"]   { transform: scale(0.88); }
+.js [data-anim="draw"]  {
+  opacity: 1;
+  clip-path: inset(-15% 100% -15% 0);
+  will-change: clip-path;
+}
+
+.js .panel.is-revealed [data-anim],
+.js [data-anim].is-in {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(-15% -5% -15% -5%);
+}
+
+/* Лёгкое живое парение продуктовых рендеров (только когда слайд в кадре) */
+@keyframes zs-float {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50%      { transform: translate3d(0, -9px, 0); }
+}
+.js .panel.is-revealed.is-inview [data-float] {
+  animation: zs-float 5.2s ease-in-out infinite;
+}
+.js .panel.is-revealed.is-inview [data-float="slow"] {
+  animation: zs-float 6.4s ease-in-out 0.6s infinite;
+}
+
+/* Тактильные микроинтеракции на десктопе */
+@media (hover: hover) and (pointer: fine) {
+  .contact-pill:active { transform: translateY(-1px) scale(0.985); }
+  .shark-video-link:active { transform: scale(0.99); }
+  #support [data-layer="601:469"],
+  #support [data-layer="601:472"],
+  #support [data-layer="601:475"],
+  #support [data-layer="601:478"],
+  #support [data-layer="601:481"],
+  #partner [data-layer="601:488"],
+  #partner [data-layer="601:491"],
+  #partner [data-layer="601:494"],
+  #partner [data-layer="601:497"],
+  #partner [data-layer="601:500"],
+  #partner [data-layer="601:503"] {
+    transition:
+      opacity var(--d-reveal) var(--ease-out) var(--delay, 0ms),
+      transform var(--d-move) var(--ease-out),
+      box-shadow var(--d-move) var(--ease-out);
+  }
+  #support.is-revealed [data-layer="601:469"]:hover,
+  #support.is-revealed [data-layer="601:472"]:hover,
+  #support.is-revealed [data-layer="601:475"]:hover,
+  #support.is-revealed [data-layer="601:478"]:hover,
+  #support.is-revealed [data-layer="601:481"]:hover,
+  #partner.is-revealed [data-layer="601:488"]:hover,
+  #partner.is-revealed [data-layer="601:491"]:hover,
+  #partner.is-revealed [data-layer="601:494"]:hover,
+  #partner.is-revealed [data-layer="601:497"]:hover,
+  #partner.is-revealed [data-layer="601:500"]:hover,
+  #partner.is-revealed [data-layer="601:503"]:hover {
+    transform: translate3d(0, -6px, 0);
+    box-shadow: 0 22px 44px rgba(14, 42, 79, 0.22);
+  }
+}
+
+/* При prefers-reduced-motion: reduce — никакого движения, контент сразу видим */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js [data-anim] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    transition: none !important;
+    animation: none !important;
+    will-change: auto !important;
+  }
+  .js .panel [data-float] { animation: none !important; }
 }
