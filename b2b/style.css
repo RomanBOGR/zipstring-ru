@@ -28,12 +28,11 @@ body {
 
 .panel { background: var(--panel); }
 
-/* ─── DESKTOP 16:9 ARTBOARD (1920×1080) ─────────────────────────────────────── */
+/* ─── DESKTOP 16:9 ARTBOARD (1920×1080, на всю ширину без боковых обрезок) ──── */
 .artboard {
   position: relative;
-  width: min(100%, 100svh * 16 / 9);
+  width: 100%;
   aspect-ratio: 16 / 9;
-  margin-inline: auto;
   overflow: clip;
 }
 .canvas {
