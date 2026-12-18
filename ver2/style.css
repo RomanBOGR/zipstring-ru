@@ -328,9 +328,10 @@ ul { list-style: none; padding: 0; }
   align-items: flex-end;
   justify-content: space-between;
   gap: 24px;
-  flex-wrap: wrap;
   margin-bottom: 44px;
 }
+.sec-head > div { min-width: 0; }
+.sec-head > .btn { flex: none; }
 
 /* ─── HERO ─────────────────────────────────────────────────────────────────── */
 .hero {
@@ -482,12 +483,10 @@ ul { list-style: none; padding: 0; }
 .mech-render {
   display: flex;
   justify-content: center;
-  align-items: flex-end;
-  align-self: stretch;
-  margin-bottom: -48px;
+  align-items: center;
 }
 .mech-render img {
-  max-height: 410px;
+  max-height: 360px;
   width: auto;
   filter: drop-shadow(0 24px 32px rgba(11, 36, 78, 0.22));
 }
