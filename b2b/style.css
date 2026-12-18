@@ -284,18 +284,18 @@ body {
 /* Корпус устройства на #mechanism (вертикально по центру бирюзовой карточки, срез ровно по низу) */
 .mech-device-wrap {
   position: absolute;
-  left: 748px;
-  top: 468px;
-  width: 424px;
-  height: 580px; /* 468 + 580 = 1048px = нижний край карточки 601:244 */
+  left: 698px;
+  top: 480px;
+  width: 524px;
+  height: 568px; /* 480 + 568 = 1048px = нижний край голубой плашки 601:244 */
   overflow: hidden;
   pointer-events: none;
 }
 .mech-device-wrap img {
   position: absolute;
-  left: 48%;
-  top: 396px;
-  width: 860px;
+  left: 50%;
+  top: 410px;
+  width: 960px;
   max-width: none;
   height: auto;
   transform: translate(-50%, -50%) rotate(64deg);
