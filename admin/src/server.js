@@ -45,7 +45,10 @@ async function createConfiguredApp(config) {
       for (const match of html.matchAll(/<img\b[^>]*\bdata-cms-image="([a-z][\w.-]+)"[^>]*>/gi)) {
         if (!allowedSlots.images.has(match[1])) {
           allowedSlots.images.add(match[1]);
-          slotDescriptors.images.push({ key: match[1], page: name, src: /\bsrc="([^"]+)"/.exec(match[0])?.[1] || '' });
+          const key = match[1];
+          const alt = /\balt="([^"]*)"/.exec(match[0])?.[1] || '';
+          const defaultFit = key.includes('.life.') ? 'cover' : 'contain';
+          slotDescriptors.images.push({ key, page: name, src: /\bsrc="([^"]+)"/.exec(match[0])?.[1] || '', alt, fit: defaultFit });
         }
       }
       if (!['privacy/index.html', 'terms/index.html'].includes(name) && !name.startsWith('v2/')) {

@@ -3,9 +3,9 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { spawn } = require('node:child_process');
 
-const SOURCE_DIRS = ['v2', 'assets/img', 'assets/video', 'css', 'js', 'zipstring-ds', 'old', 'pages', 'b2b'];
+const SOURCE_DIRS = ['v2', 'assets/img', 'assets/video', 'css', 'js', 'zipstring-ds', 'old', 'pages', 'b2b', 'ver2'];
 const SOURCE_FILES = ['favicon.svg', 'robots.txt', 'switch.css', 'switch.js'];
-const PAGE_NAMES = ['', 'original', 'aracna', 'products', 'tricks', 'faq', 'about', 'contact', 'quiz', 'instructions', 'instructions-aracna', 'privacy', 'terms', 'b2b'];
+const PAGE_NAMES = ['', 'original', 'aracna', 'products', 'tricks', 'faq', 'about', 'contact', 'quiz', 'instructions', 'instructions-aracna', 'privacy', 'terms', 'b2b', 'ver2'];
 const PAGE_FILES = PAGE_NAMES.map(name => name ? `${name}/index.html` : 'index.html');
 
 function inside(parent, child) {
@@ -60,7 +60,15 @@ function applyText(html, content, found) {
   return html.replace(/<([a-z][\w-]*)\b([^>]*\bdata-cms-text="([a-z][\w.-]+)"[^>]*)>([\s\S]*?)<\/\1>/gi,
     (original, tag, attrs, key, originalText) => {
       found.add(key);
-      return `<${tag}${attrs}>${Object.hasOwn(content, key) ? escapeHtml(content[key]) : originalText}</${tag}>`;
+      if (!Object.hasOwn(content, key)) return original;
+      const escaped = escapeHtml(content[key]);
+      // Preserve single wrapped <a>...</a> (e.g. footer nav links) so editing text never strips href
+      const wrappedLink = /^(\s*<a\b[^>]*>)([\s\S]*?)(<\/a>\s*)$/i.exec(originalText);
+      if (wrappedLink) return `<${tag}${attrs}>${wrappedLink[1]}${escaped}${wrappedLink[3]}</${tag}>`;
+      // Preserve leading icon element followed by <span>...</span> (e.g. feature cards)
+      const iconSpan = /^(\s*<(?:i|svg|img)\b[^>]*>(?:[\s\S]*?<\/(?:i|svg)>)?\s*<span\b[^>]*>)([\s\S]*?)(<\/span>\s*)$/i.exec(originalText);
+      if (iconSpan) return `<${tag}${attrs}>${iconSpan[1]}${escaped}${iconSpan[3]}</${tag}>`;
+      return `<${tag}${attrs}>${escaped}</${tag}>`;
     });
 }
 

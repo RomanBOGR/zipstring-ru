@@ -7,19 +7,70 @@ let activeTextPage = 'index.html';
 let activeSeoPage = 'index.html';
 let activeImagePage = 'index.html';
 let contentTab = 'text';
+let toastTimer;
+
 const $ = selector => document.querySelector(selector);
-const status = message => { $('#status').textContent = message; };
-const friendlyError = code => ({
-  INVALID_CONTENT: 'Не удалось сохранить: проверь заполненные поля и SEO-настройки.',
-  FIELD_NOT_EDITABLE: 'Форма устарела. Обнови страницу и повтори сохранение.',
-  REVISION_CONFLICT: 'Черновик изменился в другой вкладке. Сравни версии и выбери нужную.',
-  CSRF_REJECTED: 'Сессия устарела. Обнови страницу и войди снова.',
-  DIRECTORY_UNAVAILABLE: 'Справочник Битрикс24 недоступен или ещё не обновился.',
-  EMPLOYEE_NOT_ACTIVE: 'Сотрудника больше нет в активном справочнике. Обнови список.'
-}[code] || code || 'Не удалось выполнить действие. Попробуй ещё раз.');
-const markDirty = () => { dirty = true; $('#revision').textContent = `Черновик · ревизия ${session.draft.revision} · не сохранено`; };
+const status = (message, kind = 'info') => {
+  const el = $('#status');
+  if (el) el.textContent = message;
+  const toast = $('#toast');
+  if (toast && message && !message.startsWith('Загрузка')) {
+    toast.textContent = message;
+    toast.className = `toast${kind === 'ok' ? ' is-ok' : kind === 'err' ? ' is-err' : ''}`;
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, kind === 'err' ? 5000 : 3200);
+  }
+};
+
+const friendlyError = (code, field) => {
+  const base = {
+    INVALID_CONTENT: 'Не удалось сохранить: проверь заполненные поля и SEO-настройки.',
+    FIELD_NOT_EDITABLE: 'Форма устарела. Обнови страницу и повтори сохранение.',
+    REVISION_CONFLICT: 'Черновик изменился в другой вкладке. Сравни версии и выбери нужную.',
+    CSRF_REJECTED: 'Сессия устарела. Обнови страницу и войди снова.',
+    MEDIA_ASSET_NOT_APPROVED: 'Есть неподтверждённые медиафайлы. Подтверди их перед публикацией.',
+    DIRECTORY_UNAVAILABLE: 'Справочник Битрикс24 недоступен или ещё не обновился.',
+    EMPLOYEE_NOT_ACTIVE: 'Сотрудника больше нет в активном справочнике. Обнови список.'
+  }[code] || code || 'Не удалось выполнить действие. Попробуй ещё раз.';
+  return field ? `${base} (поле: ${field})` : base;
+};
+
 const allowedLevels = ['начинающий', 'средний', 'продвинутый'];
 const imageURL = src => src.startsWith('/assets/cms/') ? `/api/admin/media/${src.split('/').at(-1)}` : `/preview${src}`;
+
+function countDiff(base, current) {
+  if (!base || !current) return 0;
+  let total = 0;
+  for (const kind of ['pageText', 'images', 'imageOptions', 'seo', 'products', 'tricks']) {
+    const a = base[kind] || {}, b = current[kind] || {};
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    for (const k of keys) if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) total += 1;
+  }
+  return total;
+}
+
+function updateDirtyUI() {
+  if (!session) return;
+  const rev = $('#revision');
+  const bar = $('#dirty-bar');
+  const changes = dirty ? Math.max(1, countDiff(savedContent, collect())) : 0;
+  rev.textContent = dirty ? `Черновик · рев. ${session.draft.revision} · изменено: ${changes}` : `Черновик · рев. ${session.draft.revision}`;
+  rev.classList.toggle('is-dirty', dirty);
+  if (bar) {
+    bar.hidden = !dirty || $('#editor').hidden;
+    const text = $('#dirty-bar-text');
+    if (text) text.textContent = `Несохранённых изменений: ${changes}`;
+  }
+}
+
+const markDirty = (event) => {
+  dirty = true;
+  if (event?.target?.closest?.('.field-card')) {
+    event.target.closest('.field-card').classList.add('is-modified');
+  }
+  updateDirtyUI();
+};
 
 async function api(url, options = {}) {
   const headers = { ...(options.body && !(options.body instanceof Blob) ? { 'Content-Type': 'application/json' } : {}),
@@ -27,8 +78,9 @@ async function api(url, options = {}) {
   const response = await fetch(url, { ...options, headers });
   const payload = response.headers.get('content-type')?.includes('json') ? await response.json() : {};
   if (!response.ok) {
-    const error = new Error(friendlyError(payload.error || `HTTP ${response.status}`));
+    const error = new Error(friendlyError(payload.error || `HTTP ${response.status}`, payload.field));
     error.code = payload.error;
+    error.field = payload.field;
     throw error;
   }
   return payload;
@@ -41,6 +93,13 @@ function filterContent(query = '') {
   }
 }
 
+function refreshPreviewFrame() {
+  const iframe = $('#content-preview');
+  if (!iframe) return;
+  const route = activeTextPage === 'all' || activeTextPage === 'index.html' ? '' : activeTextPage.replace('/index.html', '/');
+  iframe.src = `/preview/${route}?t=${Date.now()}`;
+}
+
 function showContentTab(tab = contentTab) {
   contentTab = tab;
   $('[data-panel="content"]').hidden = false;
@@ -48,8 +107,8 @@ function showContentTab(tab = contentTab) {
   for (const panel of ['seo', 'images', 'preview']) $(`[data-panel="${panel}"]`).hidden = panel !== tab;
   for (const button of document.querySelectorAll('[data-content-tab]')) button.setAttribute('aria-selected', String(button.dataset.contentTab === tab));
   if (tab === 'seo') renderSeo();
-  if (tab === 'images') renderImages().catch(error => status(error.message));
-  if (tab === 'preview') $('#content-preview').src = `/preview/${activeTextPage === 'all' || activeTextPage === 'index.html' ? '' : activeTextPage.replace('/index.html', '/')}`;
+  if (tab === 'images') renderImages().catch(error => status(error.message, 'err'));
+  if (tab === 'preview') refreshPreviewFrame();
 }
 
 function section(view) {
@@ -59,10 +118,11 @@ function section(view) {
   $('#save').hidden = active === 'history' || active === 'users';
   for (const link of document.querySelectorAll('[data-view]')) link.setAttribute('aria-current', link.dataset.view === active ? 'page' : 'false');
   $('#view-title').textContent = { content: 'Контент', products: 'Товары', tricks: 'Трюки', users: 'Доступы', history: 'История публикаций' }[active];
-  $('#view-description').textContent = { content: 'Страница, тексты, SEO, изображения и preview в одном workspace.', products: 'Галерея, параметры и ссылки покупки.', tricks: 'Названия и сложность роликов в библиотеке.', users: 'Управляй доступом редакторов через Bitrix.', history: 'Сверяй выпуски и восстанавливай прежнюю версию.' }[active];
+  $('#view-description').textContent = { content: 'Страница, тексты, SEO, изображения и preview в одном workspace.', products: 'Галерея, параметры и ссылки покупки.', tricks: 'Названия, сложность и загрузка роликов в библиотеку.', users: 'Управляй доступом редакторов через Bitrix.', history: 'Сверяй выпуски и восстанавливай прежнюю версию.' }[active];
   if (active === 'content') showContentTab();
-  if (active === 'history') showHistory().catch(error => status(error.message));
+  if (active === 'history') showHistory().catch(error => status(error.message, 'err'));
   if (active === 'users' && session.user.role === 'admin') loadDirectory();
+  updateDirtyUI();
 }
 
 const pageName = page => page === 'index.html' ? 'Главная' : page.replace('/index.html', '').replace(/^./, letter => letter.toUpperCase());
@@ -83,19 +143,19 @@ function renderProducts() {
         if (index === 0) main.src = imageURL(src);
         const button = document.createElement('button'); button.type = 'button'; button.className = 'product-gallery-thumb'; button.setAttribute('aria-label', `Выбрать ${slot.key}`);
         const image = document.createElement('img'); image.src = imageURL(src); image.alt = ''; button.append(image);
-        button.addEventListener('click', () => { main.src = imageURL(src); main.alt = `Превью ${slot.key}`; }); thumbs.append(button);
+        button.addEventListener('click', () => { main.src = imageURL(src); main.alt = slot.alt || heading.textContent; }); thumbs.append(button);
       }
       gallery.append(thumbs); card.append(gallery);
     }
     const productText = session.slots.text.filter(slot => slot.key.startsWith(`product.${product.key}.`));
     for (const slot of productText) {
-      const field = document.createElement('label'); field.textContent = textName(slot.key);
+      const field = document.createElement('label'); field.className = 'field-card'; field.textContent = textName(slot.key);
       const input = document.createElement('textarea'); input.rows = slot.key.endsWith('.lead') ? 3 : 2; input.maxLength = 2000; input.dataset.textKey = slot.key; input.value = session.draft.content.pageText[slot.key] ?? slot.default;
       field.append(input); card.append(field);
     }
     const links = session.draft.content.products?.[product.key]?.links || {};
     for (const [key, label] of [['wildberries', 'WB'], ['ozon', 'Ozon'], ['direct', 'Купить на сайте']]) {
-      const field = document.createElement('label'); field.textContent = label;
+      const field = document.createElement('label'); field.className = 'field-card'; field.textContent = label;
       const input = document.createElement('input'); input.type = 'url'; input.placeholder = 'https://'; input.value = links[key] || ''; input.dataset.productKey = product.key; input.dataset.productLink = key; input.setAttribute('aria-label', `${heading.textContent}: ${label}`);
       field.append(input); card.append(field);
     }
@@ -130,7 +190,7 @@ function renderSeo() {
       previewImage.hidden = !ogImage; if (ogImage) previewImage.src = imageURL(ogImage);
     };
     for (const [field, label, rows, max, min] of [['title', 'Заголовок страницы', 2, 70, 10], ['description', 'Описание страницы', 3, 170, 50]]) {
-      const labelNode = document.createElement('label'); labelNode.textContent = label;
+      const labelNode = document.createElement('label'); labelNode.className = 'field-card'; labelNode.textContent = label;
       const input = document.createElement('textarea'); input.rows = rows; input.maxLength = max; input.minLength = min; input.required = true; input.name = `seo.${slot.key}.${field}`;
       input.dataset.seoKey = slot.key; input.dataset.seoField = field; input.value = session.draft.content.seo?.[slot.key]?.[field] ?? slot[field];
       const hint = document.createElement('span'); hint.className = 'field-hint'; hint.id = `seo-${slot.key}-${field}-hint`; input.setAttribute('aria-describedby', hint.id);
@@ -163,7 +223,13 @@ function renderText() {
   const root = $('#text-fields'); root.replaceChildren();
   const pages = [...new Set(session.slots.text.filter(slot => !slot.key.startsWith('product.')).map(slot => slot.page))];
   if (activeTextPage == null && pages.length) activeTextPage = pages[0];
-  renderPageFilter('content-page-filter', pages, activeTextPage, value => { syncDraftFromForm(); activeTextPage = value; activeSeoPage = value; activeImagePage = value; renderText(); renderSeo(); if (contentTab === 'images') renderImages().catch(error => status(error.message)); });
+  renderPageFilter('content-page-filter', pages, activeTextPage, value => {
+    syncDraftFromForm();
+    activeTextPage = value; activeSeoPage = value; activeImagePage = value;
+    renderText(); renderSeo();
+    if (contentTab === 'images') renderImages().catch(error => status(error.message, 'err'));
+    if (contentTab === 'preview') refreshPreviewFrame();
+  });
   const pageCounts = Object.fromEntries(pages.map(page => [page, session.slots.text.filter(slot => slot.page === page && !slot.key.startsWith('product.')).length]));
   let group;
   for (const slot of session.slots.text) {
@@ -192,9 +258,17 @@ async function renderImages() {
   for (const slot of session.slots.images) {
     if (activeImagePage !== 'all' && slot.page !== activeImagePage) continue;
     const card = document.createElement('div'); card.className = 'media-card';
-    const title = document.createElement('h3'); title.textContent = `${pageName(slot.page)} · Фото товара`; card.append(title);
-    const image = document.createElement('img'); image.alt = `Превью: ${slot.key}`;
+    card.dataset.imageSlot = slot.key;
+    const defaultFit = slot.fit || (slot.key.includes('.life.') ? 'cover' : 'contain');
+    const defaultAlt = slot.alt || `Изображение ${pageName(slot.page)}`;
+    const hasStoredOption = !!session.draft.content.imageOptions?.[slot.key];
+    const imageOption = session.draft.content.imageOptions?.[slot.key] || { fit: defaultFit, focalX: 50, focalY: 50, alt: defaultAlt };
+    card.dataset.optionTouched = hasStoredOption ? 'true' : 'false';
+
+    const title = document.createElement('h3'); title.textContent = `${pageName(slot.page)} · ${slot.alt || slot.key}`; card.append(title);
+    const image = document.createElement('img'); image.alt = imageOption.alt;
     image.src = imageURL(session.draft.content.images[slot.key] || slot.src); card.append(image);
+
     const selector = document.createElement('select'); selector.dataset.imageKey = slot.key;
     for (const src of [...new Set([slot.src, ...library.sources, ...library.uploads.filter(item => item.kind === 'image' && item.slot === slot.key).map(item => `/assets/cms/${item.filename}`)])]) {
       const option = document.createElement('option'); option.value = src; option.textContent = src.split('/').at(-1).split('?')[0];
@@ -203,16 +277,19 @@ async function renderImages() {
     selector.value = session.draft.content.images[slot.key] || slot.src;
     selector.addEventListener('change', () => { image.src = imageURL(selector.value); });
     const picker = document.createElement('label'); picker.textContent = 'Из библиотеки'; picker.append(selector); card.append(picker);
-    const imageOption = session.draft.content.imageOptions?.[slot.key] || { fit: 'contain', focalX: 50, focalY: 50, alt: image.alt };
+
+    const markOptionTouched = () => { card.dataset.optionTouched = 'true'; };
     const fitLabel = document.createElement('label'); fitLabel.textContent = 'Вписывание';
     const fit = document.createElement('select'); fit.dataset.imageOptionKey = slot.key; fit.dataset.imageOptionField = 'fit';
     for (const value of ['contain', 'cover']) { const option = document.createElement('option'); option.value = value; option.textContent = value === 'contain' ? 'Целиком' : 'Заполнить'; fit.append(option); }
     fit.value = imageOption.fit; fitLabel.append(fit); card.append(fitLabel);
+
     const focal = document.createElement('div'); focal.className = 'focal-controls';
     for (const [field, label] of [['focalX', 'Фокус по горизонтали'], ['focalY', 'Фокус по вертикали']]) {
       const item = document.createElement('label'); item.textContent = `${label}: ${imageOption[field]}%`;
       const range = document.createElement('input'); range.type = 'range'; range.min = 0; range.max = 100; range.value = imageOption[field]; range.dataset.imageOptionKey = slot.key; range.dataset.imageOptionField = field;
       range.addEventListener('input', () => {
+        markOptionTouched();
         item.firstChild.textContent = `${label}: ${range.value}%`;
         const x = focal.querySelector('[data-image-option-field="focalX"]').value;
         const y = focal.querySelector('[data-image-option-field="focalY"]').value;
@@ -221,22 +298,33 @@ async function renderImages() {
       item.append(range); focal.append(item);
     }
     card.append(focal);
-    const altLabel = document.createElement('label'); altLabel.textContent = 'Alt-текст';
+
+    const altLabel = document.createElement('label'); altLabel.textContent = 'Alt-текст (для SEO и доступности)';
     const alt = document.createElement('textarea'); alt.rows = 2; alt.maxLength = 200; alt.value = imageOption.alt; alt.dataset.imageOptionKey = slot.key; alt.dataset.imageOptionField = 'alt'; altLabel.append(alt); card.append(altLabel);
-    const applyImageOption = () => { image.style.objectFit = fit.value; image.style.objectPosition = `${focal.querySelector('[data-image-option-field="focalX"]').value}% ${focal.querySelector('[data-image-option-field="focalY"]').value}%`; image.alt = alt.value; };
-    fit.addEventListener('change', applyImageOption); alt.addEventListener('input', applyImageOption); applyImageOption();
+
+    const applyImageOption = () => {
+      image.style.objectFit = fit.value;
+      image.style.objectPosition = `${focal.querySelector('[data-image-option-field="focalX"]').value}% ${focal.querySelector('[data-image-option-field="focalY"]').value}%`;
+      image.alt = alt.value;
+    };
+    fit.addEventListener('change', () => { markOptionTouched(); applyImageOption(); });
+    alt.addEventListener('input', () => { markOptionTouched(); applyImageOption(); });
+    applyImageOption();
+
     const file = document.createElement('input'); file.type = 'file'; file.accept = 'image/png,image/jpeg,image/webp';
-    const fileLabel = document.createElement('label'); fileLabel.textContent = 'Загрузить фото'; fileLabel.append(file); card.append(fileLabel);
+    const fileLabel = document.createElement('label'); fileLabel.textContent = 'Загрузить фото (PNG/JPG/WebP)'; fileLabel.append(file); card.append(fileLabel);
     const upload = document.createElement('button'); upload.type = 'button'; upload.className = 'button secondary'; upload.textContent = 'Добавить в черновик';
     upload.addEventListener('click', async () => {
-      if (!file.files[0]) return status('Выбери файл');
+      if (!file.files[0]) return status('Выбери файл для загрузки', 'err');
+      upload.disabled = true;
       try {
         const item = await api(`/api/admin/media/image/${encodeURIComponent(slot.key)}`, { method: 'POST', body: file.files[0], headers: { 'Content-Type': file.files[0].type } });
-        const option = document.createElement('option'); option.value = item.src; option.textContent = item.src;
+        const option = document.createElement('option'); option.value = item.src; option.textContent = item.src.split('/').at(-1);
         selector.append(option); selector.value = item.src; image.src = `/api/admin/media/${item.filename}`;
-        markDirty(); status('Фото в черновике; администратор должен подтвердить его перед публикацией.');
+        markDirty(); status('Фото в черновике; подтверди права перед публикацией.', 'ok');
         approval(card, item.filename);
-      } catch (error) { status(error.message); }
+      } catch (error) { status(error.message, 'err'); }
+      finally { upload.disabled = false; }
     }); card.append(upload);
     for (const item of library.uploads.filter(x => x.kind === 'image' && x.slot === slot.key && x.status === 'pending')) approval(card, item.filename);
     root.append(card);
@@ -253,8 +341,8 @@ function approval(parent, filename) {
   const note = document.createElement('input'); note.maxLength = 500; noteLabel.append(note);
   const button = document.createElement('button'); button.type = 'button'; button.className = 'button secondary'; button.textContent = 'Подтвердить медиа';
   button.addEventListener('click', async () => {
-    try { await api(`/api/admin/media/${filename}/approve`, { method: 'POST', body: JSON.stringify({ rightsConfirmed: rightsBox.checked, placementConfirmed: placeBox.checked, note: note.value }) }); row.remove(); status('Медиа подтверждено'); }
-    catch (error) { status(error.message); }
+    try { await api(`/api/admin/media/${filename}/approve`, { method: 'POST', body: JSON.stringify({ rightsConfirmed: rightsBox.checked, placementConfirmed: placeBox.checked, note: note.value }) }); row.remove(); status('Медиа подтверждено', 'ok'); }
+    catch (error) { status(error.message, 'err'); }
   });
   row.append(rights, place, noteLabel, button); parent.append(row);
 }
@@ -287,8 +375,12 @@ function collect() {
   const pageText = { ...session.draft.content.pageText }, images = { ...session.draft.content.images }, imageOptions = { ...session.draft.content.imageOptions }, tricks = { ...session.draft.content.tricks }, seo = { ...session.draft.content.seo }, products = { ...session.draft.content.products };
   for (const field of document.querySelectorAll('[data-text-key]')) pageText[field.dataset.textKey] = field.value;
   for (const field of document.querySelectorAll('[data-image-key]')) images[field.dataset.imageKey] = field.value;
-  for (const field of document.querySelectorAll('[data-image-option-key]')) {
-    imageOptions[field.dataset.imageOptionKey] = { ...(imageOptions[field.dataset.imageOptionKey] || {}), [field.dataset.imageOptionField]: field.type === 'range' ? Number(field.value) : field.value };
+  for (const card of document.querySelectorAll('.media-card[data-image-slot]')) {
+    if (card.dataset.optionTouched !== 'true') continue;
+    const key = card.dataset.imageSlot;
+    for (const field of card.querySelectorAll('[data-image-option-key]')) {
+      imageOptions[key] = { ...(imageOptions[key] || {}), [field.dataset.imageOptionField]: field.type === 'range' ? Number(field.value) : field.value };
+    }
   }
   for (const field of document.querySelectorAll('[data-seo-key]')) {
     seo[field.dataset.seoKey] = { ...(seo[field.dataset.seoKey] || {}), [field.dataset.seoField]: field.value };
@@ -301,6 +393,44 @@ function collect() {
     tricks[slug] = { title: card.querySelector('[data-trick-title]').value, level: card.querySelector('[data-trick-level]').value, featured: card.querySelector('[data-trick-featured]').checked };
   }
   return { pageText, images, imageOptions, tricks, seo, products };
+}
+
+function focusInvalidElement(el) {
+  if (!el) return;
+  const panel = el.closest('[data-panel]')?.dataset.panel;
+  if (panel === 'seo' || panel === 'images' || panel === 'content') {
+    section('content');
+    showContentTab(panel === 'content' ? 'text' : panel);
+  } else if (panel) {
+    section(panel);
+  }
+  const details = el.closest('details');
+  if (details) details.open = true;
+  el.setAttribute('aria-invalid', 'true');
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.focus();
+}
+
+function focusServerFieldError(fieldPath) {
+  if (!fieldPath) return;
+  const [kind, key] = fieldPath.split('.', 2);
+  const fullKey = fieldPath.slice(kind.length + 1);
+  if (kind === 'seo') {
+    section('content'); showContentTab('seo');
+    focusInvalidElement(document.querySelector(`[data-seo-key="${key}"]`));
+  } else if (kind === 'pageText') {
+    section('content'); showContentTab('text');
+    focusInvalidElement(document.querySelector(`[data-text-key="${fullKey}"]`));
+  } else if (kind === 'images' || kind === 'imageOptions') {
+    section('content'); showContentTab('images');
+    focusInvalidElement(document.querySelector(`[data-image-slot="${fullKey}"] textarea, [data-image-key="${fullKey}"]`));
+  } else if (kind === 'products') {
+    section('products');
+    focusInvalidElement(document.querySelector(`[data-product-key="${key}"]`));
+  } else if (kind === 'tricks') {
+    section('tricks');
+    focusInvalidElement(document.querySelector(`[data-trick-slug="${key}"] input`));
+  }
 }
 
 function conflictName({ kind, key }) {
@@ -361,8 +491,9 @@ async function saveResolved(base, local, latest, content, recovering = false) {
     session.draft = { revision: result.revision, content };
     renderText(); renderSeo(); renderProducts(); await renderImages(); await renderTricks();
     savedContent = collect(); dirty = false;
-    $('#revision').textContent = `Черновик · ревизия ${result.revision}`;
-    $('#draft-conflict').close(); status('Правки сохранены с учётом другой редакции.');
+    updateDirtyUI();
+    $('#draft-conflict').close(); status('Правки сохранены с учётом другой редакции.', 'ok');
+    if (contentTab === 'preview') refreshPreviewFrame();
   } catch (error) {
     if (error.code === 'REVISION_CONFLICT') return showConflict(base, local);
     if (error.code === 'FIELD_NOT_EDITABLE' && !recovering) return recoverStaleSave(base, local);
@@ -376,41 +507,114 @@ async function showConflict(base, local) {
     const { merged, conflicts } = reconcileDraft(base, local, latest.content);
     if (conflicts.length) displayConflict(base, local, latest, conflicts);
     else await saveResolved(base, local, latest, merged);
-  } catch (error) { status(error.message); }
+  } catch (error) { status(error.message, 'err'); }
 }
 
 async function save(event) {
-  event.preventDefault();
-  if (!$('#editor').reportValidity()) {
-    const invalid = $('#editor').querySelector(':invalid');
-    invalid?.setAttribute('aria-invalid', 'true'); invalid?.focus(); status('Проверь поля, отмеченные ошибкой.'); return;
+  if (event) event.preventDefault();
+  const invalid = $('#editor').querySelector(':invalid');
+  if (invalid) {
+    focusInvalidElement(invalid);
+    status('Проверь выделенное поле — есть ошибка заполнения.', 'err');
+    return false;
   }
   const content = collect(), base = savedContent;
   try {
     const result = await api('/api/admin/draft', { method: 'PUT', body: JSON.stringify({ revision: session.draft.revision, content }) });
     session.draft.revision = result.revision; session.draft.content = content; savedContent = content;
     dirty = JSON.stringify(collect()) !== JSON.stringify(content);
-    $('#revision').textContent = `Черновик · ревизия ${result.revision}${dirty ? ' · не сохранено' : ''}`; status('Черновик сохранён');
+    for (const el of document.querySelectorAll('.field-card.is-modified')) el.classList.remove('is-modified');
+    updateDirtyUI();
+    status('Черновик сохранён', 'ok');
+    if (contentTab === 'preview') refreshPreviewFrame();
+    return true;
   } catch (error) {
-    if (error.code === 'REVISION_CONFLICT') return showConflict(base, content);
+    if (error.code === 'REVISION_CONFLICT') { await showConflict(base, content); return false; }
     if (error.code === 'FIELD_NOT_EDITABLE') {
       status('Обновляю поля и повторяю сохранение…');
-      return recoverStaleSave(base, content).catch(recoveryError => status(recoveryError.message));
+      await recoverStaleSave(base, content).catch(recoveryError => status(recoveryError.message, 'err'));
+      return false;
     }
-    status(error.message);
+    if (error.field) focusServerFieldError(error.field);
+    status(error.message, 'err');
+    return false;
   }
+}
+
+async function openPublishDialog() {
+  if (dirty) {
+    const ok = await save();
+    if (!ok) return;
+  }
+  const dialog = $('#publish-dialog');
+  const details = $('#publish-dialog-details');
+  const summary = $('#publish-dialog-summary');
+  details.replaceChildren();
+  summary.textContent = `Будет собран новый релиз на основе черновика ревизии ${session.draft.revision}.`;
+  const c = session.draft.content || {};
+  const counts = [
+    ['Отредактировано текстов', Object.keys(c.pageText || {}).length],
+    ['Переопределено SEO-страниц', Object.keys(c.seo || {}).length],
+    ['Переопределено изображений', Object.keys(c.images || {}).length],
+    ['Настроено трюков', Object.keys(c.tricks || {}).length],
+    ['Настроено карточек товаров', Object.keys(c.products || {}).length]
+  ];
+  for (const [label, count] of counts) {
+    const row = document.createElement('div'); row.className = 'publish-diff-item';
+    row.innerHTML = `<span>${label}</span><strong>${count}</strong>`;
+    details.append(row);
+  }
+  try {
+    const lib = await api('/api/admin/media-library');
+    const pending = (lib.uploads || []).filter(item => item.status === 'pending').length;
+    if (pending > 0) {
+      const warn = document.createElement('div'); warn.className = 'publish-diff-warn';
+      warn.textContent = `Внимание: в библиотеке есть неподтверждённые медиа (${pending} шт.). Если они используются в черновике, сначала подтверди права.`;
+      details.append(warn);
+    }
+  } catch {}
+  if (!dialog.open) dialog.showModal();
+  $('#publish-dialog-title').focus();
+}
+
+function uploadVideoWithProgress(slug, file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `/api/admin/media/video/${encodeURIComponent(slug)}`);
+    xhr.setRequestHeader('Content-Type', 'video/mp4');
+    if (session?.csrf) xhr.setRequestHeader('X-CSRF-Token', session.csrf);
+    xhr.upload.addEventListener('progress', e => {
+      if (e.lengthComputable && onProgress) onProgress(Math.round((e.loaded / e.total) * 100));
+    });
+    xhr.addEventListener('load', () => {
+      let payload = {};
+      try { payload = JSON.parse(xhr.responseText || '{}'); } catch {}
+      if (xhr.status >= 200 && xhr.status < 300) resolve(payload);
+      else reject(new Error(friendlyError(payload.error || `HTTP ${xhr.status}`)));
+    });
+    xhr.addEventListener('error', () => reject(new Error('Ошибка сети при загрузке видео')));
+    xhr.send(file);
+  });
 }
 
 async function showHistory() {
   const items = (await api('/api/admin/history')).items, root = $('#history'); root.replaceChildren();
-  for (const item of items) {
-    const row = document.createElement('div'); row.className = 'history-card'; row.textContent = `${item.revisionId} · ${new Date(item.publishedAt).toLocaleString('ru-RU')}`;
-    if (item.available) {
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'button secondary'; button.textContent = 'Восстановить';
+  if (!items.length) {
+    root.textContent = 'Публикаций пока не было.';
+    return;
+  }
+  for (const [idx, item] of items.entries()) {
+    const row = document.createElement('div'); row.className = 'history-card';
+    const info = document.createElement('div');
+    const when = new Date(item.publishedAt).toLocaleString('ru-RU');
+    info.innerHTML = `<strong>${item.revisionId}</strong> · ${when}${idx === 0 ? '<span class="badge-live">Текущий на сайте</span>' : ''}`;
+    row.append(info);
+    if (item.available && idx > 0) {
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'button secondary btn-xs'; button.textContent = 'Восстановить';
       button.addEventListener('click', async () => {
         if (!confirm(`Восстановить ${item.revisionId} как новый выпуск?`)) return;
-        try { await api('/api/admin/rollback', { method: 'POST', body: JSON.stringify({ revisionId: item.revisionId, confirm: true }) }); status('Восстановлен новый выпуск'); await showHistory(); }
-        catch (error) { status(error.message); }
+        try { await api('/api/admin/rollback', { method: 'POST', body: JSON.stringify({ revisionId: item.revisionId, confirm: true }) }); status('Восстановлен новый выпуск', 'ok'); await showHistory(); }
+        catch (error) { status(error.message, 'err'); }
       }); row.append(button);
     }
     root.append(row);
@@ -442,7 +646,7 @@ function filterEmployees() {
 async function loadDirectory() {
   if (loadingDirectory) return;
   loadingDirectory = true;
-  if (!$('#users').childElementCount) showUsers().catch(error => status(error.message));
+  if (!$('#users').childElementCount) showUsers().catch(error => status(error.message, 'err'));
   const retry = $('#directory-retry'), search = $('#employee-search');
   directory = null;
   search.disabled = true;
@@ -459,7 +663,7 @@ async function loadDirectory() {
     $('#directory-status').textContent = error.message;
     retry.hidden = false;
   } finally { loadingDirectory = false; }
-  await showUsers().catch(error => status(error.message));
+  await showUsers().catch(error => status(error.message, 'err'));
 }
 
 async function showUsers() {
@@ -470,11 +674,11 @@ async function showUsers() {
     row.textContent = [employee?.name || user.name, user.role === 'admin' ? 'Администратор' : 'Редактор',
       user.active ? 'доступ открыт' : 'доступ отключён', employee ? employeeDetails(employee) : directory ? 'нет в активном справочнике Битрикс24' : ''].filter(Boolean).join(' · ');
     if (user.active) {
-      const button = document.createElement('button'); button.type = 'button'; button.className = 'button secondary'; button.textContent = 'Отключить';
+      const button = document.createElement('button'); button.type = 'button'; button.className = 'button secondary btn-xs'; button.textContent = 'Отключить';
       button.addEventListener('click', async () => {
         if (!confirm(`Отключить доступ ${user.name}?`)) return;
-        try { await api(`/api/admin/users/${user.bitrixUserId}`, { method: 'DELETE' }); await showUsers(); status('Доступ отключён'); }
-        catch (error) { status(error.message); }
+        try { await api(`/api/admin/users/${user.bitrixUserId}`, { method: 'DELETE' }); await showUsers(); status('Доступ отключён', 'ok'); }
+        catch (error) { status(error.message, 'err'); }
       }); row.append(button);
     }
     root.append(row);
@@ -484,21 +688,31 @@ async function showUsers() {
 async function init() {
   try {
     session = await api('/api/admin/session');
-    $('#revision').textContent = `Черновик · ревизия ${session.draft.revision}`;
     $('#user-label').textContent = `${session.user.name} · ${session.user.role === 'admin' ? 'администратор' : 'редактор'}`;
     if (!session.localDevAuth) {
       $('#logout').hidden = false;
       $('#logout').addEventListener('click', async () => {
         try { await api('/api/auth/logout', { method: 'POST' }); location.assign('/admin/login'); }
-        catch (error) { status(error.message); }
+        catch (error) { status(error.message, 'err'); }
       });
     }
     $('#publish').hidden = false;
     for (const el of document.querySelectorAll('[data-admin]')) el.hidden = session.user.role !== 'admin';
-    renderText(); renderSeo(); renderProducts(); await renderImages(); await renderTricks(); savedContent = collect();
+    renderText(); renderSeo(); renderProducts(); await renderImages(); await renderTricks();
+    savedContent = collect();
+    updateDirtyUI();
     for (const button of document.querySelectorAll('[data-content-tab]')) button.addEventListener('click', () => showContentTab(button.dataset.contentTab));
+    for (const btn of document.querySelectorAll('[data-preview-size]')) {
+      btn.addEventListener('click', () => {
+        for (const b of document.querySelectorAll('[data-preview-size]')) b.setAttribute('aria-pressed', String(b === btn));
+        const frame = $('#content-preview');
+        if (frame) frame.style.width = btn.dataset.previewSize;
+      });
+    }
+    $('#preview-refresh')?.addEventListener('click', refreshPreviewFrame);
     section(location.hash.slice(1));
-    status('Черновик загружен');
+    $('#status').textContent = 'Черновик загружен';
+
     $('#conflict-cancel').addEventListener('click', () => $('#draft-conflict').close());
     $('#conflict-apply').addEventListener('click', async () => {
       const { base, local, latest } = pendingConflict;
@@ -511,36 +725,71 @@ async function init() {
       const button = $('#conflict-apply'); button.disabled = true;
       try { await saveResolved(base, local, latest, merged); } finally { button.disabled = false; }
     });
+
+    $('#publish-cancel')?.addEventListener('click', () => $('#publish-dialog').close());
+    $('#publish-confirm')?.addEventListener('click', async () => {
+      const btn = $('#publish-confirm'); btn.disabled = true;
+      try {
+        const result = await api('/api/admin/publish', { method: 'POST', body: JSON.stringify({ revision: session.draft.revision, confirm: true }) });
+        $('#publish-dialog').close();
+        status(`Опубликовано на сайт: ${result.revisionId}`, 'ok');
+      } catch (error) { status(error.message, 'err'); }
+      finally { btn.disabled = false; }
+    });
+
+    $('#dirty-reset')?.addEventListener('click', async () => {
+      session.draft.content = structuredClone(savedContent);
+      renderText(); renderSeo(); renderProducts(); await renderImages(); await renderTricks();
+      dirty = false;
+      updateDirtyUI();
+      status('Несохранённые правки сброшены');
+    });
+
     $('#editor').addEventListener('submit', save);
     $('#content-search').addEventListener('input', event => filterContent(event.target.value));
     $('#editor').addEventListener('input', markDirty);
     $('#editor').addEventListener('change', markDirty);
     window.addEventListener('hashchange', () => section(location.hash.slice(1)));
+    window.addEventListener('keydown', event => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
+        event.preventDefault();
+        if (!$('#editor').hidden) save();
+      }
+    });
     window.addEventListener('beforeunload', event => {
       if (dirty) { event.preventDefault(); event.returnValue = ''; }
     });
+
+    // Save-and-open instead of dead-end blocking
     for (const link of document.querySelectorAll('a[href="/preview/"],a[href="/admin/site-editor"]')) {
-      link.addEventListener('click', event => {
-        if (dirty) { event.preventDefault(); status('Сначала сохрани изменения в черновике.'); }
+      link.addEventListener('click', async event => {
+        if (!dirty) return;
+        event.preventDefault();
+        const ok = await save();
+        if (ok) window.open(link.getAttribute('href'), '_blank', 'noopener');
       });
     }
-    $('#publish').addEventListener('click', async () => {
-      if (dirty) return status('Сначала сохрани изменения в черновике.');
-      if (!confirm(`Опубликовать ревизию ${session.draft.revision}? Сайт обновится после переключения релиза.`)) return;
-      try { const result = await api('/api/admin/publish', { method: 'POST', body: JSON.stringify({ revision: session.draft.revision, confirm: true }) }); status(`Опубликовано: ${result.revisionId}`); }
-      catch (error) { status(error.message); }
-    });
+
+    $('#publish').addEventListener('click', openPublishDialog);
+
     $('#upload-trick').addEventListener('click', async () => {
       const title = $('#new-trick-title').value.trim(), file = $('#new-trick-file').files[0];
       const slug = title.toLocaleLowerCase('ru').replace(/[^a-zа-яё0-9]+/gu, '-').replace(/^-|-$/g, '');
-      if (!slug || !file) return status('Укажи название и MP4-файл');
+      if (!slug || !file) return status('Укажи название и MP4-файл', 'err');
+      const btn = $('#upload-trick'), prog = $('#upload-progress'), bar = $('#upload-progress-bar'), lbl = $('#upload-progress-label');
+      btn.disabled = true; prog.hidden = false; bar.style.width = '0%'; lbl.textContent = '0%';
       try {
-        const item = await api(`/api/admin/media/video/${encodeURIComponent(slug)}`, { method: 'POST', body: file, headers: { 'Content-Type': 'video/mp4' } });
+        const item = await uploadVideoWithProgress(slug, file, pct => {
+          bar.style.width = `${pct}%`; lbl.textContent = `${pct}%`;
+        });
         session.slots.tricks.push({ slug: item.slug, title, level: $('#new-trick-level').value, featured: false });
         session.draft.content.tricks[item.slug] = { title, level: $('#new-trick-level').value, featured: false };
-        await renderTricks(); markDirty(); status('Видео загружено; сохрани черновик и подтверди права перед публикацией.');
-      } catch (error) { status(error.message); }
+        $('#new-trick-title').value = ''; $('#new-trick-file').value = '';
+        await renderTricks(); markDirty(); status('Видео загружено; сохрани черновик и подтверди права перед публикацией.', 'ok');
+      } catch (error) { status(error.message, 'err'); }
+      finally { btn.disabled = false; setTimeout(() => { prog.hidden = true; }, 800); }
     });
+
     $('#employee-search').addEventListener('input', filterEmployees);
     $('#directory-retry').addEventListener('click', loadDirectory);
     $('#employee-select').addEventListener('change', updateGrantButton);
@@ -555,12 +804,12 @@ async function init() {
         await api('/api/admin/users', { method: 'POST', body: JSON.stringify(Object.fromEntries(form)) });
         event.target.reset();
         await showUsers();
-        status('Доступ выдан');
+        status('Доступ выдан', 'ok');
       } catch (error) {
-        status(error.message);
+        status(error.message, 'err');
         if (['DIRECTORY_UNAVAILABLE', 'EMPLOYEE_NOT_ACTIVE'].includes(error.code)) await loadDirectory();
       } finally { grantingAccess = false; updateGrantButton(); }
     });
-  } catch (error) { status(error.message); }
+  } catch (error) { status(error.message, 'err'); }
 }
 init();

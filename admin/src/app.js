@@ -18,6 +18,7 @@ function createApp(config, deps = {}) {
   });
   app.use(express.json({ limit: '1mb' }));
   app.get('/api/health', (_req, res) => res.json({ ok: true }));
+  app.get('/', (_req, res) => res.redirect('/admin'));
   app.use('/admin-assets', express.static(path.join(__dirname, '../public'), { index: false, dotfiles: 'deny' }));
   if (config.localDevAuth) app.use(localDevOnly(config, deps.localUser));
   app.get('/admin/login', (_req, res) => config.localDevAuth ? res.redirect('/admin') : res.type('html').send(loginPage(config)));

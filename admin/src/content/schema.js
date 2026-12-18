@@ -28,30 +28,30 @@ function validateContent(input, slots) {
     for (const [key, item] of Object.entries(entries)) {
       if (!allowed.has(key)) throw validationError('FIELD_NOT_EDITABLE', `${field}.${key}`);
       if (field === 'pageText') {
-        if (typeof item !== 'string' || !item.trim() || item.length > 2000 || /[<>]/.test(item)) throw new Error('INVALID_CONTENT');
+        if (typeof item !== 'string' || !item.trim() || item.length > 2000 || /[<>]/.test(item)) throw validationError('INVALID_CONTENT', `pageText.${key}`);
         value.pageText[key] = item;
       } else if (field === 'images') {
-        if (typeof item !== 'string' || !/^\/(?:v2\/assets|assets\/(?:img|cms))\/[a-zA-Z0-9/_-]+\.(?:webp|png|jpe?g)(?:\?v=\d+)?$/.test(item)) throw new Error('INVALID_CONTENT');
+        if (typeof item !== 'string' || !/^\/(?:v2\/assets|assets\/(?:img|cms))\/[a-zA-Z0-9/_-]+\.(?:webp|png|jpe?g)(?:\?v=\d+)?$/.test(item)) throw validationError('INVALID_CONTENT', `images.${key}`);
         value.images[key] = item;
       } else if (field === 'imageOptions') {
         if (!plainObject(item) || Object.keys(item).some(k => !['fit', 'focalX', 'focalY', 'alt'].includes(k)) ||
             !['cover', 'contain'].includes(item.fit || 'contain') ||
             !Number.isFinite(item.focalX) || item.focalX < 0 || item.focalX > 100 ||
             !Number.isFinite(item.focalY) || item.focalY < 0 || item.focalY > 100 ||
-            typeof item.alt !== 'string' || !item.alt.trim() || item.alt.length > 200 || /[<>]/.test(item.alt)) throw new Error('INVALID_CONTENT');
+            typeof item.alt !== 'string' || !item.alt.trim() || item.alt.length > 200 || /[<>]/.test(item.alt)) throw validationError('INVALID_CONTENT', `imageOptions.${key}`);
         value.imageOptions[key] = { fit: item.fit || 'contain', focalX: item.focalX, focalY: item.focalY, alt: item.alt.trim() };
       } else if (field === 'seo') {
         if (!plainObject(item) || Object.keys(item).some(k => !['title', 'description', 'ogImage'].includes(k)) ||
             typeof item.title !== 'string' || item.title.trim().length < 10 || item.title.length > 70 || /[<>]/.test(item.title) ||
             typeof item.description !== 'string' || item.description.trim().length < 50 || item.description.length > 170 || /[<>]/.test(item.description) ||
             (item.ogImage !== undefined && item.ogImage !== '' && (typeof item.ogImage !== 'string' ||
-              !/^\/(?:v2\/assets|assets\/(?:img|cms))\/[a-zA-Z0-9/_-]+\.(?:webp|png|jpe?g)(?:\?v=\d+)?$/.test(item.ogImage)))) throw new Error('INVALID_CONTENT');
+              !/^\/(?:v2\/assets|assets\/(?:img|cms))\/[a-zA-Z0-9/_-]+\.(?:webp|png|jpe?g)(?:\?v=\d+)?$/.test(item.ogImage)))) throw validationError('INVALID_CONTENT', `seo.${key}`);
         value.seo[key] = { title: item.title.trim(), description: item.description.trim(), ...(item.ogImage ? { ogImage: item.ogImage } : {}) };
       } else {
         if (!plainObject(item) || Object.keys(item).some(k => !['title', 'level', 'featured'].includes(k)) ||
             (item.title !== undefined && (typeof item.title !== 'string' || !item.title.trim() || item.title.length > 120 || /[<>]/.test(item.title))) ||
             (item.level !== undefined && !['начинающий', 'средний', 'продвинутый'].includes(item.level)) ||
-            (item.featured !== undefined && typeof item.featured !== 'boolean')) throw new Error('INVALID_CONTENT');
+            (item.featured !== undefined && typeof item.featured !== 'boolean')) throw validationError('INVALID_CONTENT', `tricks.${key}`);
         value.tricks[key] = { ...item };
       }
     }
