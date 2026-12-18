@@ -285,16 +285,16 @@ body {
 .mech-device-wrap {
   position: absolute;
   left: 698px;
-  top: 480px;
+  top: 380px;
   width: 524px;
-  height: 568px; /* 480 + 568 = 1048px = нижний край голубой плашки 601:244 */
+  height: 668px; /* 380 + 668 = 1048px = нижний край голубой плашки 601:244; сверху запас чтобы не срезало головку */
   overflow: hidden;
   pointer-events: none;
 }
 .mech-device-wrap img {
   position: absolute;
   left: 50%;
-  top: 410px;
+  top: 510px;
   width: 960px;
   max-width: none;
   height: auto;
