@@ -9,9 +9,9 @@ function shell(title, content, script = '', brandName = 'ZipString') {
   <meta name="robots" content="noindex,nofollow">
   <title>${title} · ${brandName}</title>
   <link rel="icon" href="/preview/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/admin-assets/admin.css?v=2">
+  <link rel="stylesheet" href="/admin-assets/admin.css?v=3">
 </head>
-<body>${content}${script ? `<script src="/admin-assets/draft-merge.js" defer></script><script src="/admin-assets/${script}?v=2" defer></script>` : ''}</body>
+<body>${content}${script ? `<script src="/admin-assets/draft-merge.js" defer></script><script src="/admin-assets/${script}?v=3" defer></script>` : ''}</body>
 </html>`;
 }
 
@@ -56,8 +56,17 @@ function adminPage(config = {}) {
       <div class="workspace-tools">
         <label class="content-search">Поиск по контенту
           <input id="content-search" type="search" placeholder="Поиск по контенту" autocomplete="off">
+          <span id="search-count" class="search-count" aria-live="polite"></span>
         </label>
         <p id="status" role="status" aria-live="polite">Загрузка черновика…</p>
+      </div>
+    </div>
+
+    <div id="recovery-banner" class="recovery-banner" hidden>
+      <span id="recovery-text">Найдены несохранённые локальные правки из прошлой сессии.</span>
+      <div class="recovery-actions">
+        <button type="button" id="recovery-apply" class="button accent btn-xs">Восстановить</button>
+        <button type="button" id="recovery-discard" class="button quiet btn-xs">Удалить</button>
       </div>
     </div>
 

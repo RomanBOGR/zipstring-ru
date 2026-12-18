@@ -64,12 +64,58 @@ function updateDirtyUI() {
   }
 }
 
+const AUTOSAVE_KEY = 'zipstring_admin_autosave_v1';
+
+function writeAutosave() {
+  if (!session || !dirty) return;
+  try {
+    localStorage.setItem(AUTOSAVE_KEY, JSON.stringify({
+      revision: session.draft.revision,
+      savedAt: Date.now(),
+      content: collect()
+    }));
+  } catch {}
+}
+
+function clearAutosave() {
+  try { localStorage.removeItem(AUTOSAVE_KEY); } catch {}
+  const banner = $('#recovery-banner');
+  if (banner) banner.hidden = true;
+}
+
+function checkAutosaveRecovery() {
+  try {
+    const raw = localStorage.getItem(AUTOSAVE_KEY);
+    if (!raw || !session) return;
+    const saved = JSON.parse(raw);
+    if (saved.revision !== session.draft.revision) return clearAutosave();
+    const diff = countDiff(savedContent, saved.content);
+    if (!diff) return clearAutosave();
+    const banner = $('#recovery-banner');
+    const text = $('#recovery-text');
+    if (text) text.textContent = `Найдены несохранённые локальные правки (${diff} шт., ${new Date(saved.savedAt).toLocaleTimeString('ru-RU')}).`;
+    if (banner) banner.hidden = false;
+    $('#recovery-apply')?.addEventListener('click', async () => {
+      session.draft.content = saved.content;
+      renderText(); renderSeo(); renderProducts(); await renderImages(); await renderTricks();
+      dirty = true; updateDirtyUI();
+      banner.hidden = true;
+      status('Локальные правки восстановлены — не забудь сохранить черновик.', 'ok');
+    }, { once: true });
+    $('#recovery-discard')?.addEventListener('click', () => {
+      clearAutosave();
+      status('Локальные правки удалены');
+    }, { once: true });
+  } catch {}
+}
+
 const markDirty = (event) => {
   dirty = true;
   if (event?.target?.closest?.('.field-card')) {
     event.target.closest('.field-card').classList.add('is-modified');
   }
   updateDirtyUI();
+  writeAutosave();
 };
 
 async function api(url, options = {}) {
@@ -88,9 +134,15 @@ async function api(url, options = {}) {
 
 function filterContent(query = '') {
   const needle = query.trim().toLocaleLowerCase('ru');
-  for (const card of document.querySelectorAll('.text-group,.media-card,.trick-card,.seo-group,.product-admin-card')) {
-    card.hidden = !!needle && !card.textContent.toLocaleLowerCase('ru').includes(needle);
+  const cards = [...document.querySelectorAll('.text-group,.media-card,.trick-card,.seo-group,.product-admin-card')];
+  let visible = 0;
+  for (const card of cards) {
+    const match = !needle || card.textContent.toLocaleLowerCase('ru').includes(needle);
+    card.hidden = !match;
+    if (match) visible += 1;
   }
+  const countEl = $('#search-count');
+  if (countEl) countEl.textContent = needle ? `Найдено блоков: ${visible}` : '';
 }
 
 function refreshPreviewFrame() {
@@ -270,12 +322,37 @@ async function renderImages() {
     image.src = imageURL(session.draft.content.images[slot.key] || slot.src); card.append(image);
 
     const selector = document.createElement('select'); selector.dataset.imageKey = slot.key;
-    for (const src of [...new Set([slot.src, ...library.sources, ...library.uploads.filter(item => item.kind === 'image' && item.slot === slot.key).map(item => `/assets/cms/${item.filename}`)])]) {
+    const sources = [...new Set([slot.src, ...library.sources, ...library.uploads.filter(item => item.kind === 'image' && item.slot === slot.key).map(item => `/assets/cms/${item.filename}`)])];
+    for (const src of sources) {
       const option = document.createElement('option'); option.value = src; option.textContent = src.split('/').at(-1).split('?')[0];
       selector.append(option);
     }
     selector.value = session.draft.content.images[slot.key] || slot.src;
-    selector.addEventListener('change', () => { image.src = imageURL(selector.value); });
+
+    // Visual Media Picker thumbnails
+    const thumbs = document.createElement('div'); thumbs.className = 'media-thumbs';
+    const syncThumbs = () => {
+      for (const b of thumbs.querySelectorAll('.media-thumb')) {
+        b.setAttribute('aria-pressed', String(b.dataset.src === selector.value));
+      }
+    };
+    for (const src of sources.slice(0, 12)) {
+      const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'media-thumb'; btn.dataset.src = src;
+      btn.title = src.split('/').at(-1).split('?')[0];
+      const thumbImg = document.createElement('img'); thumbImg.src = imageURL(src); thumbImg.alt = ''; thumbImg.loading = 'lazy';
+      btn.append(thumbImg);
+      btn.addEventListener('click', () => {
+        selector.value = src;
+        image.src = imageURL(src);
+        syncThumbs();
+        markDirty();
+      });
+      thumbs.append(btn);
+    }
+    syncThumbs();
+    card.append(thumbs);
+
+    selector.addEventListener('change', () => { image.src = imageURL(selector.value); syncThumbs(); });
     const picker = document.createElement('label'); picker.textContent = 'Из библиотеки'; picker.append(selector); card.append(picker);
 
     const markOptionTouched = () => { card.dataset.optionTouched = 'true'; };
@@ -314,18 +391,32 @@ async function renderImages() {
     const file = document.createElement('input'); file.type = 'file'; file.accept = 'image/png,image/jpeg,image/webp';
     const fileLabel = document.createElement('label'); fileLabel.textContent = 'Загрузить фото (PNG/JPG/WebP)'; fileLabel.append(file); card.append(fileLabel);
     const upload = document.createElement('button'); upload.type = 'button'; upload.className = 'button secondary'; upload.textContent = 'Добавить в черновик';
-    upload.addEventListener('click', async () => {
-      if (!file.files[0]) return status('Выбери файл для загрузки', 'err');
+    const doUploadFile = async (selectedFile) => {
+      if (!selectedFile) return status('Выбери файл для загрузки', 'err');
       upload.disabled = true;
       try {
-        const item = await api(`/api/admin/media/image/${encodeURIComponent(slot.key)}`, { method: 'POST', body: file.files[0], headers: { 'Content-Type': file.files[0].type } });
+        const item = await api(`/api/admin/media/image/${encodeURIComponent(slot.key)}`, { method: 'POST', body: selectedFile, headers: { 'Content-Type': selectedFile.type } });
         const option = document.createElement('option'); option.value = item.src; option.textContent = item.src.split('/').at(-1);
         selector.append(option); selector.value = item.src; image.src = `/api/admin/media/${item.filename}`;
+        syncThumbs();
         markDirty(); status('Фото в черновике; подтверди права перед публикацией.', 'ok');
         approval(card, item.filename);
       } catch (error) { status(error.message, 'err'); }
       finally { upload.disabled = false; }
-    }); card.append(upload);
+    };
+    upload.addEventListener('click', () => doUploadFile(file.files[0]));
+    card.append(upload);
+
+    const dropzone = document.createElement('div'); dropzone.className = 'dropzone';
+    dropzone.textContent = 'Или перетащи PNG / JPG / WebP сюда';
+    dropzone.addEventListener('dragover', e => { e.preventDefault(); dropzone.classList.add('is-dragover'); });
+    dropzone.addEventListener('dragleave', () => dropzone.classList.remove('is-dragover'));
+    dropzone.addEventListener('drop', e => {
+      e.preventDefault(); dropzone.classList.remove('is-dragover');
+      const dropped = e.dataTransfer?.files?.[0];
+      if (dropped) doUploadFile(dropped);
+    });
+    card.append(dropzone);
     for (const item of library.uploads.filter(x => x.kind === 'image' && x.slot === slot.key && x.status === 'pending')) approval(card, item.filename);
     root.append(card);
   }
@@ -355,6 +446,13 @@ async function renderTricks() {
   for (const item of listed.values()) {
     const card = document.createElement('div'); card.className = 'trick-card'; card.dataset.trickSlug = item.slug;
     const heading = document.createElement('h3'); heading.textContent = session.draft.content.tricks[item.slug]?.title || item.title; card.append(heading);
+    const previewWrap = document.createElement('div'); previewWrap.className = 'trick-preview';
+    const video = document.createElement('video');
+    video.controls = true; video.muted = true; video.playsInline = true; video.preload = 'none';
+    const pendingUpload = library.uploads.find(x => x.kind === 'video' && x.slug === item.slug);
+    video.src = pendingUpload ? `/api/admin/media/${pendingUpload.filename}` : `/preview/assets/video/tricks/${encodeURIComponent(item.slug)}.mp4`;
+    video.poster = pendingUpload?.posterFilename ? `/api/admin/media/${pendingUpload.posterFilename}` : `/preview/assets/img/poster/tricks/${encodeURIComponent(item.slug)}.jpg`;
+    previewWrap.append(video); card.append(previewWrap);
     const label = document.createElement('label'); label.textContent = 'Название';
     const title = document.createElement('input'); title.value = heading.textContent; title.maxLength = 120; title.dataset.trickTitle = item.slug;
     title.addEventListener('input', () => { heading.textContent = title.value || item.title; });
@@ -523,6 +621,7 @@ async function save(event) {
     const result = await api('/api/admin/draft', { method: 'PUT', body: JSON.stringify({ revision: session.draft.revision, content }) });
     session.draft.revision = result.revision; session.draft.content = content; savedContent = content;
     dirty = JSON.stringify(collect()) !== JSON.stringify(content);
+    if (!dirty) clearAutosave();
     for (const el of document.querySelectorAll('.field-card.is-modified')) el.classList.remove('is-modified');
     updateDirtyUI();
     status('Черновик сохранён', 'ok');
@@ -701,6 +800,7 @@ async function init() {
     renderText(); renderSeo(); renderProducts(); await renderImages(); await renderTricks();
     savedContent = collect();
     updateDirtyUI();
+    checkAutosaveRecovery();
     for (const button of document.querySelectorAll('[data-content-tab]')) button.addEventListener('click', () => showContentTab(button.dataset.contentTab));
     for (const btn of document.querySelectorAll('[data-preview-size]')) {
       btn.addEventListener('click', () => {
@@ -741,6 +841,7 @@ async function init() {
       session.draft.content = structuredClone(savedContent);
       renderText(); renderSeo(); renderProducts(); await renderImages(); await renderTricks();
       dirty = false;
+      clearAutosave();
       updateDirtyUI();
       status('Несохранённые правки сброшены');
     });
