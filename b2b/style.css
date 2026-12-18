@@ -294,8 +294,8 @@ body {
 .mech-device-wrap img {
   position: absolute;
   left: 50%;
-  top: 510px;
-  width: 960px;
+  top: 542px;
+  width: 940px;
   max-width: none;
   height: auto;
   transform: translate(-50%, -50%) rotate(64deg);
